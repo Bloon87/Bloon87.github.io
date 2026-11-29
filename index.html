@@ -42,6 +42,8 @@
         #bossBar { position:absolute;top:88px;left:50%;transform:translateX(-50%);width:70%;z-index:60;pointer-events:none; }
         #bossBarFill { height:14px;background:linear-gradient(90deg,#ff6600,#ff0000);border-radius:4px;transition:width 0.2s; }
         #bossBarBg { width:100%;height:14px;background:rgba(0,0,0,0.6);border:2px solid #ff6600;border-radius:4px;overflow:hidden; }
+        #charInfo { position:absolute;bottom:182px;right:130px;text-align:right;font-size:9px;line-height:1.9;color:#ddd;pointer-events:none;z-index:60;white-space:nowrap; }
+        .mobile-active #charInfo { right:auto;left:200px;text-align:left; }
         #mindCtrlHud { position:absolute;top:92px;left:58px;background:rgba(255,0,255,0.15);border:2px solid #ff00ff;padding:5px 10px;border-radius:6px;font-size:9px;line-height:1.7;color:#ff00ff;text-align:left;pointer-events:none;z-index:60;white-space:nowrap;line-height:1.8; }
         #pounceIndicator { position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-size:10px;color:#ff9900;text-shadow:0 0 10px #ff9900;pointer-events:none;display:none;text-align:center; }
         .pause-btn { display:block;width:100%;padding:10px;margin:6px 0;background:#1a083d;border:2px solid #4a00e0;border-radius:8px;cursor:pointer;pointer-events:auto;font-family:'Press Start 2P',cursive;font-size:11px;color:#fff;transition:all 0.15s; }
@@ -64,6 +66,8 @@
         .ability-row { display:flex;gap:6px;margin:3px 0;align-items:flex-start; }
         .ability-key { background:#1a083d;border:1px solid #4a00e0;border-radius:4px;padding:2px 6px;font-size:7px;color:#00f2ff;white-space:nowrap;flex-shrink:0; }
         .ability-desc { font-size:7px;color:#bbb;line-height:1.5; }
+        .ab-f { margin-top:2px;color:#9fd8e0; }
+        .ab-f b { color:#ffd84a; }
 
         /* ── LANDSCAPE ENFORCEMENT OVERLAY ── */
         #landscapeOverlay {
@@ -147,9 +151,11 @@
             <div>SECONDARY [R]: <span id="secondaryTimer" class="text-white font-bold">READY</span></div>
             <div id="ultRow" style="color:#777">ULTIMATE [F]: <span style="font-weight:bold">0%</span></div>
         </div>
+        <div id="charInfo" class="hidden"></div>
         <div id="bossBar" class="hidden">
             <div class="text-center text-[9px] text-orange-400 mb-1" id="bossName">???</div>
             <div id="bossBarBg"><div id="bossBarFill" style="width:100%"></div></div>
+            <div id="bossBarExtra"></div>
         </div>
         <div id="mindCtrlHud" class="hidden"><div id="mcHostName">MIND CONTROL</div><div id="mcTimerLine" style="font-size:8px;color:#cc88ff">60s</div></div>
         <div id="pounceIndicator">🐯 FEASTING...<br>SPC: CANCEL</div>
@@ -235,14 +241,14 @@
             </div>
             <div class="set-sec">GRAPHICS</div>
             <div class="setting-row">
-                <div><div>NEBULAE</div><div style="font-size:9px;color:#9a8cc8;margin-top:3px">Generated gas clouds</div></div>
+                <div><div>NEBULAE</div></div>
                 <div class="flex gap-2 flex-wrap">
                     <button class="toggle-btn active" id="bgNebOn" onclick="setGfx('bgNeb',true)">ON</button>
                     <button class="toggle-btn" id="bgNebOff" onclick="setGfx('bgNeb',false)">OFF</button>
                 </div>
             </div>
             <div class="setting-row">
-                <div><div>STARS</div><div style="font-size:9px;color:#9a8cc8;margin-top:3px">Twinkling stars &amp; floor reflections</div></div>
+                <div><div>STARS</div></div>
                 <div class="flex gap-2 flex-wrap">
                     <button class="toggle-btn active" id="bgStarsOn" onclick="setGfx('bgStars',true)">ON</button>
                     <button class="toggle-btn" id="bgStarsOff" onclick="setGfx('bgStars',false)">OFF</button>
@@ -256,14 +262,14 @@
                 </div>
             </div>
             <div class="setting-row">
-                <div><div>FIREFLIES</div><div style="font-size:9px;color:#9a8cc8;margin-top:3px">Glowing corner lights</div></div>
+                <div><div>FIREFLIES</div></div>
                 <div class="flex gap-2 flex-wrap">
                     <button class="toggle-btn active" id="bgFireOn" onclick="setGfx('bgFire',true)">ON</button>
                     <button class="toggle-btn" id="bgFireOff" onclick="setGfx('bgFire',false)">OFF</button>
                 </div>
             </div>
             <div class="setting-row">
-                <div><div>SPARKS &amp; EMBERS</div><div style="font-size:9px;color:#9a8cc8;margin-top:3px">Hit sparks, fire, bursts</div></div>
+                <div><div>SPARKS &amp; EMBERS</div></div>
                 <div class="flex gap-2 flex-wrap">
                     <button class="toggle-btn active" id="pSparkOn" onclick="setPfx('pSpark',true)">ON</button>
                     <button class="toggle-btn" id="pSparkOff" onclick="setPfx('pSpark',false)">OFF</button>
@@ -277,7 +283,7 @@
                 </div>
             </div>
             <div class="setting-row">
-                <div><div>TEXT POPUPS</div><div style="font-size:9px;color:#9a8cc8;margin-top:3px">Damage &amp; status numbers</div></div>
+                <div><div>TEXT POPUPS</div></div>
                 <div class="flex gap-2 flex-wrap">
                     <button class="toggle-btn active" id="pTextOn" onclick="setPfx('pText',true)">ON</button>
                     <button class="toggle-btn" id="pTextOff" onclick="setPfx('pText',false)">OFF</button>
@@ -332,7 +338,15 @@
             </div>
             <div id="infoPanel_changelog" class="info-panel hidden">
 <div style="text-align:left;font-size:8px;line-height:2">
-                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v2.8 — Current</div>
+                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v2.9 — Current</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Ability info rewrite</b>: every ability and ultimate now lists its exact damage formula and cooldown (seconds and ticks) with no approximations, and a new STATUS EFFECTS &amp; DEFINITIONS card at the top explains Brittle (x10, x3 bosses, x2 mega bosses), Burn, Oiled, Stuck, Bleed, Poison, Stun, Confusion, Glob, Prion, cooldowns and ultimate charge. Corrected stale numbers: Spinbot bullets are 0.125 x D (not 2.5x), Word Barrage words 1.44 x D, Icicles 2.2 x D, Fury Swipes Bleed lasts 6 s for 12% of max HP, Glorp Beam is a 3-beam sweep, Inferno Strike splash is 50%.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin rework</b>: Cuteness is gone. R now toggles <b>Liquification</b> (default, normal shots) and <b>Solidification</b>: shots become pink wrinkled globs that stick to enemies, pile up (slow, +4% glob damage per glob, up to 10) and glue neighbours together with strands that haul them into a clump. Every kill drops a 🧠 (bosses 3), latching grows one every 5s, Solidification spends 1 brain per attack (Splitter shots are globs too but free) and drops back to Liquification at 0 brains. The brain count sits in the fixed readout above your cooldowns. Globs fly 1.5x faster, are bigger and come in 8 different hand-built brain shapes that tumble in flight. The ultimate is now <b>BRAIN OVERLOAD</b>: cast on a latched host, it pours your brains into it for massive damage; if the host dies the brains explode into globs that stick to the nearest enemies, and everything it touches (or the surviving host) is infected with <b>Prion</b>, a 5 second damage over time. Mega bosses can only be latched for 10 seconds.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Snowman</b>: Icicles fire two extra waves (a 12-shard pinwheel, then 8 seekers that hang behind you and dive at targets). The Snowball catches bosses and mega bosses and carries them, rolls faster and crushes harder. The Blizzard now applies exactly Brittle: x10 regular, x3 bosses, x2 mega bosses.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Boss bars</b>: no more "+N MORE" text - every extra boss gets its own health bar stacked under the first. <b>Volt Tackle</b> is targetable: it locks on to the enemy your Ability Target setting picks and steers into it (Cursor mode dashes exactly to your cursor).</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Skyblock Addict</b>: MP and the passive cooldowns moved from under your character to the fixed readout above your cooldown list. Graphics settings no longer have description text.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Pikachu</b>: the Electroball's mini thunderbolts now chain through up to 20 enemies per strike, like Thunderbolt (hop range unlimited, x0.95 damage per link).</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Coolioioio</b>: the Minigun gets a muzzle spark spray, ejected brass and impact sparks, and its description now covers the embers that set enemies on <b>Burn</b>.</div>
+                <div style="color:#888;font-size:10px;margin:8px 0 6px">▶ v2.8</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Living sky</b>: the random white dots are gone. The arena is now a glassy floor reflecting a procedurally generated night sky: high-resolution nebulae (cloud + glowing filament layers), twinkling and fading stars with rippling reflections, and the odd shooting star. A brand-new scene is generated and crossfaded in every ~25 seconds (generated in small slices, so no hitches).</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• The single Particles switch is now five toggles in the <b>GRAPHICS</b> tab: <b>Sparks &amp; Embers</b>, <b>Blood</b>, <b>Text Popups</b>, <b>Screen Shake</b> and <b>Screen Flashes</b>. <b>Show Hitboxes</b> and <b>Auto-Pause on Hide</b> moved up to Display &amp; System.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• New <b>GRAPHICS</b> settings: <b>Nebulae</b>, <b>Stars</b>, <b>Shooting Stars</b> and <b>Fireflies</b> each switch on/off on their own (turning nebulae off skips generating them entirely); the subtle violet gradient always stays. Also: smoother frame pacing (sky generation now only runs when there is frame time to spare and is split into tiny steps).</div>
@@ -557,8 +571,8 @@ function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);if(s)saveData=JSO
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));}catch(e){}}
 
 // ── ASSETS ──
-const assets={noglin:new Image(),pikachu:new Image(),coolioso:new Image(),noglinCuteness:new Image(),shibaHomeless:new Image(),subaru:new Image(),auramonster:new Image()};
-assets.noglin.src='skibidi noglin.png';assets.noglinCuteness.src='noglincuteness.png';assets.shibaHomeless.src='homeless shiba.png';
+const assets={noglin:new Image(),pikachu:new Image(),coolioso:new Image(),shibaHomeless:new Image(),subaru:new Image(),auramonster:new Image()};
+assets.noglin.src='skibidi noglin.png';assets.shibaHomeless.src='homeless shiba.png';
 assets.pikachu.src='pikachu.png';
 assets.coolioso.src='coolioso.png';
 assets.auramonster.src='auramonster.png';   // drop auramonster.png next to the game — 👹 stands in until it loads
@@ -570,7 +584,7 @@ function enemyDmgScale(){return (1+Math.max(0,state.lvl-1)*0.06)*0.8;}   // v2.0
 // ── CHARACTERS ──
 const CHARACTERS=[
     {id:'noglin',    name:"Noglin",       emoji:"👹", img:assets.noglin,   speed:9.5, hp:3, abilityColor:'#ff00ff', imgSize:88,
-     desc:"Mind Control",   abilityDesc:"SPC: Dash-Latch | R: Cuteness | [MC] SPC: Host Special | R: Rip"},
+     desc:"Mind Control",   abilityDesc:"SPC: Dash-Latch | R: Liquification / Solidification | F: Brain Overload | [MC] SPC: Host Special | R: Rip"},
     {id:'pikachu',   name:"Pikachu",      emoji:"⚡", img:assets.pikachu,  speed:12,  hp:4, abilityColor:'#ffff00',
      desc:"Chain Lightning",abilityDesc:"SPC: Thunderbolt x20 | R: Volt Tackle"},
     {id:'tiger',     name:"Zanther",      emoji:"🐯", emojiFilter:"hue-rotate(240deg) saturate(2)", speed:7.5, hp:5, abilityColor:'#ff9900',
@@ -816,7 +830,7 @@ let state={
     voltTackle:null,
     noglinDash:null,
     pikaChaining:false,
-    cutenessStacks:0,
+    
     spinbot:null,
     mcAbilityCooldowns:{q:0,e:0,f:0},
     _pausedByOrientation:false,
@@ -1055,23 +1069,23 @@ function deathFx(e){
 //  ULTIMATES (v1.2) — press F when the meter is full
 // ═══════════════════════════════════════════════════
 const ULT_INFO={
-    noglin:      {name:'HIVE MIND',          color:'#ff66ff',icon:'🧠',dur:480,invul:120,desc:'Brain slugs burst out and take hold of everything near you. Infected enemies are dazed (bosses are weakened instead: x3 damage taken for 5s), eaten alive by the parasite every third of a second, and spread the infection to the next enemy. When an infected enemy dies its slugs burst, hurting and infecting those around it. After 8 seconds the hive tears out of every survivor. Grants +150 shield HP and heals 100 HP.'},
-    pikachu:     {name:'ELECTROBALL',       color:'#ffee33',icon:'🔮',dur:480,invul:60,desc:'Launch a slow electroball that drifts after your cursor for 8 seconds and zaps lightning four times a second: each strike hits the nearest enemy and arcs to up to 3 more (a nerfed Thunderbolt). Steer it into the crowd.'},
-    tiger:       {name:'APEX FRENZY',       color:'#ff9900',icon:'🐯',dur:420,desc:'7 seconds of unstoppable rage: 2.3× speed, invulnerable, your regular attacks are PAUSED (the claws do the work), and triple-claw volleys every 0.1s that carve 3.2% of every enemy\'s max HP within 210px (0.77% for bosses).'},
-    cat:         {name:'GLORP SINGULARITY', color:'#00ff88',icon:'🌀',dur:300,desc:'Tear open a black hole at your cursor that drags in every enemy on screen, grinding them down, then detonates — killing everything near it. Glorp can\'t walk into the hole himself.'},
-    shiba:       {name:'MONEY RAIN',        color:'#ffdd55',icon:'💸',dur:450,desc:'It rains coins for 7.5 seconds, twice as thick as before, and half of them are aimed at enemies. Each one crashes down with a wide area blast (big golden ones hit much harder) and often drops bonus XP. Ends with a huge JACKPOT slam.'},
-    arsonist:    {name:'INFERNO STRIKE',     color:'#ff6a00',icon:'☄️',dur:130,invul:70,desc:'Launch a blazing fireball at the strongest enemy on screen. It tears straight through anything in the way, setting it ablaze, then detonates in a fire-and-spark firework for MASSIVE damage (and 40% of that to every enemy near the blast).'},
-    choco:       {name:'AMONG US TONIGHT', color:'#ff3a3a',icon:'🛸',dur:420,invul:60,desc:'A UFO with a very suspicious crewmate descends and orbits you for 7 seconds, firing lasers at enemies across the arena (with splash). When it leaves it unleashes a final volley that EJECTS up to 30 enemies for 22% max HP (3% on bosses).'},
-    snowman:     {name:'GIANT SNOWBALL',     color:'#aaf4ff',icon:'⛄',dur:480,invul:60,desc:'Roll a huge snowball that grows bigger every second and catches every enemy it touches, carrying them inside it. After 8 seconds it BURSTS: caught enemies take 95% max HP, everything nearby takes 50%, and a Mega Boss takes 20% of its max HP. The burst also leaves every enemy it hits BRITTLE for 7s (10× damage from your shots, 3× on bosses, 2× on Mega Bosses).'},
-    coolioioio:  {name:'MINIGUN',           color:'#ffaa33',icon:'🔫',dur:300,desc:'Pull out a minigun: 12 attacks per second for 5 seconds, each hitting for 6× your damage (4× the damage output it used to have). Aim with your cursor or auto-target. You can keep moving.'},
-    blahblahblah:{name:'FINAL WORD',        color:'#cc66ff',icon:'💬',dur:210,desc:'A rotating 4-arm spiral of word-bullets that stun on hit, capped by a screen-shaking FINAL WORD that deals 25% max HP to everyone.'},
-    obsessed:    {name:'GATES OF BABYLON',color:'#ffd84a',icon:'👑',dur:560,invul:60,desc:'Twelve golden portals open across the top of the map and rain thousands of golden weapons — knives, saws, swords, daggers, shovels and blades — 60 per portal per second for 8 seconds, the gates cycle through the enemies in turn so every enemy is targeted equally. Every hit is small; the volume does the work. The portals are clumped together at the top centre. Bosses can only lose a capped share (28% of their max HP, 11% for a Mega Boss).'},
-    skyblock:    {name:'WEAPON ULTIMATE',color:'#55ffff',icon:'⛏️',dur:300,invul:120,desc:'Your held weapon unleashes its ultimate. HYPERION — Wither Impact: channel and siphon health from everything near you, then detonate for a massive decaying overshield. DARK CLAYMORE — Dark Slashes: three escalating stunning slashes; the last launches every enemy into the arena walls. TERMINATOR — Arrow Storm: a barrage of homing arrows that explode, ignite and confuse.'},
-    pickle:      {name:'PICKLE-ASTROPHE',   color:'#66dd22',icon:'🥒',dur:330,desc:'A colossal brine tsunami sweeps the arena, hitting and poisoning everything, then a FLOOD of brine drowns the whole screen in green while pickles rain down on the STRONGEST enemy on the field, each splash poisoning its neighbours.'},
-    kira:        {name:'SHINIGAMI EYES',    color:'#ff2222',icon:'👁️',dur:240,desc:'Write every name at once: all enemies are condemned on staggered timers and die; bosses lose 25% max HP.'},
-    femboy:      {name:'GENDER REVEAL',     color:'#ff88cc',icon:'🎀',dur:300,desc:'Spotlights, pink confetti and stage-wide confusion: every regular enemy is dazed and turns on its neighbours while pulses and a twirl wreck the room — then the reveal: a MASSIVE BLUE EXPLOSION fills the arena.'},
-    auramonster: {name:'MY EYES TURN RED',      color:'#ff4466',icon:'👁',dur:360,desc:'Ten colossal eyes tear open across the arena and hunt. Anything inside a gaze is paralysed and withers; the eyes blink-flash in turns for heavy damage, and the final all-seeing flash executes every non-boss below 40% HP and cripples the rest. You are invulnerable and faster for 6 seconds.'},
-    subaru:      {name:'THE WORLD STOPS',   color:'#88bbff',icon:'⏱️',dur:300,desc:'Return by Death: restore full HP and stop time for 5 seconds. Enemies and bullets freeze while you move and shoot freely; time resumes with a 22% max HP burst.'},
+    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). One brain is consumed every 6 ticks (10 per second) and poured into the host, each dealing max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP, mega bosses: 1.2%, both with the 40 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies, every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(2.5 × D, 1.5% of max HP) (bosses 0.3%, mega bosses 0.12%) and infecting its target with Prion. If the host survives, it is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses 0.6%, mega bosses 0.2%) every 30 ticks. Cooldown: ultimate charge (100%).'},
+    pikachu:     {name:'ELECTROBALL',       color:'#ffee33',icon:'🔮',dur:480,invul:60,desc:`Launch a slow electroball that drifts after your cursor for 480 ticks (8 s) and zaps every 15 ticks. Each strike hits the nearest enemy within 430 px, then chains to the nearest unhit enemy anywhere, up to 20 enemies per strike, and Stuns regular enemies for 30 ticks. 60 ticks of invulnerability on cast.<div class="ab-f"><b>Damage:</b> link k (starting at 0): max(3.5 × D × 0.95<sup>k</sup> × Brittle, 5% of max HP) | bosses and Mega Bosses: 0.4% instead of 5%</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    tiger:       {name:'APEX FRENZY',       color:'#ff9900',icon:'🐯',dur:420,desc:`420 ticks (7 s) of rage: 2.3× speed, invulnerable, regular attacks paused, and you heal 50 HP every 70 ticks. Triple-claw volleys every 6 ticks hit everything within 210 px.<div class="ab-f"><b>Damage:</b> per volley: max(2 × D, 3.2% max HP) | bosses and Mega Bosses: max(3.5 × D, 0.77% max HP)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    cat:         {name:'GLORP SINGULARITY', color:'#00ff88',icon:'🌀',dur:300,desc:`Tear open a black hole at your cursor for 300 ticks (5 s). Everything within 760 px is dragged in (bosses at 1.4 px per tick, others 4–11 px per tick) and Stunned. It detonates when it closes. Glorp cannot walk into the hole.<div class="ab-f"><b>Damage:</b> every 12 ticks within 115 px: max(2 × D, 6% max HP) | bosses: 0.8% | detonation within 380 px: 100% of max HP (bosses and Mega Bosses: 15%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    shiba:       {name:'MONEY RAIN',        color:'#ffdd55',icon:'💸',dur:450,desc:`Coins rain for 450 ticks (7.5 s): one every 2 ticks until the last 30 ticks, half aimed at a random enemy, 18% of them big. Each coin crashes down with an area blast (92 px, big coins 140 px) and has a 55% chance of dropping an XP orb. Ends with a JACKPOT slam within 640 px of the arena centre.<div class="ab-f"><b>Damage:</b> coin: max(3 × D, 13% max HP) (bosses 1.2%) | big coin: max(3 × D, 22% max HP) (bosses 2.4%) | Jackpot: max(6 × D, 45% max HP) (bosses 7%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    arsonist:    {name:'INFERNO STRIKE',     color:'#ff6a00',icon:'☄️',dur:130,invul:70,desc:`A blazing fireball (130 ticks, 70 ticks of invulnerability) flies at the strongest enemy on screen, igniting everything it passes through, then detonates in a 280 px firework.<div class="ab-f"><b>Damage:</b> path (once per enemy): max(4 × D, 6% max HP) + Burn 420 ticks | impact target: B = max(120 × D, max HP × 100%) (bosses 50%, Mega Bosses 4%) | everyone within 280 px: 0.5 × B + Burn 480 ticks</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    choco:       {name:'AMONG US TONIGHT', color:'#ff3a3a',icon:'🛸',dur:420,invul:60,desc:`A UFO orbits you for 420 ticks (7 s; 60 ticks of invulnerability on cast), firing a laser every 5 ticks at a random enemy on screen. When it leaves it EJECTS up to 30 enemies.<div class="ab-f"><b>Damage:</b> laser: max(5 × D, 7.5% max HP) (bosses 0.4%) | splash within 70 px: max(2 × D, 3% max HP) (bosses 0.2%) | eject: max(8 × D, 22% max HP) (bosses 3%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    snowman:     {name:'GIANT SNOWBALL',     color:'#aaf4ff',icon:'⛄',dur:480,invul:60,desc:`Roll a snowball for 480 ticks (8 s; 60 ticks of invulnerability on cast). It grows up to 390 px and catches every enemy it touches, bosses and Mega Bosses included, carrying them inside it. When it bursts (radius = ball radius × 2.4 + 140 px) every enemy it hits becomes <b>Brittle</b> for 420 ticks (7 s).<div class="ab-f"><b>Damage:</b> while rolling, every 15 ticks within 1.05 × its radius: max(2.1 × D, 4% max HP) for caught enemies (bosses 0.8%, Mega Bosses 0.3%), max(2.1 × D, 2.8% max HP) for the rest (bosses 0.4%) | burst: caught enemies max(14 × D, 95% max HP) (bosses 18%) | others in range max(7 × D, 50% max HP) (bosses 10%) | Mega Bosses within the radius + 100 px: exactly 20% of max HP</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    coolioioio:  {name:'MINIGUN',           color:'#ffaa33',icon:'🔫',dur:300,desc:`Pull out a minigun for 300 ticks (5 s): 12 volleys per second (every 5 ticks); Splitter and projectile count add bullets to each volley. Each volley has a 60% chance to also spit an ember that sets the enemy on <b>Burn</b> for 240 ticks. You can keep moving and aim with the cursor or auto-target. Sparks fly from the muzzle, brass ejects and bullets spark on impact.<div class="ab-f"><b>Damage:</b> bullet: 6 × D | ember: 0.5 × D + Burn (see Status Effects)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    blahblahblah:{name:'FINAL WORD',        color:'#cc66ff',icon:'💬',dur:210,desc:`210 ticks of a rotating 4-arm spiral: every 3 ticks for the first 150 ticks each arm fires a word-bullet (homing 0.045 rad per tick). You are invulnerable. At the end, the FINAL WORD shakes the screen.<div class="ab-f"><b>Damage:</b> word: 3 × D, Stun 30 ticks | FINAL WORD: max(4 × D, 25% max HP) to every enemy (bosses 5%), Stun 120 ticks (not bosses)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    obsessed:    {name:'GATES OF BABYLON',color:'#ffd84a',icon:'👑',dur:560,invul:60,desc:`Twelve golden portals open across the top of the map for 560 ticks (60 ticks of invulnerability on cast) and rain golden weapons, 60 per portal per second for 8 seconds. The gates cycle through the enemies in turn; each weapon only hurts the enemy it was assigned to.<div class="ab-f"><b>Damage:</b> regular enemies: max(0.45 × D, 0.45% max HP) per weapon | bosses: max(0.8 × D, 0.05% max HP) per weapon, capped at 28% of max HP in total (Mega Bosses 11%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    skyblock:    {name:'WEAPON ULTIMATE',color:'#55ffff',icon:'⛏️',dur:300,invul:120,desc:`Your held weapon unleashes its ultimate (300 ticks, 120 ticks of invulnerability on cast). <b>HYPERION — Wither Impact:</b> for 210 ticks every 10 ticks siphon everything within 480 px (you heal 6 HP × min(3, 1 + enemies / 6) per tick), then detonate within 650 px and gain an overshield of 110% of your max HP that melts over 480 ticks. <b>DARK CLAYMORE — Dark Slashes:</b> three slashes at ticks 40, 100 and 160 (radius 300 / 440 / 650 px, Stun 90 / 130 / 180 ticks, not bosses); the last launches every enemy into the arena walls. <b>TERMINATOR — Arrow Storm:</b> every 2 ticks from tick 10 until 20 ticks before the end, a homing (0.1 rad per tick) arrow that explodes, ignites and Confuses for 180 ticks (not bosses).<div class="ab-f"><b>Damage:</b> Siphon: max(0.45 × D, 0.9% max HP) (bosses 0.1%) | detonation: max(9 × D, 15% max HP) (bosses 2%) | Slashes: max((4.5 + 3k) × D, 7.5% / 12% / 16.5% max HP) (bosses 0.6% / 0.9% / 1.2%) | wall impact: max(6 × D, 9% max HP) (bosses 1.1%) | arrow: 0.8 × D</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    pickle:      {name:'PICKLE-ASTROPHE',   color:'#66dd22',icon:'🥒',dur:330,desc:`330 ticks (5.5 s). A tsunami expands to 1500 px over 80 ticks, hitting and <b>Poisoning</b> every enemy once (420 ticks). Then the brine floods the screen and every 6 ticks a pickle lands on the STRONGEST enemy, Poisoning it and its neighbours.<div class="ab-f"><b>Damage:</b> tsunami: max(4.5 × D, 30% max HP) (bosses 6%) | pickle: max(3 × D, 12% max HP) (bosses 1.8%) | neighbours within 110 px: max(1.5 × D, 8% max HP) (bosses 1%) | Poison: see Status Effects</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    kira:        {name:'SHINIGAMI EYES',    color:'#ff2222',icon:'👁️',dur:240,desc:`240 ticks (4 s; invulnerable). Every 30 ticks until the last 60, every enemy not yet condemned is written into the Death Note: regular enemies die at a random moment between 30 ticks and 40 ticks before the end, bosses take their damage when the ultimate ends.<div class="ab-f"><b>Damage:</b> regular enemies: their full HP | bosses: 25% of max HP</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    femboy:      {name:'GENDER REVEAL',     color:'#ff88cc',icon:'🎀',dur:300,desc:`300 ticks (5 s). Every regular enemy is Confused for 360 ticks (refreshed to 200 ticks every 60 ticks), a Twirl runs for the whole duration, and every 30 ticks the room pulses. The reveal at the end is a blue explosion filling the arena.<div class="ab-f"><b>Damage:</b> Twirl pulse (every 8 ticks): max(1.2 × D, 0.5% max HP) (bosses 0.1%) | room pulse (643 px): max(3.5 × D, 10% max HP) (bosses 1.7%) | reveal: max(7 × D, 34% max HP) (bosses 6%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    auramonster: {name:'MY EYES TURN RED',      color:'#ff4466',icon:'👁',dur:360,desc:`360 ticks (6 s). Ten eyes tear open across the arena and hunt the nearest enemy. You are invulnerable and faster for the duration. Anything within 140 px of an eye is paralysed (Stun 6 ticks, not bosses) and withers; each eye also blink-flashes every 80 ticks (radius 182 px). The final all-seeing flash executes every non-boss enemy at or below 40% HP and hurts the rest.<div class="ab-f"><b>Damage:</b> gaze (every 12 ticks): max(1.5 × D, 3% max HP) (bosses 0.3%) | blink: max(4.5 × D, 11% max HP) (bosses 1%) | final flash: max(8 × D, 30% max HP) (bosses 6%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    subaru:      {name:'THE WORLD STOPS',   color:'#88bbff',icon:'⏱️',dur:300,desc:`Return by Death: restore full HP and stop time for 300 ticks (5 s). Enemies and bullets freeze while you move and shoot freely.<div class="ab-f"><b>Damage:</b> when time resumes: max(4 × D, 22% max HP) to every enemy (bosses 4%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
 };
 // v2.1: cooldowns only start once the effect is over. Shown as "-" on the HUD (this replaces the old ACTIVE label for ultimates too).
 function cdFrozenNow(){
@@ -1167,7 +1181,7 @@ function keepInArena(o,m){m=m===undefined?24:m;o.x=Math.max(m,Math.min(canvas.wi
 function mcWarp(h,x,y){h.x=Math.max(65,Math.min(canvas.width-65,x));h.y=Math.max(65,Math.min(canvas.height-65,y));}
 function frozenFoe(e){return state.effects.frozen&&!e.isBoss&&inArena(e);}
 // Brittle: Blizzard's frozen enemies take x10 from shots; the Snowball's burst leaves everything it hit brittle for 7s (x10, bosses x3)
-function brittleMult(e){if(frozenFoe(e))return state.effects.frozenDamageMult;if(e.brittle>state.frameCount)return e.isMega?2:e.isBoss?3:10;return 1;}   // Blizzard: freezes non-boss enemies that are on the playfield
+function brittleMult(e){if((state.effects.frozen&&inArena(e))||e.brittle>state.frameCount)return e.isMega?2:e.isBoss?3:10;return 1;}   // v2.9: Brittle is one effect: x10 regular, x3 bosses, x2 mega bosses; the Blizzard applies exactly that to everything on the playfield   // Blizzard: freezes non-boss enemies that are on the playfield
 // ── Subaru ──
 const RETURN_WINDOW=300;   // 5s
 function subaruReturn(){
@@ -1301,7 +1315,10 @@ function triggerUltimate(){
     const u=ultState(),p=state.player;
     if(u.fx)return;
     if(!u.ready){popup(p.x,p.y-50,'ULTIMATE '+Math.floor(u.charge)+'%','#888888',50);return;}
-    if(state.mindControl.active){popup(p.x,p.y-50,'RIP OR LOSE THE HOST FIRST','#ff88ff',70);return;}
+    if(p.config.id==='noglin'){   // v2.9: BRAIN OVERLOAD is cast on a latched host and needs brains
+        if(!state.mindControl.active){popup(p.x,p.y-50,'LATCH A HOST FIRST','#ff88ff',70);return;}
+        if(!(p.brains>0)){popup(p.x,p.y-50,'NO BRAINS','#ff88cc',70);return;}
+    }else if(state.mindControl.active){popup(p.x,p.y-50,'RIP OR LOSE THE HOST FIRST','#ff88ff',70);return;}
     if(state.pounce.active){popup(p.x,p.y-50,'FINISH THE FEAST FIRST','#ff9900',70);return;}
     const id=p.config.id,info=ULT_INFO[id],I=ULT_IMPL[id];
     if(!info||!I)return;
@@ -1948,87 +1965,40 @@ ULT_IMPL.arsonist={
 
 function uwu(p,pct,bpct,stun){allTargets().forEach(e=>{if(e.hp<=0)return;e.stunned=Math.max(e.stunned||0,e.isBoss?Math.floor(stun/2):stun);ultHurt(e,pct,bpct,0,'💖','#ff88ff');});}
 ULT_IMPL.noglin={
-    // v2.4 HIVE MIND (replaces UWU Apocalypse): the brain-slug epidemic. Infected enemies are dazed (non-boss), eaten by the parasite, spread it
-    // to the nearest clean enemy and burst into slugs when they die; bosses can't be dazed but are weakened (x3 damage taken) and eaten more slowly.
+    // v2.9 BRAIN OVERLOAD: pour the brains into the latched host. Dead host -> the brains explode into globs that stick to the nearest enemies. Survivors get Prion.
     start(F,p,d){
-        d.list=[];d.links=[];
-        p.shield=(p.shield||0)+3*HP_PER_HEART;p.hp=Math.min(p.maxHp,p.hp+2*HP_PER_HEART);updateHUD();
-        addRing(p.x,p.y,900,40,'#ff66ff',6);addRing(p.x,p.y,560,30,'#ffaaee',4);addRing(p.x,p.y,300,22,'#ffffff',3);
-        fxBurst(p.x,p.y,34,'#ff88dd',3,12,40,3);fxFlash('#ff88dd',0.5,14);fxShake(14);
-        popup(p.x,p.y-70,'🧠 HIVE MIND','#ff88ff',140);
-        const T=liveTargets();let n=0;
-        for(const e of T){
-            if(e.isBoss||(e.x-p.x)**2+(e.y-p.y)**2<520*520){ULT_IMPL.noglin.infect(F,d,e,p);n++;}
-        }
-        if(!n&&T.length)ULT_IMPL.noglin.infect(F,d,T[0],p);
-    },
-    infect(F,d,e,p,from){
-        if(e._slug||e.hp<=0)return false;
-        e._slug=state.frameCount+1;d.list.push(e);   // +1 so it is always truthy
-        if(e.isBoss)e.brittle=Math.max(e.brittle||0,state.frameCount+300);
-        if(from)d.links.push({x1:from.x,y1:from.y,x2:e.x,y2:e.y,t:14});
-        addRing(e.x,e.y,60,12,'#ff66ff',3);fxBurst(e.x,e.y,6,'#ff88dd',2,7,16,2.4);
-        return true;
+        const h=state.mindControl.host;d.n=0;d.host=h;d.done=false;
+        addRing(h.x,h.y,260,26,'#ff66ff',5);addRing(h.x,h.y,120,16,'#ffffff',3);fxFlash('#ff88dd',0.4,10);fxShake(10);
+        popup(h.x,h.y-70,'🧠 BRAIN OVERLOAD','#ff88ff',140);
     },
     run(F,p,d,t){
-        const f=state.frameCount,T=liveTargets(),last=F.dur-1;
-        p.shield=p.shield||0;
-        // infected: daze, parasite ticks, burst on death
-        for(let i=d.list.length-1;i>=0;i--){
-            const e=d.list[i];
-            if(e.hp<=0){
-                if(!e._slugBurst){
-                    e._slugBurst=true;
-                    addRing(e.x,e.y,190,16,'#ff66ff',4);fxBurst(e.x,e.y,16,'#ff88dd',3,10,26,2.8);fxShake(3);
-                    for(const o of T){
-                        if(o===e||o.hp<=0)continue;
-                        if((o.x-e.x)**2+(o.y-e.y)**2<190*190){hiveHurt(o,0.06,0.01,0.022,p.damage*2.5,'🧠','#ff88ff');ULT_IMPL.noglin.infect(F,d,o,p,e);}
-                    }
-                }
-                d.list.splice(i,1);e._slug=0;continue;
-            }
-            if(!e.isBoss)e.stunned=Math.max(e.stunned||0,2);
-            if((f+1-e._slug)%20===0&&f+1!==e._slug)hiveHurt(e,0.012,0.005,0.012,p.damage*0.9,'🧠','#ff66ff');
-        }
-        // spread every quarter second: each infected enemy infects the nearest clean one within 260px
-        if(t%15===0&&t<F.dur-20){
-            const src=d.list.slice();
-            for(const e of src){
-                if(e.hp<=0)continue;
-                let nx=null,nd=260*260;
-                for(const o of T){if(o._slug||o.hp<=0)continue;const q=(o.x-e.x)**2+(o.y-e.y)**2;if(q<nd){nd=q;nx=o;}}
-                if(nx)ULT_IMPL.noglin.infect(F,d,nx,p,e);
-            }
-        }
-        // anything that walks onto the playfield while the hive is up is dragged in too
-        if(t%30===0&&t<F.dur-20){const src=d.list.length;if(src)for(const o of T)if(!o._slug&&o.hp>0&&Math.random()<0.5)ULT_IMPL.noglin.infect(F,d,o,p,d.list[Math.floor(Math.random()*src)]);}
-        for(let i=d.links.length-1;i>=0;i--){if(--d.links[i].t<=0)d.links.splice(i,1);}
-        if(t%3===0)fxSpark(Math.random()*canvas.width,canvas.height+10,(Math.random()-.5)*1.4,-(1.6+Math.random()*2.2),80,4,'#ff88dd',{ch:'🧠',trail:false,shrink:false,drag:1});
-        if(t===last){   // the hive tears out of every survivor
-            for(const e of d.list.slice()){
-                if(e.hp<=0)continue;
-                hiveHurt(e,0.16,0.04,0.09,p.damage*4,'🧠','#ffaaff');addRing(e.x,e.y,90,14,'#ff66ff',4);fxBurst(e.x,e.y,10,'#ff88dd',3,10,22,2.6);
-                e._slug=0;
-            }
-            d.list.length=0;
-            fxFlash('#ff88dd',0.55,14);fxShake(14);addRing(p.x,p.y,1200,44,'#ff66ff',6);
-        }
+        if(d.done)return;
+        const mc=state.mindControl,h=d.host;
+        if(!mc.active||mc.host!==h||h.hp<=0){ULT_IMPL.noglin.finish(F,p,d,h.x,h.y,false);return;}
+        if(t%6!==0)return;
+        if(!(p.brains>0)){ULT_IMPL.noglin.finish(F,p,d,h.x,h.y,false);return;}
+        p.brains--;d.n++;
+        const x=h.x,y=h.y;
+        for(let k=0;k<3;k++){const a=Math.random()*6.2832;fxSpark(x,y,Math.cos(a)*(3+Math.random()*3),Math.sin(a)*(3+Math.random()*3),24,5,'#ffffff',{ch:'🧠',trail:false,shrink:false,drag:0.93});}
+        fxBurst(x,y,6,'#ff66ff',2,7,16,2.4,{g:0.05});fxShake(4);
+        hiveHurt(h,0.25,0.03,0.012,p.damage*40,'🧠','#ff88ff');
+        if(h.hp<=0){ULT_IMPL.noglin.finish(F,p,d,x,y,true);return;}
+        if(!(p.brains>0))ULT_IMPL.noglin.finish(F,p,d,x,y,false);
     },
-    end(F,p,d){for(const e of d.list)e._slug=0;d.list.length=0;},
+    finish(F,p,d,x,y,died){
+        d.done=true;F.dur=F.t;   // ends the ultimate on this tick
+        if(died)brainBurst(x,y,d.n,p);
+        else if(d.host&&d.host.hp>0)prionApply(d.host);
+    },
+    end(F,p,d){},
     draw(F,p,d,t,env){
-        ctx.save();
-        ctx.lineCap='round';
-        for(const L of d.links){ctx.globalAlpha=L.t/14*0.9;ctx.strokeStyle='#ff66ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(L.x1,L.y1);ctx.lineTo(L.x2,L.y2);ctx.stroke();}
-        let n=0;
-        for(const e of d.list){
-            if(e.hp<=0)continue;
-            const pu=0.6+0.4*Math.sin(state.frameCount*0.2+e.x*0.05);
-            ctx.globalAlpha=0.55*pu*env;ctx.strokeStyle='#ff66ff';ctx.lineWidth=2.5;
-            ctx.beginPath();ctx.arc(e.x,e.y,(e.isBoss?58:26)+pu*3,0,6.2832);ctx.stroke();
-            if(n++<30){ctx.globalAlpha=0.95*env;ctx.font=(e.isBoss?28:16)+'px sans-serif';ctx.textAlign='center';ctx.fillText('🧠',e.x,e.y-(e.isBoss?62:28));}
-        }
+        const h=d.host;if(!h||d.done||h.hp<=0)return;
+        ctx.save();ctx.globalAlpha=0.5+0.3*Math.sin(t*0.4);ctx.strokeStyle='#ff66ff';ctx.lineWidth=4;
+        ctx.beginPath();ctx.arc(h.x,h.y,(h.isBoss?70:40)+Math.sin(t*0.5)*5,0,6.2832);ctx.stroke();
+        ctx.globalAlpha=0.95;ctx.font='16px sans-serif';ctx.textAlign='center';
+        const n=Math.min(8,p.brains||0);for(let i=0;i<n;i++){const a=t*0.08+i/n*6.2832;ctx.fillText('🧠',h.x+Math.cos(a)*(h.isBoss?84:54),h.y+Math.sin(a)*(h.isBoss?84:54)+6);}
         ctx.restore();
-        ultVig('#ff44cc',0.25*env);
+        ultVig('#ff44cc',0.2*Math.min(1,env+0.3));
     }
 };
 ULT_IMPL.pikachu={
@@ -2050,12 +2020,12 @@ ULT_IMPL.pikachu={
             for(let i=0;i<T.length;i++){const e=T[i],q=(e.x-d.x)**2+(e.y-d.y)**2;if(q<bd){bd=q;first=e;}}
             if(first){
                 const hit=new Set([first]);let cur=first,from={x:d.x,y:d.y};
-                for(let k=0;k<4&&cur;k++){
+                for(let k=0;k<20&&cur;k++){
                     state.lightningEffects.push(new LightningEffect(from.x,from.y,cur.x,cur.y));
-                    ultHurt(cur,0.05,0.004,p.damage*3.5*Math.pow(0.85,k)*brittleMult(cur),'⚡','#ffee44');
+                    ultHurt(cur,0.05,0.004,p.damage*3.5*Math.pow(0.95,k)*brittleMult(cur),'⚡','#ffee44');
                     if(!cur.isBoss)cur.stunned=Math.max(cur.stunned||0,30);
                     addRing(cur.x,cur.y,70,10,'#ffff88',2);
-                    from={x:cur.x,y:cur.y};let nx=null,nd=230*230;
+                    from={x:cur.x,y:cur.y};let nx=null,nd=5000*5000;
                     for(let i=0;i<T.length;i++){const e=T[i];if(hit.has(e)||e.hp<=0)continue;const q=(e.x-from.x)**2+(e.y-from.y)**2;if(q<nd){nd=q;nx=e;}}
                     if(nx)hit.add(nx);cur=nx;
                 }
@@ -2551,7 +2521,6 @@ function swordStart(p){
     const share=(fin?16:(idx===1?7:6))/29,mul=1.3*((p.projectileCount||1)+(p.splitChance||0)/50)*(Tc/p.atkSpeed)*share;
     state.sword={active:true,idx:idx,t:0,dur:dur,dir:dir,arc:arc,sa:aim-dir*arc/2,aim:aim,reach:reach*(fin?1.25:1),mul:mul,sw:chocoSize(p),hit:new Set(),heals:0,cur:aim-dir*arc/2,prev:aim-dir*arc/2};
     p.atkCooldown=dur+(fin?Math.round(p.atkSpeed*0.6):Math.round(dur*0.3));
-    if(p.cutenessActive)p.atkCooldown=Math.floor(p.atkCooldown*0.5);
     fxShake(fin?4:1.5);
     if(p.config.id==='skyblock')skyAdjustSword(p);
 }
@@ -2907,11 +2876,12 @@ function voltBolt(x1,y1,x2,y2,life,w){
     pts.push({x:x2,y:y2});
     fx.bolts.push({pts:pts,life:life,max:life,w:w||3});
 }
-function voltStart(p,ang,target){
+function voltStart(p,ang,target,pt){
     let dist=560;
-    if(target){const d=Math.hypot(target.x-p.x,target.y-p.y);dist=Math.max(520,Math.min(900,d+170));}
+    if(pt){dist=Math.max(180,Math.min(900,Math.hypot(pt.x-p.x,pt.y-p.y)));}   // v2.9: Cursor mode dashes exactly to your cursor
+    else if(target){const d=Math.hypot(target.x-p.x,target.y-p.y);dist=Math.max(520,Math.min(900,d+170));}
     const sp=42;
-    state.voltTackle={vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,speed:sp,dist:dist,travel:0,t:0,dmg:p.damage*8,hit:new Set(),trail:[],ang:ang};
+    state.voltTackle={vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,speed:sp,dist:dist,travel:0,t:0,dmg:p.damage*8,hit:new Set(),trail:[],ang:ang,tgt:target||null};
     p.invul=Math.max(p.invul,Math.ceil(dist/sp)+30);
     popup(p.x,p.y-34,'⚡ VOLT TACKLE!','#ffff00',90);
     fxFlash('#ffee55',0.22,6);fxShake(6);addRing(p.x,p.y,110,12,'#ffee55',4);
@@ -3067,7 +3037,7 @@ ULT_IMPL.snowman={
         const W=canvas.width,H=canvas.height;
         // keep growing: time + everything it has swallowed
         const goal=26+250*Math.pow(t/F.dur,0.85)+Math.min(14,d.caught.length)*7;
-        d.r+=(Math.min(390,goal)-d.r)*0.12;   // v2.4: grows up to 390px (was 300)
+        d.r+=(Math.min(390,goal)-d.r)*0.14;   // v2.4: grows up to 390px (was 300)
         // steer toward the thickest cluster of free enemies (or the cursor in manual mode)
         const _pk=abilityPick(d.x,d.y);
         if(_pk){d.tx=_pk.x;d.ty=_pk.y;}
@@ -3085,7 +3055,7 @@ ULT_IMPL.snowman={
             }
             if(d.tgt){d.tx=d.tgt.x;d.ty=d.tgt.y;}else{d.tx=W/2;d.ty=H/2;}
         }
-        d.sp=Math.min(8.5,d.sp+0.02);
+        d.sp=Math.min(10,d.sp+0.025);
         const ax=d.tx-d.x,ay=d.ty-d.y,al=Math.hypot(ax,ay)||1;
         d.vx+=(ax/al*d.sp-d.vx)*0.05;d.vy+=(ay/al*d.sp-d.vy)*0.05;
         d.x+=d.vx;d.y+=d.vy;
@@ -3096,10 +3066,10 @@ ULT_IMPL.snowman={
         const R=d.r,all=allTargets();
         // catch anything it rolls over (bosses are too big to carry, but still get crushed)
         for(let i=0;i<all.length;i++){
-            const e=all[i];if(e.hp<=0||e._sbCaught||e.isBoss)continue;
+            const e=all[i];if(e.hp<=0||e._sbCaught)continue;
             const dx=e.x-d.x,dy=e.y-d.y,dd=dx*dx+dy*dy;
             if(dd<R*R*0.85){
-                e._sbCaught=true;e._sbA=Math.atan2(dy,dx);e._sbF=Math.min(0.8,Math.max(0.12,Math.sqrt(dd)/R));d.caught.push(e);
+                e._sbCaught=true;e._sbA=Math.atan2(dy,dx);e._sbF=Math.min(e.isBoss?0.5:0.8,Math.max(0.12,Math.sqrt(dd)/R));d.caught.push(e);
                 fxBurst(e.x,e.y,8,'#eaffff',2,7,20,2.6,{g:0.05,trail:false});
                 if(Math.random()<0.4)popup(e.x,e.y-20,'❄ CAUGHT','#bff4ff',50);
             }
@@ -3108,15 +3078,15 @@ ULT_IMPL.snowman={
         for(let i=d.caught.length-1;i>=0;i--){
             const e=d.caught[i];
             if(e.hp<=0){e._sbCaught=false;d.caught.splice(i,1);continue;}
-            e._sbA+=dr;e.x=d.x+Math.cos(e._sbA)*e._sbF*R;e.y=d.y+Math.sin(e._sbA)*e._sbF*R;
-            e.stunned=Math.max(e.stunned||0,4);
+            e._sbA+=dr;e.x=d.x+Math.cos(e._sbA)*e._sbF*R;e.y=d.y+Math.sin(e._sbA)*e._sbF*R;keepInArena(e,24);
+            e.stunned=Math.max(e.stunned||0,4);   // v2.9: bosses and mega bosses ride the ball too
         }
         // crushing damage while it rolls
         if(t%15===0){
             for(let i=0;i<all.length;i++){
                 const e=all[i];if(e.hp<=0)continue;
                 const dd=(e.x-d.x)**2+(e.y-d.y)**2;
-                if(dd<(R*1.05)*(R*1.05))ultHurt(e,e._sbCaught?0.03:0.02,0.004,p.damage*1.5,e.isBoss?'❄':'','#bff4ff');
+                if(dd<(R*1.05)*(R*1.05))ultHurt(e,e._sbCaught?0.04:0.028,e._sbCaught?(e.isMega?0.003:0.008):0.004,p.damage*2.1,e.isBoss?'❄':'','#bff4ff');
             }
         }
         if(t%3===0)fxSpark(d.x+(Math.random()-.5)*R*1.4,d.y+(Math.random()-.5)*R*1.4,-d.vx*0.3,-d.vy*0.3,22,2.5+Math.random()*2.5,'#eaffff',{trail:false,g:0.02});
@@ -3175,7 +3145,7 @@ ULT_IMPL.coolioioio={
             for(let i=0;i<n;i++){
                 const ang=d.aim+(i-(n-1)/2)*0.2+(Math.random()-.5)*0.05,crit=Math.random()*100<p.crit;
                 const b=new Bullet(p.x+c*40,p.y+s*40,ang,p.damage*6*(crit?2:1),p.bSize+1,crit,1);
-                b.vx*=1.5*vm;b.vy*=1.5*vm;b.col=crit?'#ffe066':'#ffb347';b.life=60;
+                b.vx*=1.5*vm;b.vy*=1.5*vm;b.col=crit?'#ffe066':'#ffb347';b.life=60;b.mini=true;
                 if(state.bullets.length<420)state.bullets.push(b);
             }
             d.kick=4;fxShake(1.6);
@@ -3184,6 +3154,8 @@ ULT_IMPL.coolioioio={
                 d.sp.push({x:p.x+c*74,y:p.y+s*74,vx:Math.cos(ea)*es,vy:Math.sin(ea)*es,life:26+Math.random()*10});
             }
             fxSpark(p.x+c*72,p.y+s*72,c*5+(Math.random()-.5)*3,s*5+(Math.random()-.5)*3,8,3,'#ffdd88');
+            for(let q=0;q<4;q++){const ma=d.aim+(Math.random()-.5)*0.55,ms=5+Math.random()*9;fxSpark(p.x+c*74,p.y+s*74,Math.cos(ma)*ms,Math.sin(ma)*ms,10+Math.random()*8,1.8+Math.random()*1.6,FIRE_COLS[2+(q%3)],{drag:0.9});}   // v2.9: muzzle spark spray
+            fxSpark(p.x+c*20-s*10,p.y+s*20+c*10,-s*(2+Math.random()*2)+(Math.random()-.5),c*(2+Math.random()*2)-1.5,26,2.4,'#ffd34a',{g:0.2,trail:false,sq:true});   // spent brass
             fxSpark(p.x,p.y,-s*3+(Math.random()-.5)*2,c*3+(Math.random()-.5)*2,22,2,'#d4a017',{g:0.18,trail:false});
         }
         // embers simulate here (fixed timestep), not in draw: fly, burn what they touch, fizzle. Targets are listed once per frame, only if embers exist.
@@ -3197,7 +3169,7 @@ ULT_IMPL.coolioioio={
                 for(let k=0;k<T.length;k++){const o=T[k];if(o.hp<=0)continue;const r=o.isBoss?44:24;if((o.x-e.x)**2+(o.y-e.y)**2<r*r){hit=o;break;}}
                 if(hit){
                     hurtFlat(hit,p.damage*0.5,'🔥','#ffaa44');igniteEnemy(hit,240);
-                    fxBurst(e.x,e.y,4,'#ffaa33',1,5,14,2.2,{trail:false});sp[i]=sp[sp.length-1];sp.pop();continue;
+                    fxBurst(e.x,e.y,7,'#ffaa33',2,7,16,2.4,{g:0.1});fxBurst(e.x,e.y,3,'#fff0a0',1,5,12,1.8,{trail:false});sp[i]=sp[sp.length-1];sp.pop();continue;
                 }
                 if(e.life%4===0)fxSpark(e.x,e.y,(Math.random()-.5)*0.8,(Math.random()-.5)*0.8,12,2.2,FIRE_COLS[Math.floor(Math.random()*4)],{trail:false,g:-0.02});
             }
@@ -3620,14 +3592,6 @@ function skyDraw(){
     if(p.weapon===2){   // the bow
         const a=p._aimA!==undefined?p._aimA:Math.atan2(state.mouseY-p.y,state.mouseX-p.x),sp=terminatorSprite(),pull=p.atkCooldown>0&&p.atkCooldown<8?0:1;
         ctx.translate(p.x,p.y);ctx.rotate(a);ctx.drawImage(sp,12,-42,84,84);ctx.rotate(-a);ctx.translate(-p.x,-p.y);
-    }
-    ctx.font='8px "Press Start 2P"';ctx.textAlign='center';ctx.fillStyle=w.col;ctx.globalAlpha=0.9;
-    ctx.fillText(w.icon+' MP '+skyMP()+(skyTier()?' · T'+skyTier():''),p.x,p.y+50);
-    {   // cooldowns: weapon auto-ability (shortened by kills), SPACE potion, R swap
-        const cdT=(f,rdy)=>f>0?(f/60).toFixed(1)+'s':(rdy||'RDY'),sa=state.skyAuto||0;
-        const gp=state.godPotion>0?'ON '+(state.godPotion/60).toFixed(0)+'s':cdT(state.ability.cooldown);
-        ctx.font='7px "Press Start 2P"';ctx.globalAlpha=0.9;ctx.fillStyle='#ffffff';
-        ctx.fillText('AUTO '+cdT(sa,'NOW')+' | SPC '+gp+' | R '+cdT(state.secondary.cooldown),p.x,p.y+63);
     }
     ctx.restore();
 }
@@ -4225,8 +4189,8 @@ class EnemyBullet {
 }
 
 class IcicleProjectile {
-    constructor(x,y,angle,spreadRate){
-        this.x=x;this.y=y;this.angle=angle;
+    constructor(x,y,angle,spreadRate,mode,tgt){
+        this.x=x;this.y=y;this.angle=angle;this.mode=mode||'fan';this.age=0;this.tgt=tgt||null;
         // spreadRate: negative = converge left, positive = diverge right (angular momentum)
         this.spreadRate=spreadRate||0;
         this.speed=14;
@@ -4236,6 +4200,25 @@ class IcicleProjectile {
         this.pierce=6;this.hitSet=new Set();
     }
     update(){
+        this.age++;
+        if(this.mode==='spiral'){   // wave 2: a pinwheel - starts slow and curls hard, then whips outward as it speeds up
+            const sp=Math.min(16,5+this.age*0.28);this.angle+=this.spreadRate*(1-0.7*Math.min(1,this.age/60));
+            this.vx=Math.cos(this.angle)*sp;this.vy=Math.sin(this.angle)*sp;
+            this.x+=this.vx;this.y+=this.vy;this.life--;
+            if(Math.random()<0.3)fxSpark(this.x,this.y,(Math.random()-.5)*1.3,(Math.random()-.5)*1.3,14,2,'#aef4ff',{trail:false});
+            return;
+        }
+        if(this.mode==='seek'){   // wave 3: drifts out behind you, hangs for a beat, then every shard locks a target and dives at it
+            if(this.age<22){this.vx*=0.93;this.vy*=0.93;}
+            else{
+                let t=this.tgt;if(!t||t.hp<=0){const T=liveTargets();let bd=1e12;t=null;for(let i=0;i<T.length;i++){const d=(T[i].x-this.x)**2+(T[i].y-this.y)**2;if(d<bd){bd=d;t=T[i];}}this.tgt=t;}
+                const sp=Math.min(18,Math.hypot(this.vx,this.vy)+0.9);let want=t?Math.atan2(t.y-this.y,t.x-this.x):this.angle,df=want-this.angle;while(df>Math.PI)df-=6.2832;while(df<-Math.PI)df+=6.2832;
+                this.angle+=df<-0.16?-0.16:df>0.16?0.16:df;this.vx=Math.cos(this.angle)*sp;this.vy=Math.sin(this.angle)*sp;
+            }
+            this.x+=this.vx;this.y+=this.vy;this.life--;
+            if(Math.random()<0.3)fxSpark(this.x,this.y,(Math.random()-.5)*1.3,(Math.random()-.5)*1.3,14,2,'#aef4ff',{trail:false});
+            return;
+        }
         if(this.spreadRate!==0){
             const sr=this.spreadRate;
             const cos=Math.cos(sr),sin=Math.sin(sr);
@@ -4253,9 +4236,9 @@ class IcicleProjectile {
         ctx.globalAlpha=0.75;ctx.strokeStyle='#ffffff';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(this.x-this.vx*1.7,this.y-this.vy*1.7);ctx.lineTo(this.x,this.y);ctx.stroke();
         ctx.globalAlpha=1;ctx.translate(this.x,this.y);ctx.rotate(this.angle+Math.PI/2);
         const g=ctx.createLinearGradient(0,-16,0,16);g.addColorStop(0,'#ffffff');g.addColorStop(0.5,'#bff4ff');g.addColorStop(1,'#35c8ff');
-        ctx.fillStyle=g;ctx.shadowBlur=14;ctx.shadowColor='#00eeff';
+        ctx.fillStyle=g;
         ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(4.5,-1);ctx.lineTo(0,16);ctx.lineTo(-4.5,-1);ctx.closePath();ctx.fill();
-        ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,10);ctx.stroke();
+        ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,10);ctx.stroke();
         ctx.restore();
     }
 }
@@ -4509,6 +4492,176 @@ function bulletsDraw(){
     }
     ctx.fill();ctx.restore();
 }
+// ═══════════════════════════════════════════════════
+//  v2.9 — NOGLIN: BRAINS, LIQUIFICATION / SOLIDIFICATION
+//  Liquification (default): normal shots. Solidification (R): each attack spends 1 brain and every shot of it is a sticky glob
+//  that piles up on the enemy and glues neighbours together. Splitter shots are globs too but cost nothing. 0 brains = back to liquid.
+// ═══════════════════════════════════════════════════
+function noglinBrains(n,x,y){
+    const p=state.player;if(!p||p.config.id!=='noglin')return;
+    p.brains=(p.brains||0)+n;
+    if(x!==undefined)fxSpark(x,y,(Math.random()-.5)*1.2,-1.3,34,5,'#ffffff',{ch:'🧠',trail:false,shrink:false,drag:0.97,g:-0.01});
+}
+function noglinToggle(p){
+    if(!p.solid){
+        if(!(p.brains>0)){popup(p.x,p.y-50,'NO BRAINS','#ff88cc',70);return;}
+        p.solid=true;popup(p.x,p.y-55,'🧠 SOLIDIFICATION','#ff7ac8',90);addRing(p.x,p.y,70,14,'#ff7ac8',3);fxBurst(p.x,p.y,10,'#ff7ac8',2,6,20,2.6,{g:0.05});
+    }else{p.solid=false;popup(p.x,p.y-55,'💧 LIQUIFICATION','#ffb3dd',90);addRing(p.x,p.y,70,14,'#ffb3dd',3);}
+    updateHUD();
+}
+function noglinShot(p,n0){
+    if(!(p.brains>0)){p.solid=false;updateHUD();return;}
+    p.brains--;
+    const B=state.bullets;
+    for(let i=n0;i<B.length;i++){const b=B[i];b.glob=true;b.col='#ff7ac8';b.size=b.size*2.4+5;b.damage*=1.25;b.vx*=1.5;b.vy*=1.5;b.gi=(Math.random()*8)|0;b.gs=Math.random()<0.5?-1:1;b.age=0;b.draw=globDraw;b.update=globUpdate;}   // v2.9: 1.5x velocity, bigger, a random brain shape each
+    if(p.brains<=0){p.solid=false;popup(p.x,p.y-55,'OUT OF BRAINS → 💧 LIQUIFICATION','#ffb3dd',120);updateHUD();}
+}
+// 8 hand-built brain shapes: different lobe layouts, fissures, gyri and tints, so no two globs look alike
+var _globSprs=null;
+function globSprites(){
+    if(_globSprs)return _globSprs;
+    const TINTS=[['#ffc9e8','#ff6fb8','#c2236f','#8e1553'],['#ffd1dc','#ff7a9c','#c42a55','#8a1a3a'],['#f6c6ff','#d86ae0','#8f2a9c','#5e1670'],['#ffd6c9','#ff8a6a','#c43a2a','#8a2212'],['#ffc2f2','#ff5fd0','#b81a8c','#7a0f5e'],['#ffe0ee','#ff8fc2','#d03a7e','#96245a']];
+    _globSprs=[];
+    for(let v=0;v<8;v++){
+        let sd=v*7919+13;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+        const c=document.createElement('canvas');c.width=c.height=80;const g=c.getContext('2d');g.translate(40,40);
+        const T=TINTS[v%TINTS.length],nl=5+(v%4),sx=0.85+rnd()*0.5,sy=0.8+rnd()*0.35,lobes=[];
+        for(let i=0;i<nl;i++){const a=i/nl*6.2832+rnd()*0.6,d=7+rnd()*9;lobes.push({x:Math.cos(a)*d*sx*1.25,y:Math.sin(a)*d*sy*1.1,r:10+rnd()*8});}
+        lobes.push({x:0,y:0,r:15+rnd()*4});
+        if(v%3===0)lobes.push({x:-20*sx,y:12+rnd()*6,r:6+rnd()*3});   // brainstem nub
+        const path=()=>{g.beginPath();for(const L of lobes){g.moveTo(L.x+L.r,L.y);g.arc(L.x,L.y,L.r,0,6.2832);}};
+        g.fillStyle=T[3];for(const L of lobes){g.beginPath();g.arc(L.x,L.y,L.r+2.2,0,6.2832);g.fill();}   // outline = every lobe grown by 2.2px
+        const gr=g.createRadialGradient(-8,-10,3,0,0,34);gr.addColorStop(0,T[0]);gr.addColorStop(0.55,T[1]);gr.addColorStop(1,T[2]);
+        g.fillStyle=gr;path();g.fill();
+        g.save();path();g.clip();   // gyri: wandering grooves, clipped to the brain
+        g.strokeStyle=T[3];g.globalAlpha=0.7;g.lineCap='round';g.lineWidth=1.8;
+        for(let k=0;k<7+(v%3);k++){let x=(rnd()-.5)*40,y=(rnd()-.5)*34,a=rnd()*6.2832;g.beginPath();g.moveTo(x,y);for(let q=0;q<4;q++){a+=(rnd()-.5)*2.2;const nx=x+Math.cos(a)*7,ny=y+Math.sin(a)*7;g.quadraticCurveTo(x+Math.cos(a+1)*5,y+Math.sin(a+1)*5,nx,ny);x=nx;y=ny;}g.stroke();}
+        g.globalAlpha=0.85;g.lineWidth=2.8;const fa=rnd()*3.14;   // the central fissure
+        g.beginPath();g.moveTo(-Math.cos(fa)*30,-Math.sin(fa)*30);g.quadraticCurveTo(Math.sin(fa)*6,-Math.cos(fa)*6,Math.cos(fa)*30,Math.sin(fa)*30);g.stroke();
+        g.restore();
+        g.fillStyle='rgba(255,255,255,0.7)';g.beginPath();g.ellipse(-9,-12,6+rnd()*2,3.2,-0.6,0,6.2832);g.fill();
+        _globSprs.push(c);
+    }
+    return _globSprs;
+}
+function globDraw(){
+    const sp=globSprites()[this.gi],a=Math.atan2(this.vy,this.vx),s=this.size*4;
+    ctx.save();ctx.translate(this.x,this.y);ctx.rotate(a);
+    ctx.globalAlpha=0.35;ctx.fillStyle='#ff7ac8';ctx.beginPath();ctx.ellipse(-s*0.6,0,s*0.6,s*0.24,0,0,6.2832);ctx.fill();   // goo tail
+    ctx.globalAlpha=1;ctx.rotate(this.age*0.16*this.gs);ctx.drawImage(sp,-s*0.5,-s*0.5,s,s);   // the brain tumbles as it flies
+    ctx.restore();
+}
+function globUpdate(){
+    this.age=(this.age||0)+1;Bullet.prototype.update.call(this);
+    if(this.life%3===0)fxSpark(this.x,this.y,-this.vx*0.1+(Math.random()-.5),-this.vy*0.1+(Math.random()-.5)+0.3,16,2.2,'#ff7ac8',{trail:false,g:0.12,drag:0.94});
+}
+function globBonus(e){return 1+0.04*Math.min(10,e.globs||0);}   // every glob stuck on a target: +4% damage taken from globs (max 10)
+function globStick(e,b){
+    if(e.hp<=0)return;
+    const fc=state.frameCount;
+    if(!(e.globs>0)||e.globT<=fc){e.globs=0;e.globV=[];}
+    e.globs=Math.min(12,e.globs+1);e.globT=fc+480;
+    const V=e.globV||(e.globV=[]);V.push({a:Math.atan2(b.vy,b.vx)+Math.PI+(Math.random()-.5)*1.2,d:0.3+Math.random()*0.55,r:7+Math.random()*5,s:Math.random()*6.28,gi:(Math.random()*8)|0});if(V.length>12)V.shift();
+    state.globOn=true;
+    fxBurst(e.x,e.y,4,'#ff7ac8',1,4,16,2.4,{g:0.1,trail:false});
+    // glue it to the nearest neighbour; a second glob on the same pair pulls the strand tighter
+    const L=state.globLinks||(state.globLinks=[]);
+    let best=null,bd=170*170;const T=liveTargets();
+    for(let i=0;i<T.length;i++){const o=T[i];if(o===e||o.isHost||(e.isBoss&&o.isBoss))continue;const d2=(o.x-e.x)**2+(o.y-e.y)**2;if(d2>=bd)continue;
+        let n=0;for(let k=0;k<L.length;k++)if(L[k].a===o||L[k].b===o)n++;
+        if(n>=3)continue;bd=d2;best=o;}
+    if(!best)return;
+    for(let k=0;k<L.length;k++){const q=L[k];if((q.a===e&&q.b===best)||(q.a===best&&q.b===e)){q.t=fc+420;q.len=Math.max(22,q.len-8);return;}}
+    if(L.length<40)L.push({a:e,b:best,t:fc+420,len:Math.max(30,90-4*(e.globs+(best.globs||0)))});
+}
+// ── PRION: the 5 second damage-over-time Brain Overload leaves behind ──
+function prionApply(e){if(!e||e.hp<=0)return;e.prion={t:300,tick:0};state.prionOn=true;}
+function prionTick(){
+    if(!state.prionOn)return;
+    const p=state.player;if(!p){state.prionOn=false;return;}
+    const list=allTargets();let any=false;
+    for(let i=0;i<list.length;i++){
+        const e=list[i],pr=e.prion;if(!pr)continue;
+        if(e.hp<=0){e.prion=null;continue;}
+        pr.t--;pr.tick++;
+        if(state.frameCount%7===0)fxSpark(e.x+(Math.random()-.5)*18,e.y+(Math.random()-.5)*12,(Math.random()-.5)*0.8,-0.4-Math.random()*0.8,26,2.8,'#d0509a',{trail:false,g:0.04});
+        if(pr.tick>=30){pr.tick=0;hurtFlat(e,playerDps(p)*0.8+e.maxHp*(e.isMega?0.002:e.isBoss?0.006:0.04),'🧠','#d0509a');}
+        if(e.hp>0){if(pr.t<=0)e.prion=null;else any=true;}
+    }
+    state.prionOn=any;
+}
+// the host died: every consumed brain explodes outward as a glob that sticks to the nearest enemies
+function brainBurst(x,y,n,p){
+    addRing(x,y,300,24,'#ff66ff',5);addRing(x,y,150,16,'#ffffff',3);fxBurst(x,y,30,'#ff88dd',3,12,34,3.2);fxFlash('#ff88dd',0.4,10);fxShake(14);
+    const T=liveTargets().filter(e=>e.hp>0&&!e.isHost);
+    T.sort((a,b)=>((a.x-x)**2+(a.y-y)**2)-((b.x-x)**2+(b.y-y)**2));
+    const pool=T.slice(0,8);if(!pool.length||n<=0)return;
+    const cnt=Math.min(30,n);
+    for(let i=0;i<cnt;i++){
+        const e=pool[i%pool.length],a=Math.atan2(e.y-y,e.x-x),dist=Math.hypot(e.x-x,e.y-y);
+        fxSpark(x,y,Math.cos(a)*14,Math.sin(a)*14,Math.max(6,Math.min(30,dist/14)),6,'#fff',{ch:'🧠',trail:false,shrink:false,drag:1});
+        globStick(e,{vx:Math.cos(a)*10,vy:Math.sin(a)*10});
+        hiveHurt(e,0.015,0.003,0.0012,p.damage*2.5,'🧠','#ff88ff');
+    }
+    for(const e of pool)prionApply(e);
+}
+function globTick(){
+    if(!state.globOn)return;
+    const fc=state.frameCount,L=state.globLinks||[],list=allTargets();let any=L.length>0;
+    for(let i=0;i<list.length;i++){   // slow every globbed enemy by the damping on the movement it just made
+        const e=list[i];if(!(e.globs>0))continue;
+        if(e.globT<=fc||e.hp<=0){e.globs=0;e.globV=null;e._gpx=undefined;continue;}
+        any=true;
+        const sl=Math.min(0.55,0.07*e.globs)*(e.isMega?0.3:e.isBoss?0.5:1);
+        if(e._gpx!==undefined){e.x-=(e.x-e._gpx)*sl;e.y-=(e.y-e._gpy)*sl;}
+    }
+    for(let i=L.length-1;i>=0;i--){   // strands haul glued enemies together; heavy ones barely move
+        const k=L[i],a=k.a,b=k.b;
+        if(k.t<=fc||a.hp<=0||b.hp<=0||a.isHost||b.isHost){L.splice(i,1);continue;}
+        const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+        if(d>k.len){
+            const pull=(d-k.len)*0.16,ma=a.isMega?0:a.isBoss?0.15:1,mb=b.isMega?0:b.isBoss?0.15:1,tot=ma+mb;
+            if(tot>0){const ux=dx/d,uy=dy/d;a.x+=ux*pull*ma/tot;a.y+=uy*pull*ma/tot;b.x-=ux*pull*mb/tot;b.y-=uy*pull*mb/tot;}
+        }
+    }
+    for(let i=0;i<list.length;i++){const e=list[i];if(e.globs>0){e._gpx=e.x;e._gpy=e.y;}}
+    state.globOn=any;
+}
+function globLinksDraw(){
+    const L=state.globLinks;if(!L||!L.length)return;
+    ctx.save();ctx.lineCap='round';ctx.globalAlpha=0.92;
+    for(let pass=0;pass<2;pass++){
+        ctx.strokeStyle=pass?'#ff8fcb':'#8e1553';ctx.lineWidth=pass?3:6;ctx.beginPath();
+        for(let i=0;i<L.length;i++){const k=L[i],a=k.a,b=k.b,dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,sag=Math.max(3,(k.len+36-d)*0.35);
+            ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2+sag,b.x,b.y);}
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+function globPileDraw(){
+    if(!state.globOn)return;
+    const sps=globSprites(),fc=state.frameCount,list=state.boss?state.enemies.concat([state.boss]):state.enemies;
+    ctx.save();
+    for(let i=0;i<list.length;i++){
+        const e=list[i],V=e.globV;if(!V||!(e.globs>0)||e.hp<=0)continue;
+        const R=e.isBoss?40:22,left=e.globT-fc;ctx.globalAlpha=left<45?0.45+0.4*Math.sin(fc*0.5):1;
+        for(let k=0;k<V.length;k++){const v=V[k],r=v.r*(e.isBoss?1.4:1)*(1+0.07*Math.sin(fc*0.15+v.s));ctx.drawImage(sps[v.gi],e.x+Math.cos(v.a)*v.d*R-r,e.y+Math.sin(v.a)*v.d*R-r,r*2,r*2);}
+    }
+    ctx.restore();
+}
+// fixed HUD readout (Skyblock MP + passive cooldowns, Noglin brains): one DOM node above the cooldown list, only touched when its text changes
+function charInfoTick(){
+    const el=document.getElementById('charInfo'),p=state.player;if(!el)return;
+    let h='';
+    if(p&&p.config.id==='skyblock'){
+        const w=SKY_W[p.weapon||0],cdT=(f,rdy)=>f>0?(f/60).toFixed(1)+'s':(rdy||'RDY'),sa=state.skyAuto||0;
+        const gp=state.godPotion>0?'ON '+(state.godPotion/60).toFixed(0)+'s':cdT(state.ability.cooldown);
+        h='<div style="color:'+w.col+'">'+w.icon+' '+w.name+' · MP '+skyMP()+(skyTier()?' · T'+skyTier():'')+'</div><div>AUTO '+cdT(sa,'NOW')+' | SPC '+gp+' | R '+cdT(state.secondary.cooldown)+'</div>';
+    }else if(p&&p.config.id==='noglin'){
+        h='<div style="color:#ff7ac8">🧠 BRAINS '+(p.brains||0)+'</div><div style="color:'+(p.solid?'#ff7ac8':'#ffb3dd')+'">'+(p.solid?'SOLIDIFICATION · 1 brain / attack':'LIQUIFICATION')+(state.mindControl.active?' · +1 brain / 5s':'')+'</div>';
+    }
+    if(el._h!==h){el._h=h;el.innerHTML=h;el.classList.toggle('hidden',!h);}
+}
 var _orbSpr=null;
 function orbSprite(){
     if(_orbSpr)return _orbSpr;
@@ -4567,7 +4720,7 @@ class Player {
         this.invul=0;this.facing=1;this.atkCooldown=0;
         this.atkSpeed=config.id==='coolioioio'?22:config.id==='choco'?40.9:45;   // Choco: 1.1x attack speed
         this.pierce=0;this.luck=0;this.armor=0;this.picky=0;this.damage=config.id==='coolioioio'?4:config.id==='femboy'?14:10;if(config.id==='skyblock'){this.weapon=0;this.swordMode=true;}this.projectileCount=1;this.splitChance=0;this.bSize=5;this.crit=5;this.xpMult=1;
-        this.size=config.imgSize||50;this.cutenessBoostShots=0;this.cutenessActive=false;this.regen=(config.regen!=null?config.regen:4);this.regenTick=0;   // v1.8: HP per secondthis.magnet=0;
+        this.size=config.imgSize||50;this.brains=0;this.solid=false;this.regen=(config.regen!=null?config.regen:4);this.regenTick=0;   // v1.8: HP per secondthis.magnet=0;
         this.bulletSpeedMult=1;this.pounceRegenTick=0;
         this._frenzyTimer=0;this._frenzyDmgMult=1;this._frenzyAtkBase=0;
         // Kira
@@ -4601,7 +4754,8 @@ class Player {
             if(host.isBoss)bossMCTick(host);
             if(state.mindControl.slamCooldown>0)state.mindControl.slamCooldown--;
             state.mindControl.mcTimer=(state.mindControl.mcTimer||0)+1;
-            if(state.mindControl.mcTimer>=3600){killMindControlHost(true);return;}
+            if(state.mindControl.mcTimer%300===0)noglinBrains(1,host.x,host.y-20);   // v2.9: latching passively grows a brain every 5s
+            if(state.mindControl.mcTimer>=(host.isMega?600:3600)){killMindControlHost(true);return;}   // v2.9: a mega boss can only be held for 10 seconds
             // Update timer display each second
             if(state.mindControl.mcTimer%60===0){
                 mcTimerText();
@@ -4611,6 +4765,7 @@ class Player {
         if(state.voltTackle){
             const vt=state.voltTackle;
             vt.t++;
+            if(vt.tgt&&vt.tgt.hp>0&&vt.t<32){let cu=Math.atan2(vt.vy,vt.vx),df=Math.atan2(vt.tgt.y-this.y,vt.tgt.x-this.x)-cu;while(df>Math.PI)df-=6.2832;while(df<-Math.PI)df+=6.2832;cu+=df<-0.1?-0.1:df>0.1?0.1:df;vt.vx=Math.cos(cu)*vt.speed;vt.vy=Math.sin(cu)*vt.speed;vt.ang=cu;}
             this.x+=vt.vx;this.y+=vt.vy;vt.travel+=vt.speed;
             const cx=Math.max(65,Math.min(canvas.width-65,this.x)),cy=Math.max(65,Math.min(canvas.height-65,this.y));
             const wall=(cx!==this.x||cy!==this.y);this.x=cx;this.y=cy;
@@ -4629,6 +4784,10 @@ class Player {
         if(this.atkCooldown>0)this.atkCooldown--;else this.autoAttack();
     }
     autoAttack(){
+        const n0=state.bullets.length;this._autoAttack();
+        if(this.solid&&this.config.id==='noglin')noglinShot(this,n0);
+    }
+    _autoAttack(){
         if(this.config.id==='skyblock'){skyAttack(this);return;}
         if(this.config.id==='choco'&&this.swordMode){swordStart(this);return;}
         const skipHost=state.mindControl.active?state.mindControl.host:null;
@@ -4639,7 +4798,7 @@ class Player {
         if(tMode==='manual'){
             // Shoot toward cursor — create virtual target at cursor
             const angle=Math.atan2(state.mouseY-this.y,state.mouseX-this.x);
-            const boost=this.cutenessBoostShots>0?2:1;
+            const boost=1;
             const spd=12*this.bulletSpeedMult;
             const nV=volleyN(this);
             for(let i=0;i<nV;i++){
@@ -4650,8 +4809,7 @@ class Player {
                 b.vx*=this.bulletSpeedMult;b.vy*=this.bulletSpeedMult;
                 state.bullets.push(b);
             }
-            if(this.cutenessBoostShots>0){this.cutenessBoostShots--;popup(this.x,this.y-30,'2x DMG!','#ff88ff');}
-            this.atkCooldown=this.atkSpeed*(this.cutenessActive?0.5:1);
+            this.atkCooldown=this.atkSpeed;
             return;
         } else if(tMode==='strongest'){
             allTargets.forEach(e=>{if(e===skipHost)return;if(!target||e.hp>target.hp)target=e;});
@@ -4665,7 +4823,7 @@ class Player {
         allTargets.forEach(e=>{if(e===skipHost)return;const d=Math.sqrt((e.x-this.x)**2+(e.y-this.y)**2);if(d<minDist){minDist=d;target=e;}});
         if(!target)return;
         const angle=Math.atan2(target.y-this.y,target.x-this.x);
-        const boost=this.cutenessBoostShots>0?2:1;
+        const boost=1;
         const spd=12*this.bulletSpeedMult;
         const nV2=volleyN(this);
         for(let i=0;i<nV2;i++){
@@ -4676,8 +4834,7 @@ class Player {
             b.vx*=this.bulletSpeedMult;b.vy*=this.bulletSpeedMult;
             state.bullets.push(b);
         }
-        if(this.cutenessBoostShots>0){this.cutenessBoostShots--;popup(this.x,this.y-30,'2x DMG!','#ff88ff');}
-        this.atkCooldown=Math.floor(this.atkSpeed*(this.cutenessActive?0.5:1));
+        this.atkCooldown=Math.floor(this.atkSpeed);
     }
     draw(){
         if(state.mindControl.active){const h=state.mindControl.host;ctx.save();ctx.strokeStyle='#ff00ff';ctx.lineWidth=3;ctx.shadowBlur=15;ctx.shadowColor='#ff00ff';ctx.beginPath();ctx.arc(h.x,h.y,42,0,Math.PI*2);ctx.stroke();ctx.restore();return;}
@@ -4687,7 +4844,7 @@ class Player {
         if(this.config.id==='coolioioio'&&state.spinbot){ctx.rotate(state.spinbot.angle);}
         else if(this.facing===-1)ctx.scale(-1,1);
         if(this.config.id==='femboy'&&state.twirl){const c=Math.cos(state.twirl.angle*1.3);ctx.scale(Math.abs(c)<0.22?(c<0?-0.22:0.22):c,1);}   // pirouette: turns edge-on and back
-        const noglinImg=(this.config.id==='noglin'&&this.cutenessActive&&assets.noglinCuteness.complete&&assets.noglinCuteness.naturalWidth!==0)?assets.noglinCuteness:this.config.img;
+        const noglinImg=this.config.img;
         if(noglinImg&&noglinImg.complete&&noglinImg.naturalWidth!==0){
             if(this.config.id==='noglin'){const nW=this.size*0.85,nH=nW*(585/1024);ctx.drawImage(noglinImg,-nW/2,-nH/2,nW,nH);}
             else{ctx.drawImage(noglinImg,-this.size/2,-this.size/2,this.size,this.size);}
@@ -5900,34 +6057,20 @@ function triggerAbility(){
 function triggerSecondary(){
     if(state.screen==='PLAYING'&&state.player&&state.player.config.id==='skyblock'&&!state.mindControl.active){skySwap(state.player);return;}
     if(state.screen==='PLAYING'&&state.player&&state.player.config.id==='choco'&&!state.mindControl.active){toggleSword(state.player);return;}
+    if(state.screen==='PLAYING'&&state.player&&state.player.config.id==='noglin'&&!state.mindControl.active){noglinToggle(state.player);return;}   // v2.8: Liquification <-> Solidification is a toggle, not a cooldown
     if(state.noScope&&state.noScope.t<NS_TRACK){state.noScope.t=NS_TRACK;popup(state.player.x,state.player.y-60,'LOCKED!','#ffffff',50);fxFlash('#ff44ff',0.1,5);return;}   // 2nd R press during tracking = lock now   // Dying SMP is a toggle, not a cooldown ability
     if(!state.secondary.ready)return;
     if(state.pounce.active||state.mindControl.active)return;
     const p=state.player;
     let used=false;
 
-    if(p.config.id==='noglin'){
-        const CUTENESS_LINES=["uwu don't fight me","look at my little face","please... i'm adorable","i'm too cute to hit","my eyes... they're huge","s-stop fighting...","notice me please uwu","i just want hugs 🥺"];
-        const ENEMY_CUTE_REACTIONS=["STUNNED 😍","TOO CUTE!!","MY HEART 💕","ADORABLE!!","omg... 🥺","i cant...","SO SMALL","i give up 😭"];
-        const RANGE=300;
-        let count=0;
-        state.enemies.forEach(e=>{const d=Math.sqrt((e.x-p.x)**2+(e.y-p.y)**2);if(d<RANGE){e.stunned=120;count++;popup(e.x,e.y-20,ENEMY_CUTE_REACTIONS[Math.floor(Math.random()*ENEMY_CUTE_REACTIONS.length)],'#ff88ff',140);}});
-        if(state.boss&&Math.sqrt((state.boss.x-p.x)**2+(state.boss.y-p.y)**2)<RANGE){state.boss.stunned=120;count++;popup(state.boss.x,state.boss.y-40,'EVEN BOSSES FEEL IT...','#ff88ff',160);}
-        p.cutenessBoostShots=2;
-        p.cutenessActive=true;
-        // cutenessActive lasts exactly as long as stun (120 frames = 2s) so image shows while enemies are stunned
-        const _cutFrames=120;
-        later(()=>{if(state.player===p)p.cutenessActive=false;},_cutFrames*(1000/60));
-        popup(p.x,p.y-60,CUTENESS_LINES[Math.floor(Math.random()*CUTENESS_LINES.length)],'#ff66cc',180);
-        if(count===0)popup(p.x,p.y-40,'nobody noticed...','#888');
-        used=true;
-    } else if(p.config.id==='pikachu'){
+    if(p.config.id==='pikachu'){
         // VOLT TACKLE: a piercing lightning dash — everything in the path is hit, stunned and chained, the finish is a thunderclap, and the path stays electrified
         let target=null,md=Infinity;
         const all=liveTargets();
         for(let i=0;i<all.length;i++){const e=all[i],d=(e.x-p.x)**2+(e.y-p.y)**2;if(d<md){md=d;target=e;}}
         const _pk=abilityPick(p.x,p.y);
-        if(_pk)used=voltStart(p,Math.atan2(_pk.y-p.y,_pk.x-p.x),_pk.e||target);
+        if(_pk)used=_pk.cursor?voltStart(p,Math.atan2(_pk.y-p.y,_pk.x-p.x),null,_pk):voltStart(p,Math.atan2(_pk.y-p.y,_pk.x-p.x),_pk.e||target);   // v2.8: targetable - the dash locks on to the picked enemy and steers into it
         else if(abilityMode()==='auto'&&target)used=voltStart(p,Math.atan2(target.y-p.y,target.x-p.x),target);
         else popup(p.x,p.y-30,'NO TARGET','#888');
     } else if(p.config.id==='tiger'){
@@ -5975,6 +6118,13 @@ function triggerSecondary(){
             const spreadRate=t*0.028;
             state.bullets.push(new IcicleProjectile(p.x,p.y,initialAngle,spreadRate));
         }
+        // v2.8: two more waves follow the fountain. Wave 2 = 12 pinwheel shards that curl outward; wave 3 = 8 seekers that hang behind you, then dive at targets
+        later(()=>{if(state.player!==p||state.screen==='GAMEOVER')return;
+            for(let i=0;i<12;i++)state.bullets.push(new IcicleProjectile(p.x,p.y,ang+i/12*6.2832,0.09,'spiral'));
+            addRing(p.x,p.y,90,14,'#aef4ff',3);},330);
+        later(()=>{if(state.player!==p||state.screen==='GAMEOVER')return;
+            for(let i=0;i<8;i++){const a=ang+Math.PI+(i/7-0.5)*2.4,q=new IcicleProjectile(p.x,p.y,a,0,'seek');q.vx=Math.cos(a)*9;q.vy=Math.sin(a)*9;q.life=150;state.bullets.push(q);}
+            addRing(p.x,p.y,70,12,'#ffffff',3);},660);
         popup(p.x,p.y-55,'🧊 ICICLE BARRAGE!','#aaffff');used=true;
     } else if(p.config.id==='kira'){
         // Justice Monologue: stun + brief invul + 50% maxHp to all enemies, 35% to boss + ANIME CUTSCENE
@@ -6955,6 +7105,7 @@ function killEnemy(e,idx){
         for(let i=0;i<xpCount;i++)state.xpOrbs.push(new XpOrb(e.x+(Math.random()-.5)*50,e.y+(Math.random()-.5)*50,xpV));
         {const lk=(state.player&&state.player.luck)||0;if(!e.isBoss&&lk>0&&Math.random()<Math.min(0.5,lk*0.012))state.xpOrbs.push(new XpOrb(e.x+(Math.random()-.5)*50,e.y+(Math.random()-.5)*50,xpV));}
         state.score+=e.isBoss?600:10;saveData.totalKills++;
+        if(state.player&&state.player.config.id==='noglin')noglinBrains(e.isBoss?3:1,e.x,e.y);   // v2.8: kills drop brains (bosses 3)
         if(state.skyAuto>0&&state.player&&state.player.config.id==='skyblock')state.skyAuto=Math.max(0,state.skyAuto-30);   // v2.6: every kill shaves 0.5s off the weapon ability
         // Kira god gauge
         if(state.player&&state.player.config.id==='kira'){
@@ -6980,7 +7131,7 @@ function killEnemy(e,idx){
 
 function mcTimerText(){
     const mc=state.mindControl,tl=document.getElementById('mcTimerLine');if(!tl||!mc)return;
-    const secsLeft=Math.max(0,Math.ceil((3600-(mc.mcTimer||0))/60));
+    const secsLeft=Math.max(0,Math.ceil(((mc.host&&mc.host.isMega?600:3600)-(mc.mcTimer||0))/60));
     tl.innerText=secsLeft+'s'+(mc.shellMax>0?'  🛡'+Math.max(0,Math.round(mc.shell/mc.shellMax*100))+'%':'');
     tl.style.color=secsLeft<=10?'#ff4444':'#cc88ff';
 }
@@ -7038,13 +7189,21 @@ function damagePlayer(amt,ifr){   // ifr = i-frames granted by this hit (default
     }
 }
 
+function bossBarsExtra(){
+    const el=document.getElementById('bossBarExtra');if(!el)return;
+    let h='';
+    for(let i=0;i<state.enemies.length;i++){const e=state.enemies[i];if(!e.isBoss||e.hp<=0||e===state.boss)continue;
+        const c=e.color||'#ff6600';
+        h+='<div style="text-align:center;font-size:8px;color:#ffaa55;margin:5px 0 2px">'+e.bossName+'</div><div style="width:100%;height:10px;background:rgba(0,0,0,0.6);border:2px solid #ff6600;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+(Math.max(0,e.hp/e.maxHp)*100).toFixed(1)+'%;background:linear-gradient(90deg,'+c+'88,'+c+')"></div></div>';}
+    if(el._h!==h){el._h=h;el.innerHTML=h;}
+}
 function updateBossBar(){
     if(!state.boss){document.getElementById('bossBar').classList.add('hidden');return;}
     document.getElementById('bossBar').classList.remove('hidden');
-    const moreB=countBosses()-1;
-    document.getElementById('bossName').innerText=state.boss.bossName+(moreB>0?'  (+'+moreB+' MORE)':'');
+    document.getElementById('bossName').innerText=state.boss.bossName;
     document.getElementById('bossBarFill').style.width=(state.boss.hp/state.boss.maxHp*100)+'%';
     document.getElementById('bossBarFill').style.background=`linear-gradient(90deg,${state.boss.color}88,${state.boss.color})`;
+    bossBarsExtra();
 }
 
 // ── FIXED-TIMESTEP GAME LOOP ──
@@ -7068,6 +7227,7 @@ function gameStep(){
     if(!state.ability.ready){if(!cdF.a){state.ability.cooldown--;if(state.ability.cooldown<=0){state.ability.ready=true;updateHUD();}}}
     if(!state.secondary.ready){if(!cdF.s){state.secondary.cooldown--;if(state.secondary.cooldown<=0){state.secondary.ready=true;updateHUD();}}}
     timersTick();
+    globTick();prionTick();if(state.frameCount%4===0)charInfoTick();if(state.frameCount%6===0&&state.boss)bossBarsExtra();
     burnTick();phoenixTick();bleedTick();furyTick();glitterTick();twirlTick();
     chocoTick();
     voltTick();
@@ -7622,12 +7782,14 @@ function gameStep(){
             }
             if(hd2<hitR*hitR){
                 if(b.hitSet&&b.hitSet.has(e))continue;
-                let dmg=b.damage*brittleMult(e);
+                let dmg=b.damage*brittleMult(e)*(b.glob?globBonus(e):1);
                 e.hp-=dmg;
                 if(b instanceof IcicleProjectile){b.hitSet.add(e);b.damage*=0.9;if(--b.pierce<=0)state.bullets.splice(bi,1);fxBurst(e.x,e.y,6,'#aef4ff',1,5,16,2.2);}
                 else if(b.pierce>0){b.pierce--;(b.hitSet||(b.hitSet=new Set())).add(e);}
                 else state.bullets.splice(bi,1);
                 spawnBlood(e.x,e.y,4);
+                if(b.glob)globStick(e,b);
+                if(b.mini)fxBurst(e.x,e.y,4,'#ffcc66',2,8,14,2,{g:0.12});   // minigun impact sparks
                 if(b instanceof IcicleProjectile){e.brittle=state.frameCount+420;state.brittleOn=true;if(!e.isBoss){e.stunned=Math.max(e.stunned,180);popup(e.x,e.y-20,'❄ FROZEN!','#aaeeff');}}   // v2.4: icicles leave a BRITTLE mark (7s)
                 if(b.word){e.stunned=Math.max(e.stunned||0,30);popup(e.x,e.y-20,b.word,'#cc44ff',60);}
                 if(e.hp<=0){killEnemy(e,i);if(i<state.enemies.length)state.enemies.splice(i,1);killed=true;break;}
@@ -7653,12 +7815,13 @@ function gameStep(){
                 const hr=(b.size||8)+(b instanceof IcicleProjectile?10:28)+(state.boss.bigHit||0);
                 if(Math.sqrt((state.boss.x-b.x)**2+(state.boss.y-b.y)**2)<hr){
                     if(b.hitSet&&b.hitSet.has(state.boss))continue;
-                    let dmg=b.damage*(state.effects.frozen?state.effects.frozenDamageMult:1)*(state.boss.brittle>state.frameCount?(state.boss.isMega?2:3):1);
+                    let dmg=b.damage*brittleMult(state.boss)*(b.glob?globBonus(state.boss):1);
                     state.boss.hp-=dmg;
                     if(b instanceof IcicleProjectile){b.hitSet.add(state.boss);b.damage*=0.9;if(--b.pierce<=0)state.bullets.splice(bi,1);fxBurst(state.boss.x,state.boss.y,6,'#aef4ff',1,5,16,2.2);state.boss.brittle=state.frameCount+420;state.brittleOn=true;}
                     else if(b.pierce>0){b.pierce--;(b.hitSet||(b.hitSet=new Set())).add(state.boss);}
                     else state.bullets.splice(bi,1);
                     spawnBlood(state.boss.x,state.boss.y,5);
+                    if(b.glob)globStick(state.boss,b);
                     if(state.boss.hp<=0){killEnemy(state.boss,-1);}else updateBossBar();break;
                 }
             }
@@ -8274,6 +8437,7 @@ function gameRender(){
         }
 
         voidDraw();
+        globLinksDraw();
         // Enemies
         for(const e of state.enemies){e.draw();}
         if(state.brittleOn){   // brittle marker: icy ring + cracks on anything the Snowball burst left fragile
@@ -8305,6 +8469,7 @@ function gameRender(){
 
         // Boss
         if(state.boss){state.boss.draw();}
+        globPileDraw();
         megaDraw();
 
         // Enemy bullets
@@ -8675,87 +8840,105 @@ function initUpgradeCatalogue(){
     });
 }
 function initInfoScreen(){
+    const AB=(key,what,dmg,cd)=>({key:key,desc:what+(dmg?`<div class="ab-f"><b>Damage:</b> ${dmg}</div>`:'')+(cd?`<div class="ab-f"><b>Cooldown:</b> ${cd}</div>`:'')});
     const CHAR_INFO=[
         {emoji:'👹',name:'Noglin',color:'#ff00ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Latch',   desc:'Fire a latch toward your cursor. Hit an enemy to mind control them — piloting their body with their own speed, health and projectiles. Latch cooldown pauses during control. Host dies after 60s.'},
-            {key:'[MC] SPACE — Host special',desc:'Changes with the enemy you control — every host type and its special is listed in the ENEMY CATALOGUE. Boss hosts are tougher to control-break: a 24% possession shell plus 2% of boss HP per hit, faster movement, and a unique, harder-hitting special per boss pattern.'},
-            {key:'[MC] R — Rip', desc:'Instantly kill the controlled enemy and escape with a heal (overheal becomes shield). On a boss it instantly deals 50% of its max HP plus 4 seconds of your gun DPS, then ejects you — it can never kill a boss outright (leaves it on 1 HP at least). There is no delatch: Rip, or let the host die, or wait out the 60s.'},
-            {key:'R — Cuteness',    desc:'Stun all nearby enemies for 2 seconds. Doubles attack speed and grants 2 shots of 2× bullet damage. Noglin switches to its adorable form while enemies are stunned.'},
+            AB('SPACE — Latch',`Fire a latch toward your cursor. Hit an enemy to mind control it, piloting its body with its own speed, health and projectiles. The host dies after 3600 ticks (60 s); against a Mega Boss the latch is released after 600 ticks (10 s). While latched you gain 1 brain every 300 ticks (5 s).`,`none (the host fights with its own attacks)`,`20 s (1200 ticks), paused while you control a host`),
+            AB('[MC] SPACE — Host special',`Changes with the enemy you control; every host type and its special is listed in the ENEMY CATALOGUE. Boss hosts resist control-break with a possession shell of 24% of their max HP plus 2% of their max HP per hit, move faster, and have a unique special per boss pattern.`,`see the ENEMY CATALOGUE`,`set by the host type`),
+            AB('[MC] R — Rip',`Kill the controlled enemy instantly and escape with a heal (overheal becomes a shield). On a boss it does not kill: it deals 50% of the boss's max HP + 4 × your DPS, never reducing it below 1 HP, then ejects you. There is no delatch: Rip, lose the host, or wait for the timer.`,`regular enemy: its current HP | boss: 0.5 × max HP + 4 × DPS (leaves at least 1 HP)`,`none (ends the possession; the Latch cooldown then resumes)`),
+            AB('R — Liquification / Solidification',`A toggle. Liquification (default) fires your normal projectiles. Solidification needs at least 1 brain: every attack consumes 1 brain and every projectile of that attack becomes a pink <b>Glob</b> (Splitter projectiles are globs too and consume nothing). It switches back to Liquification when your brains reach 0. Every kill drops 1 brain (a boss drops 3). Globs travel at 1.5× speed, stick to the enemy for 480 ticks and pile up; enemies with globs near each other are linked by strands.`,`glob = 1.25 × bullet damage × (1 + 0.04 × globs stuck on the target, counting at most 10) × Brittle`,`none (toggle)`),
         ]},
         {emoji:'⚡',name:'Pikachu',color:'#ffff00',stats:'Speed: Very Fast | HP: 200 | Regen: 4/s',abilities:[
-            {key:'SPACE — Thunderbolt', desc:'Chain lightning through up to 20 enemies (barely weakening along the way) for 7× damage per hit and a long stun. Short cooldown.'},
-            {key:'R — Volt Tackle',     desc:'Blast through the arena in a piercing lightning dash: you dash faster and wider; every enemy in the path takes 8× damage, is stunned and knocked aside, and chains lightning to 2 neighbours. You finish with a THUNDERCLAP (300px, 7× damage + stun) and the path stays electrified for 3.5s, zapping anything that touches it.'},
+            AB('SPACE — Thunderbolt',`Chain lightning through up to 20 enemies, each link dealing 5% less than the last. Each hit stuns.`,`hit number i (starting at 0): 7 × D × 0.95<sup>i</sup> × Brittle | Stun: 130 ticks (40 on bosses)`,`14 s (840 ticks)`),
+            AB('R — Volt Tackle',`Dash through the arena in a piercing lightning dash (42 px per tick). It locks onto an enemy (steering 0.1 rad per tick for the first 32 ticks); in Cursor targeting it dashes to the cursor point (180–900 px). Enemies on the path are knocked aside 70 px and chain lightning to the 2 nearest unhit enemies. You finish with a Thunderclap, and the path stays electrified.`,`path: 8 × D, Stun 140 ticks (45 bosses) | chain: 4 × D, Stun 80 (20 bosses) | Thunderclap (300 px, +40 px vs bosses): 7.2 × D, Stun 120 (40 bosses) | electrified path: 210 ticks (3.5 s), every 12 ticks 1.6 × D to anything within 70 px of it, Stun 20 ticks`,`10 s (600 ticks), paused while dashing`),
         ]},
         {emoji:'🐯',name:'Zanther',color:'#ff9900',stats:'Speed: Medium | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Pounce',  desc:'Leap onto the nearest enemy and feast — biting for 6% of their max HP every bite (1.8% on bosses), a bite every 14 ticks, while healing. All other enemies flee in terror. Hold to keep feasting, or press SPACE to release early.'},
-            {key:'R — Fury Swipes', desc:'An AoE flurry: three waves of claw swipes scratch every enemy within 250px (5% max HP per wave, 0.6% on bosses) and leave them BLEEDING for 5 seconds — bleed deals 10% of their max HP over those 5 seconds (5% on Mega Bosses).'},
+            AB('SPACE — Pounce',`Leap onto the nearest enemy and feast for up to 600 ticks (10 s), biting every 14 ticks. Every 5th bite heals you 50 HP. All other enemies flee in terror. Hold to keep feasting or press SPACE to release. When the victim dies with time left you leap to another enemy; when nobody is in reach, Frenzy starts: 120 ticks (2 s) of 5× damage and 4× attack rate.`,`per bite: max(max(5, D), max HP × 6%) × Brittle | bosses: 1.8% | Mega Bosses: 0.6%`,`25 s (1500 ticks), paused while feasting`),
+            AB('R — Fury Swipes',`An AoE flurry: three waves of claw swipes (ticks 0, 8 and 16) hit every enemy within 250 px and leave them <b>Bleeding</b>.`,`per wave: max(4 × D, 5% of max HP) | bosses: 0.6% | Bleed: see Status Effects`,`15 s (900 ticks)`),
         ]},
         {emoji:'🐱',name:'Vitru',color:'#00ff88',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Glorp Beam', desc:'Fire a beam toward your cursor that instantly deletes everything in its path. Confuses nearby enemies. You teleport to a random point along the beam.'},
-            {key:'R — Wormhole',       desc:'Teleport instantly to your cursor position, confusing nearby enemies, with a brief burst of speed (1.7s).'},
+            AB('SPACE — Glorp Beam',`Three rotating beams sweep the arena for 180 ticks (3 s). Each beam hits every enemy it crosses once every 8 ticks. Enemies within 200 px are Confused for 90 ticks when it starts; when it ends you teleport to your cursor with 80 ticks of invulnerability and Confuse everything within 350 px for 150 ticks (90 on bosses).`,`regular enemies: 36% of max HP per hit | bosses and Mega Bosses: 0.9 × D per hit`,`23 s (1380 ticks), paused while the beam is out`),
+            AB('R — Wormhole',`Teleport instantly to your cursor with 100 ticks of invulnerability, Confusing every enemy in the arena for 150 ticks (90 on bosses), and gain ×1.3 speed for 100 ticks (1.7 s).`,`none`,`12 s (720 ticks)`),
         ]},
         {id:'arsonist',emoji:'🔥',name:'Arsonist',color:'#ff6a00',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Phirebranded Phoenix', desc:'Launch a huge flaming phoenix, wings spread, in a fast cone toward your cursor. It flies a limited distance and fades out. Everything the cone crosses takes a big hit (10% of max HP, minimum 6x your damage; far less on bosses) and is set ablaze. Burn deals 140% of your DPS per second (double on oiled enemies) and spreads when a burning enemy burns to death.'},
-            {key:'R — Arson Party',        desc:'Hurl 4 blobs of tar at the thickest clusters. Each splats, bounces back up like slime and splits into 2 smaller blobs, and every blob leaves a tar puddle. Molotovs fly at your nearest, strongest, weakest and furthest enemies in range, and at every tar puddle on the floor, setting the tar ablaze. Enemies touching tar get stuck: they can move, but past a short leash they are yanked ALL the way back to where they got stuck, tied there by sticky tar strands (they break free after a few seconds). Oiled enemies take DOUBLE burn damage.'},
+            AB('SPACE — Phirebranded Phoenix',`Launch a flaming phoenix in a cone toward your cursor (range 720 px, 25 px per tick). Every enemy the cone crosses is hit once and set on <b>Burn</b> for 540 ticks.`,`max(6 × D, 10% of max HP) | bosses: 1.2% | Mega Bosses: 0.4% | Burn: see Status Effects`,`15 s (900 ticks)`),
+            AB('R — Arson Party',`Hurl 4 tar blobs at the thickest clusters. Each splats (radius 175 px), bounces and splits into 2 smaller blobs; every blob leaves a tar puddle (max 14, 840 ticks). Molotovs fly at your nearest, strongest, weakest and furthest enemy in range and at every tar puddle, setting it ablaze. Enemies touching tar are <b>Oiled</b> and <b>Stuck</b>.`,`Molotov (105 px): 1.5 × D + Burn 360 ticks | Burning puddle: 240 ticks, re-ignites everything on it for 300 ticks every 10 ticks`,`18.3 s (1100 ticks)`),
         ]},
         {id:'skyblock',emoji:'⛏️',name:'Skyblock Adict',color:'#55ffff',stats:'Speed: Medium-Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'MP (Magic Power)',  desc:'You gain 1 MP automatically for every 3 upgrades you take. Each MP adds +1.5 damage, and MP tiers (0 / 3 / 6 / 9+) upgrade every weapon.'},
-            {key:'SPACE — God Potion', desc:'Temporarily grants +20 MP for 12 seconds. The cooldown stays paused while the potion is active.'},
-            {key:'R — WD Swap',       desc:'Switch between your three weapons: Hyperion, Dark Claymore and Terminator. Each one auto-casts a special ability every 10 seconds.'},
-            {key:'Hyperion',          desc:'Bonus mobility, melee. 0+ MP: wide, slow, high-pierce beam. 3+: teleporting slash straight into an enemy for heavy damage. 6+: the slash causes an impact explosion and shortens the next cooldown. 9+: teleporting attacks heal you and give a decaying shield.'},
-            {key:'Dark Claymore',     desc:'+4 damage, slow heavy melee. 0+ MP: close-range heavy single-target cleave with limited AoE. 3+: multi-hit combo; the last hit drops a sword on your cursor for high area damage. 6+: regular attacks splash weaker area damage. 9+: much bigger area damage everywhere.'},
-            {key:'Terminator',        desc:'Bonus pierce and velocity. A bow that fires three arrows at once (the centre arrow does 70% of the volley damage, each side arrow 15%; all Terminator damage was cut by 66% in v2.6). 3+ MP: arrows ignite. 6+: arrows explode on the first enemy hit (and keep their pierce). 9+: every few shots the bow fires a powerful beam. Its 10s ability is an Arrow Storm.'},
+            AB('MP (Magic Power)',`You gain 1 MP for every 3 upgrades taken. MP tiers (0 / 3 / 6 / 9+) upgrade every weapon. The tier is shown in the fixed HUD panel next to the ability cooldowns.`,`+1.5 × MP damage (added to D) | Claymore: +4 more | Hyperion: +1.8 speed`,`-`),
+            AB('SPACE — God Potion',`Grants +20 MP for 720 ticks (12 s). The cooldown stays paused while the potion is active.`,`+20 MP = +30 damage while active`,`25 s (1500 ticks), starts when the potion ends`),
+            AB('R — WD Swap',`Switch between Hyperion, Dark Claymore and Terminator. Each weapon auto-casts its ability every 600 ticks (10 s), the first at 420 ticks; each kill shortens that timer by 30 ticks.`,`none`,`1 s (60 ticks)`),
+            AB('Hyperion',`Melee (combo damage × 0.6). <b>MP 0+</b> Giant Sword Beam. <b>3+</b> Teleport Slash into an enemy (50 ticks of invulnerability). <b>6+</b> the slash explodes on impact and the next auto-cast comes 100 ticks sooner. <b>9+</b> the slash heals you 30 HP and gives a shield of 50 HP that melts over 240 ticks.`,`Beam (70 px wide): max(6.5 × D, 6% of max HP) (bosses 0.6%) | Slash: target max(10 × D, 7% max HP) (bosses 0.9%), enemies within 140 px of it 5 × D | Explosion (210 px): 5.5 × D + 2.8% max HP (bosses 0.3%)`,`auto-cast every 600 ticks (10 s)`),
+            AB('Dark Claymore',`Slow heavy melee (combo damage × 1.6, attack cooldown × 1.5). <b>MP 0–2</b> Heavy Cleave. <b>3+</b> Claymore Combo: 3 hits, then a dropped sword at your cursor 40 ticks later that slams down after 30 more ticks, stunning regular enemies 60 ticks. <b>6+</b> every sword hit splashes 25% damage (115 px, up to 8 enemies). <b>9+</b> 50% splash (170 px) and ×1.6 / ×1.35 area damage and radius on abilities. Below MP 6 the splash is 10% (65 px).`,`Cleave (130 px, delay 22 ticks): target max(13 × D, 8.5% max HP) (bosses 0.9%), others 4 × D | Combo hit (120 px): 3.6 × D + 1.5% max HP (bosses 0.15%) | Slam (220 px): max(6.5 × D, 3.5% max HP) (bosses 0.35%)`,`auto-cast every 600 ticks (10 s)`),
+            AB('Terminator',`Bow: fires 3 arrows per volley (centre arrow 70% of the volley damage, each side arrow 15%), speed 16 × 1.3, pierce 3. <b>MP 3+</b> arrows ignite for 300 ticks. <b>6+</b> the first enemy hit explodes (120 px). <b>9+</b> every 4th volley adds a beam. The auto-cast is an Arrow Storm: 12 arrows over 36 ticks with the same tier effects.`,`volley: 2.1 × D total | explosion: 0.55 × arrow damage | beam: max(7 × D, 1.5% max HP) | Arrow Storm: 3-arrow fan of 1.2 × D total each, 12 times`,`auto-cast every 600 ticks (10 s)`),
         ]},
         {id:'obsessed',emoji:'🤩',name:'The Obsessed',color:'#ffd84a',stats:'Speed: Medium-Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Kamen Rider Kick', desc:'Stop dead for 0.6 seconds, then dash across the whole map at your strongest enemy. Small damage to everything along the path and in a blast where you land. Switches SPACE to Assault Boost.'},
-            {key:'SPACE — Assault Boost', desc:'Three long dashes (about 430px each, 0.5 seconds apart). You steer toward your mouse while dashing (and can still move with WASD and keep shooting the whole time), and each dash hits everything on its path for medium damage and stuns it. Switches SPACE to Ea.'},
-            {key:'SPACE — Ea', desc:'Wait 2 seconds, then release a huge radiant golden explosion (460px): big damage, stun and knockback. Only now does the full cooldown start. If you leave the chain idle for 7 seconds it resets with a shorter cooldown.'},
-            {key:'R — Viral Obsession Dance', desc:'Slam "No no, no, no, YOU DON\'T DO THAT!" across the screen and dance for 2.5 seconds, damaging every enemy within 330px ten-plus times. You can keep moving and shooting.'},
+            AB('SPACE — Kamen Rider Kick',`Stand still for 36 ticks (0.6 s), then dash at your strongest enemy (8–26 ticks of flight). Hits everything within 48 px of the path once, and everything within 170 px of the landing. Switches SPACE to Assault Boost.`,`path: max(3 × D, 3.5% max HP) (bosses 0.4%) | landing: max(4.5 × D, 6% max HP) (bosses 0.6%)`,`none between chain steps; chain resets after 420 ticks idle`),
+            AB('SPACE — Assault Boost',`Three dashes of 12 ticks at 36 px per tick (432 px each), starting every 42 ticks. You steer toward your mouse (max 0.16 rad per tick) and can keep moving and shooting. Switches SPACE to Ea.`,`per dash, once per enemy within 52 px: max(5 × D, 7% max HP) (bosses 0.7%), Stun 90 ticks (not bosses)`,`none between chain steps`),
+            AB('SPACE — Ea',`Wait 120 ticks, then release a golden explosion (460 px). Only now does the full cooldown start. If the chain is left idle for 420 ticks (7 s) it resets with a cooldown of 60% of the full one (900 ticks).`,`max(14 × D, 22% max HP) (bosses 2.5%) | Stun 70 ticks and 70 px knockback (not bosses)`,`25 s (1500 ticks) after Ea`),
+            AB('R — Viral Obsession Dance',`Dance for 170 ticks; every 10 ticks during the first 150 ticks (15 pulses) it hits everything within 330 px. You can keep moving and shooting.`,`per pulse: max(2.6 × D, 3% max HP) (bosses 0.3%)`,`15 s (900 ticks)`),
         ]},
         {emoji:'🐕',name:'Broke Shiba',color:'#ffbbbb',stats:'Speed: Medium | HP: 300 | Regen: 4/s',abilities:[
-            {key:'SPACE — 50 Bucks',     desc:'Throw a homing coin for 5 seconds. It ricochets enemy → Shiba → enemy: after every hit it comes back and bounces off YOU (never hurting you), which drops an XP orb and makes the coin hit 25% harder, then it picks the next target. Bounces off the arena walls too and can never leave the arena.'},
-            {key:'R — Sad Whimper',      desc:'Emit a pitiful cry in a large radius. Enemies flee and drop XP orbs out of guilt. Works on bosses too.'},
+            AB('SPACE — 50 Bucks',`Throw a homing coin (300 ticks, 28 px per tick, can never leave the arena). It ricochets enemy, then Shiba, then enemy: each bounce off you drops an XP orb (60) and makes the coin hit 25% harder.`,`first hit: 2.5 × D, ×1.25 after every bounce off Shiba | splash: 20% of the hit damage split between enemies within 170 px`,`15 s (900 ticks), paused while the coin is out`),
+            AB('R — Sad Whimper',`Everything within 420 px flees and drops XP orbs out of guilt (2 orbs of 60 XP each; bosses drop 4 orbs of 200 XP). Works on bosses.`,`none`,`20 s (1200 ticks)`),
         ]},
         {emoji:'☃️',name:'Snowman',color:'#88eeff',stats:'Speed: Slow | HP: 500 | Regen: 4/s',abilities:[
-            {key:'SPACE — Blizzard', desc:'Summon a blizzard for 5 seconds: all non-boss enemies freeze solid and become brittle (10× damage from your shots) while snow rains down. Everything inside the arena freezes (newcomers too once they walk in). Frostbite deals (1 + bosses so far) × your damage per second to every enemy, bosses included — NOT boosted by brittle.'},
-            {key:'R — Icicle Barrage',   desc:'Launch 12 icicles outward in a full circle, each dealing 2.5× your bullet damage and leaving the victim BRITTLE for 7s (takes ×10 shot damage, ×3 on bosses, ×2 on Mega Bosses). Great for clearing crowds.'},
+            AB('SPACE — Blizzard',`Summon a blizzard for 300 ticks (5 s). Every non-boss enemy in the arena (newcomers included) freezes solid, and every enemy in the arena, bosses included, is <b>Brittle</b> while it lasts. Frostbite hits every enemy in the arena twice a second.`,`Frostbite: every 30 ticks, 0.5 × D × (1 + bosses spawned so far) to each enemy (not multiplied by Brittle)`,`20 s (1200 ticks), paused while active`),
+            AB('R — Icicle Barrage',`Launch 13 icicles in a fountain (arc 0.55π, outer icicles diverge faster), then a second wave of 12 pinwheel icicles after 20 ticks and a third wave of 8 seeking icicles after 40 ticks. An icicle hit leaves the enemy <b>Brittle</b> for 420 ticks (7 s) and Stuns regular enemies for 180 ticks.`,`each icicle: 2.2 × D × Brittle`,`15 s (900 ticks)`),
         ]},
         {emoji:'😎',name:'Coolioioio',color:'#ff44ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Spinbot',   desc:'Spin wildly for 4 seconds, firing a storm of bullets in all directions (2.5x damage per bullet since v2.5, stronger homing; each bullet pierces 2 enemies). Immune to damage while spinning.'},
-            {key:'R — 360-No-Scope',  desc:'Sniper-style: up to three tracking lines: AIM snaps exactly to your cursor (no enemy locking), STRONG hunts the highest-HP enemy and FAR the furthest one (always two different enemies, re-picked live). Press R again to lock early, otherwise they lock with a flash (no more turning), then fire an instant piercing beam along the line. Everything on the line is hit — regular enemies are executed, bosses take 18× bullet damage.'},
+            AB('SPACE — Spinbot',`Spin for 240 ticks (4 s), firing 12 bullets every 6 ticks in all directions (480 bullets in total). Bullets home at 0.06 rad per tick and pierce 2 extra enemies. Crits deal 2×. You are immune to damage while spinning.`,`per bullet: 0.125 × D (crit 2×)`,`15 s (900 ticks), paused while spinning`),
+            AB('R — 360-No-Scope',`Up to three tracking lines: AIM follows your cursor exactly, STRONG tracks the highest-HP enemy and FAR the furthest one (always two different enemies, re-picked live). Tracking lasts 34 ticks, then the lines lock (press R again to lock early) and 20 ticks later an instant piercing beam fires along each line (12 ticks of flash).`,`AIM: regular enemies 180 × D, bosses 18 × D | STRONG and FAR: regular enemies 120 × D, bosses 12 × D | all × Brittle`,`20 s (1200 ticks), paused while aiming`),
         ]},
         {id:'pickle',emoji:'🥒',name:'Pickle',color:'#44cc00',stats:'Speed: Medium | HP: 300 | Regen: 4/s',abilities:[
-            {key:'SPACE — Brine Burst', desc:'Explode in a cloud of pickle brine, poisoning and briefly stunning all enemies within 460px. Each poison tick deals 25% of (5 + your DPS + 5% of the victim\'s max HP, 1% on Mega Bosses). Re-hits refresh it. Lasts 7 seconds.'},
-            {key:'R — Pickle Dash', desc:'Become Tiny Pickle Rick and dash through up to 8 enemies in sequence, dealing 3× damage, poisoning everything on the path, then take one extra dash to the most isolated spot in the arena with a victory burst. Features mandatory "I\'M PICKLE RICK!" proclamation.'},
+            AB('SPACE — Brine Burst',`Explode in a cloud of brine, <b>Poisoning</b> every enemy within 460 px for 420 ticks (7 s) and Stunning regular enemies for 60 ticks. Re-hits refresh the timer.`,`Poison: see Status Effects`,`15 s (900 ticks)`),
+            AB('R — Pickle Dash',`Become Tiny Pickle Rick and dash through up to 8 enemies in sequence, Poisoning each for 360 ticks, then take one extra dash to the most isolated spot in the arena with a victory burst.`,`3 × D per enemy dashed through`,`20 s (1200 ticks), paused while dashing`),
         ]},
         {emoji:'💬',name:'BlahBlahBlah',color:'#cc44ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Word Barrage', desc:'Unleash a storm of anime catchphrases — three word-bullets at a time for 1.25 seconds (~75 words). Each word-bullet stuns enemies briefly, deals 1.8× damage and gently homes in on enemies. Auto-tracks nearest enemy.'},
-            {key:'R — Cringe Unskippable Monologue', desc:'Trigger an anime-style cutscene, then nuke everything within 600px for 15× damage 1.7 seconds later (the words stay on screen for 1.6s). Full invulnerability during speech. Very dramatic.'},
+            AB('SPACE — Word Barrage',`Three word-bullets every 3 ticks for 75 ticks (75 words in total), homing at 0.05 rad per tick, 70 ticks of life. Each word Stuns the enemy it hits for 30 ticks.`,`per word: 1.44 × D`,`15 s (900 ticks), paused while firing`),
+            AB('R — Cringe Unskippable Monologue',`Trigger an anime-style cutscene; you are invulnerable during the speech. 102 ticks (1.7 s) later it nukes everything within 600 px.`,`regular enemies: 15 × D | bosses: 8 × D`,`25 s (1500 ticks)`),
         ]},
         {id:'choco',emoji:'🍪',name:'IAmChoco',color:'#c68642',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Wanna play TB?', desc:'Raise 3 wooden barricade towers in an arc toward your cursor. Each has a bow on top that fires arrows at the nearest enemy, and the towers use ALL of your upgrades: Caliber/Lethality (damage, crits), Haste (fire rate), Velocity (arrow speed), Pierce, Heavy Rounds (bigger arrows), Splitter (extra arrows per shot), Homing, plus Vitality and Armour for the barricades. Barricades block enemies but get chewed up by anything pressing on them, and last 14 seconds.'},
-            {key:'R — Dying SMP (toggle)', desc:'Swap between your normal projectiles and a sword. The sword fights in a 3-hit combo — sweep, sweep back, then a huge 360° finisher — hitting everything in the arc (no stun or knockback). A full combo deals about 1.3× your normal gun DPS to each enemy it touches. Haste speeds up the combo, Caliber boosts damage, Velocity speeds up the animation AND extends the reach, and Heavy Rounds makes the sword bigger. It is a Minecraft-style pixel sword with a cookie blade and a heart pommel, its hits shatter into blocks, and kills steal heart-fragments (+4 HP per kill, up to 3 per swing) — Lifesteal SMP rules.'},
+            AB('SPACE — Wanna play TB?',`Raise 3 wooden barricade towers (max 6 at once) in an arc toward your cursor. Each has a bow that fires at the nearest enemy. Towers use all your upgrades: Caliber/Lethality (damage, crits), Haste (fire rate), Velocity, Pierce, Heavy Rounds, Splitter, Homing, plus Vitality and Armour for the barricades. Barricades block enemies and last 840 ticks (14 s).`,`arrow: 1.6 × D (crit 2×) | tower HP: 600 + 15 × D + 1.5 × max(0, max HP − 250) | fire interval: max(10, round(34 × attack interval / 45)) ticks`,`18.3 s (1100 ticks), paused while towers stand`),
+            AB('R — Dying SMP (toggle)',`Swap between your normal projectiles and a sword. The sword fights in a 3-hit combo (sweep, sweep back, 360° finisher) hitting everything in the arc, with no stun or knockback. Haste speeds up the combo, Caliber boosts damage, Velocity speeds up the animation and extends reach, Heavy Rounds makes the sword bigger. Kills steal heart fragments.`,`full combo: 1.3 × (projectile count + Splitter chance / 50) × (combo time / attack interval) × D to each enemy it touches, split 6/29, 7/29 and 16/29 over the three hits | Lifesteal: +4 HP per kill, up to 3 per swing`,`1 s (60 ticks) between toggles`),
         ]},
         {id:'kira',emoji:'📓',name:'Kira',color:'#cc0000',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Death Note', desc:'Condemn the highest-HP enemy. After 3 seconds they die. Boss takes 55% max HP instead. God Mode (10 kills) lasts 3 seconds — Death Note on a normal boss during it = instant kill (Mega Bosses are immune to this).'},
-            {key:'R — Justice Monologue (40s CD)', desc:'Trigger a Death Note anime cutscene. Deals 50% max HP to ALL enemies and 35% max HP to the boss. Very long cooldown, but devastating.'},
+            AB('SPACE — Death Note',`Condemn the highest-HP enemy; it dies after 180 ticks (3 s). A boss instead takes 55% of its max HP. God Mode (after 10 kills) lasts 180 ticks: a Death Note on a normal boss during it kills instantly (Mega Bosses are immune to this).`,`regular enemy: its full HP | boss: 55% of max HP`,`15 s (900 ticks)`),
+            AB('R — Justice Monologue',`Trigger a Death Note anime cutscene.`,`all enemies: 50% of max HP | boss: 35% of max HP`,`40 s (2400 ticks)`),
         ]},
         {id:'femboy',emoji:'🎀',name:'Femboy',color:'#ff88cc',stats:'Speed: Very Fast | HP: 250 | Regen: 4/s',abilities:[
-            {key:'SPACE — Glitter Bomb', desc:'Lob a sparkle bomb at your target (or cursor, up to 580px). It bursts for 9× damage (24% max HP on regular enemies, 1.5% on bosses) in 190px, daze-confuses regular enemies so they fight each other, and leaves a glitter field for ~3s that keeps confusing and stinging everything inside. Your ultimate confuses the whole arena.'},
-            {key:'R — Twirl', desc:'Spin for 3 seconds. Sparkle pulses every 8 frames hit everything in a ring that grows from 170 to 260px and pull enemies toward you. You are NOT invulnerable and enemy bullets are NOT destroyed — it is a risky, aggressive spin. Ends with a Heartbreak Nova: knockback, stun, a big hit and a heart back.'},
+            AB('SPACE — Glitter Bomb',`Lob a sparkle bomb at your target (or cursor, up to 580 px). It bursts in 190 px, Confusing regular enemies for 240 ticks and Stunning them for 45 ticks, and leaves a glitter field for 170 ticks that every 15 ticks Confuses regular enemies for 40 ticks and stings everything inside.`,`burst: max(9 × D, 24% max HP) (bosses 1.5%) | field sting: max(1.3 × D, 1.1% max HP) (bosses 0.1%)`,`20 s (1200 ticks)`),
+            AB('R — Twirl',`Spin for 180 ticks (3 s). A pulse every 8 ticks hits everything in a ring that grows from 170 to 260 px, and pulls non-boss enemies toward you. You are NOT invulnerable and enemy bullets are not destroyed. It ends with a Heartbreak Nova (310 px): knockback 110 px, Stun 70 ticks (not bosses), and heals you 50 HP.`,`pulse: max(2 × D, 1% max HP) (bosses 0.15%) | Nova: max(5 × D, 8% max HP) (bosses 0.6%)`,`15 s (900 ticks)`),
         ]},
         {id:'subaru',emoji:'🔄',name:'Subaru',color:'#4488ff',stats:'Speed: Fast | HP: 200 | Regen: 4/s',abilities:[
-            {key:'SPACE — Return by Death', desc:'Arm a 5-second window. If you would die inside it, you respawn INSTANTLY where you cast it, at FULL HP, with enemy bullets wiped. Mistime it and the save is gone.'},
-            {key:'R — Unseen Hand', desc:'Shadowy hands seize every enemy within 400px, curl shut and drag them in for 5× damage each, then fling them.'},
+            AB('SPACE — Return by Death',`Arm a 300-tick (5 s) window. If you would die inside it, you respawn instantly where you cast it, at full HP, with enemy bullets wiped. Mistime it and the save is gone.`,`none`,`15 s (900 ticks)`),
+            AB('R — Unseen Hand',`Shadowy hands seize every enemy within 400 px, drag them in and fling them.`,`5 × D per enemy | bosses: 2 × D`,`20 s (1200 ticks)`),
         ]},
         {id:'auramonster',emoji:'👹',name:'Aura Monster (Subaru variant)',color:'#9a5cff',stats:'Speed: Fast | HP: 250 | Regen: 4/s | Unlock: die as Subaru 5 times',abilities:[
-            {key:'SPACE — Void Tearer (25s CD)', desc:'Tear a hole in the arena over the thickest cluster of enemies. Everything near it is dragged in and unmade in ~3 seconds (bosses are only dragged slowly and lose ~2.4% HP/s); the void also eats enemy bullets. It lasts 5.5s and is a solid wall to YOU — you cannot cross it, and it cannot open on top of you.'},
-            {key:'R — Stairs Throw (17s CD)', desc:'Hurl a whole staircase down the lane with the most enemies. It steamrolls everything in its path (7× damage, stun, shove) then crashes down in a 210px shockwave (11× damage to anything it missed).'},
+            AB('SPACE — Void Tearer',`Tear a hole (radius 185 px) over the thickest cluster of enemies for 330 ticks (5.5 s). Everything near it is dragged in (bosses 0.9 px per tick, others 2.4–6.6 px per tick); enemies inside are unmade. It eats enemy bullets and is a solid wall to you; it cannot open on top of you.`,`every 10 ticks to each enemy inside: max(1.5 × D, 5.5% max HP) | bosses and Mega Bosses: 0.4% of max HP (no minimum)`,`25 s (1500 ticks)`),
+            AB('R — Stairs Throw',`Hurl a staircase down the lane with the most enemies. It hits everything in its path once and then crashes down in a 210 px shockwave (+40 px vs bosses).`,`path: 7 × D, Stun 80 ticks and shove (bosses Stun 25) | crash: 11 × D to enemies it did not hit, 4 × D to those it did`,`16.7 s (1000 ticks)`),
         ]},
+    ];
+
+    const GLOSS=[
+        ['D and DPS',`D is your Damage stat (upgrades, MP and similar bonuses included). DPS = D × (60 ÷ attack interval in ticks, minimum interval 5) × (projectile count + Splitter chance ÷ 50).`],
+        ['Reading formulas',`60 ticks = 1 second. max(a, b) is the higher of the two values. "X% max HP" is a percentage of the target's maximum HP. The first value applies to regular enemies; "bosses" includes Mega Bosses unless a separate Mega Boss value is given. Hearts are 50 HP.`],
+        ['Brittle',`Affected enemies take ×10 damage from your shots and from the abilities that list Brittle (×3 on Bosses, ×2 on Mega Bosses). Sources: Blizzard (every enemy in the arena while it lasts), Icicle hits (420 ticks) and the Giant Snowball burst (420 ticks). Blizzard frostbite is not multiplied.`],
+        ['Burn',`A tick every 24 ticks for 0.56 × DPS (1.4 × DPS per second), doubled on Oiled enemies. When a burning enemy dies from Burn, enemies within 140 px are ignited for 360 ticks.`],
+        ['Oiled',`Burn damage ×2. Tar blobs oil for 540 ticks, tar puddles refresh 180 ticks of oil on anything standing in them.`],
+        ['Stuck',`Tar holds an enemy for 260 ticks (bosses 160, Mega Bosses 100). Past a leash of 150 px (bosses 125, Mega Bosses 110) it is pulled back to where it got stuck; after breaking free it is immune for 150 ticks.`],
+        ['Bleed',`360 ticks, a tick every 20 ticks for 0.667% of max HP (Mega Bosses 0.333%): 12% of max HP in total (Mega Bosses 6%).`],
+        ['Poison',`A tick every 30 ticks for 0.25 × (5 + DPS + 5% of the victim's max HP (Mega Bosses 1%)). Re-hits refresh the timer, never stack.`],
+        ['Stun / Confusion',`A Stunned enemy cannot move or attack. A Confused enemy attacks other enemies. Where an ability gives a duration for bosses it is listed; otherwise bosses and Mega Bosses are not affected.`],
+        ['Glob (Noglin)',`A pink brain projectile that sticks to its target for 480 ticks. Globs on a target: slow of min(55%, 7% × globs) (bosses ×0.5, Mega Bosses ×0.3), +4% glob damage per glob (max 10), and strands (420 ticks, at most 3 per enemy, 40 in total) that pull neighbours within 170 px together.`],
+        ['Prion (Noglin)',`300 ticks, every 30 ticks it deals 0.8 × DPS + 4% max HP (bosses 0.6%, Mega Bosses 0.2%).`],
+        ['Cooldowns',`The base cooldown is listed. Readiness upgrades shorten it down to a minimum of 360 ticks (6 s). "Paused" means the cooldown only starts once the effect is over.`],
+        ['Ultimate Charge',`The ultimate (F) is ready at 100 charge: +0.018 per tick passively, +0.8 per kill (+1.6 for tough enemies), +20 per boss kill.`],
     ];
     const grid=document.getElementById('infoGrid');
     if(!grid)return;
     grid.innerHTML='';
+    {const gc=document.createElement('div');gc.className='char-info-card';gc.innerHTML=`<div style="font-size:10px;font-weight:bold;color:#ffd84a;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px">STATUS EFFECTS &amp; DEFINITIONS</div>`+GLOSS.map(g=>`<div class="ability-row"><span class="ability-key" style="color:#ffd84a">${g[0]}</span><span class="ability-desc">${g[1]}</span></div>`).join('');grid.appendChild(gc);}
     const SECRET_IDS=['kira','femboy','subaru','auramonster'];
     CHAR_INFO.filter(c=>(secretsUnlocked||!SECRET_IDS.includes(c.id))&&(c.id!=='arsonist'||saveData.arsonistUnlocked)&&(c.id!=='auramonster'||saveData.auraMonsterUnlocked)&&(c.id!=='skyblock'||saveData.skyblockUnlocked)&&(c.id!=='obsessed'||saveData.obsessedUnlocked)).forEach(c=>{
         const card=document.createElement('div');
@@ -8876,7 +9059,7 @@ function startGame(c){
         timers:[],
         boss:null,bossTimer:2700,bossesSpawned:0,
         mouseX:canvas.width/2,mouseY:canvas.height/2,
-        glorpBeam:null,voltTackle:null,noglinDash:null,pikaChaining:false,cutenessStacks:0,
+        glorpBeam:null,voltTackle:null,noglinDash:null,pikaChaining:false,
         spinbot:null,miniBeams:[],mcAbilityCooldowns:{q:0,e:0,f:0},
         _pausedByOrientation:false,
         // New character state
@@ -8925,7 +9108,7 @@ function updateHUD(){
     const ab=document.getElementById('ability-btn');
     const ab2=document.getElementById('secondary-btn');
     const ABILITY_NAMES={
-        noglin:{primary:'LATCH',secondary:'CUTENESS'},pikachu:{primary:'THUNDERBOLT',secondary:'VOLT TACKLE'},
+        noglin:{primary:'LATCH',secondary:'LIQUIFICATION'},pikachu:{primary:'THUNDERBOLT',secondary:'VOLT TACKLE'},
         tiger:{primary:'POUNCE',secondary:'FURY SWIPES'},cat:{primary:'GLORP BEAM',secondary:'WORMHOLE'},arsonist:{primary:'PHIREBRANDED PHOENIX',secondary:'ARSON PARTY'},
         shiba:{primary:'50 BUCKS',secondary:'WHIMPER'},snowman:{primary:'BLIZZARD',secondary:'ICICLES'},
         coolioioio:{primary:'SPINBOT',secondary:'360-NOSCOPE'},
@@ -8941,6 +9124,7 @@ function updateHUD(){
     };
     const charId=state.player?state.player.config.id:'';
     let names=ABILITY_NAMES[charId]||{primary:'ABILITY',secondary:'SECONDARY'};
+    if(charId==='noglin'&&state.player)names={primary:names.primary,secondary:state.player.solid?'SOLIDIFICATION':'LIQUIFICATION'};
     if(charId==='obsessed'&&state.obs)names={primary:OBS_NAMES[state.obs.stage]||'EA',secondary:names.secondary};
     const cd=document.getElementById('cooldown-display');
     if(cd&&state.player){
@@ -8957,7 +9141,7 @@ function updateHUD(){
             if(rows[1])rows[1].innerHTML=`RIP [R]: <span style="color:#ffdd00;font-weight:bold">READY</span>`;
         } else {
             const aVal=state.ability.ready?'READY':(isPaused||abilityCdFrozen)?'-':Math.ceil(state.ability.cooldown/60)+'s';
-            const sVal=charId==='skyblock'?SKY_W[state.player.weapon||0].icon+' '+SKY_W[state.player.weapon||0].name:charId==='choco'?(state.player.swordMode?'⚔ SWORD':'🏹 BOW'):state.secondary.ready?'READY':(isPaused||secondaryCdFrozen)?'-':Math.ceil(state.secondary.cooldown/60)+'s';
+            const sVal=charId==='skyblock'?SKY_W[state.player.weapon||0].icon+' '+SKY_W[state.player.weapon||0].name:charId==='choco'?(state.player.swordMode?'⚔ SWORD':'🏹 BOW'):charId==='noglin'?'ACTIVE':state.secondary.ready?'READY':(isPaused||secondaryCdFrozen)?'-':Math.ceil(state.secondary.cooldown/60)+'s';
             if(rows[0])rows[0].innerHTML=`${names.primary} [SPC]: <span id="abilityTimer" style="color:${state.ability.ready?'#00f2ff':(isPaused||abilityCdFrozen)?'#444':'#555'};font-weight:bold">${aVal}</span>`;
             if(rows[1])rows[1].innerHTML=`${names.secondary} [R]: <span id="secondaryTimer" style="color:${state.secondary.ready?'#ffdd00':(isPaused||secondaryCdFrozen)?'#444':'#555'};font-weight:bold">${sVal}</span>`;
         }
