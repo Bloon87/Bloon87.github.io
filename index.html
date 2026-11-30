@@ -339,6 +339,10 @@
             <div id="infoPanel_changelog" class="info-panel hidden">
 <div style="text-align:left;font-size:8px;line-height:2">
                 <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v2.9 — Current</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin: Summon Guards</b>: the Summoner host special now calls 8 Guards 🤺 (instead of confused minions) that follow the fight and stab enemies beside you for 10 seconds. <b>Mega Boss fights</b>: you can bring a mind-controlled host, bosses included, into the fight; Ripping it or letting the timer run out destroys it instantly with no exp. <b>Fix</b>: holding a movement key while switching tabs no longer leaves you walking.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Zanther Pounce</b> no longer makes you immune: while feasting you take 30% less damage (added on top of Armour and not limited by its 60% cap; the armour readout in the top corner updates and turns orange), and each bite heals 4% of the damage it dealt instead of 50 HP every fifth bite.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Glob strands snap</b>: when two enemies linked by a Noglin glob strand drift too far apart (more than 2.2 x the strand length) or one of them dies, the survivors are yanked to the strand midpoint, take max(10 x D, 12% max HP) (bosses 1.5%, mega bosses 0.6%) and are stunned for 70 ticks (not bosses).</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Brain Overload</b> is now readable: brains fly into the host one every 20 ticks (was 6) after a 30-tick wind-up, the host visibly swells and wobbles faster with every brain, enemies within 600 px flee in terror, and a killed host balloons for 40 ticks before it pops in a bigger brain explosion.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Ability info rewrite</b>: every ability and ultimate now lists its exact damage formula and cooldown (seconds and ticks) with no approximations, and a new STATUS EFFECTS &amp; DEFINITIONS card at the top explains Brittle (x10, x3 bosses, x2 mega bosses), Burn, Oiled, Stuck, Bleed, Poison, Stun, Confusion, Glob, Prion, cooldowns and ultimate charge. Corrected stale numbers: Spinbot bullets are 0.125 x D (not 2.5x), Word Barrage words 1.44 x D, Icicles 2.2 x D, Fury Swipes Bleed lasts 6 s for 12% of max HP, Glorp Beam is a 3-beam sweep, Inferno Strike splash is 50%.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin rework</b>: Cuteness is gone. R now toggles <b>Liquification</b> (default, normal shots) and <b>Solidification</b>: shots become pink wrinkled globs that stick to enemies, pile up (slow, +4% glob damage per glob, up to 10) and glue neighbours together with strands that haul them into a clump. Every kill drops a 🧠 (bosses 3), latching grows one every 5s, Solidification spends 1 brain per attack (Splitter shots are globs too but free) and drops back to Liquification at 0 brains. The brain count sits in the fixed readout above your cooldowns. Globs fly 1.5x faster, are bigger and come in 8 different hand-built brain shapes that tumble in flight. The ultimate is now <b>BRAIN OVERLOAD</b>: cast on a latched host, it pours your brains into it for massive damage; if the host dies the brains explode into globs that stick to the nearest enemies, and everything it touches (or the surviving host) is infected with <b>Prion</b>, a 5 second damage over time. Mega bosses can only be latched for 10 seconds.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Snowman</b>: Icicles fire two extra waves (a 12-shard pinwheel, then 8 seekers that hang behind you and dive at targets). The Snowball catches bosses and mega bosses and carries them, rolls faster and crushes harder. The Blizzard now applies exactly Brittle: x10 regular, x3 bosses, x2 mega bosses.</div>
@@ -1069,7 +1073,7 @@ function deathFx(e){
 //  ULTIMATES (v1.2) — press F when the meter is full
 // ═══════════════════════════════════════════════════
 const ULT_INFO={
-    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). One brain is consumed every 6 ticks (10 per second) and poured into the host, each dealing max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP, mega bosses: 1.2%, both with the 40 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies, every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(2.5 × D, 1.5% of max HP) (bosses 0.3%, mega bosses 0.12%) and infecting its target with Prion. If the host survives, it is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses 0.6%, mega bosses 0.2%) every 30 ticks. Cooldown: ultimate charge (100%).'},
+    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). After a 30-tick wind-up, one brain is consumed every 20 ticks (3 per second) and pumped into the host, which swells with every brain while every enemy within 600 px flees in terror. Each brain deals max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP, mega bosses: 1.2%, both with the 40 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies it balloons for 40 ticks and pops, and every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(2.5 × D, 1.5% of max HP) (bosses 0.3%, mega bosses 0.12%) and infecting its target with Prion. If the host survives, it deflates over 24 ticks and is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses 0.6%, mega bosses 0.2%) every 30 ticks. Cooldown: ultimate charge (100%).'},
     pikachu:     {name:'ELECTROBALL',       color:'#ffee33',icon:'🔮',dur:480,invul:60,desc:`Launch a slow electroball that drifts after your cursor for 480 ticks (8 s) and zaps every 15 ticks. Each strike hits the nearest enemy within 430 px, then chains to the nearest unhit enemy anywhere, up to 20 enemies per strike, and Stuns regular enemies for 30 ticks. 60 ticks of invulnerability on cast.<div class="ab-f"><b>Damage:</b> link k (starting at 0): max(3.5 × D × 0.95<sup>k</sup> × Brittle, 5% of max HP) | bosses and Mega Bosses: 0.4% instead of 5%</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     tiger:       {name:'APEX FRENZY',       color:'#ff9900',icon:'🐯',dur:420,desc:`420 ticks (7 s) of rage: 2.3× speed, invulnerable, regular attacks paused, and you heal 50 HP every 70 ticks. Triple-claw volleys every 6 ticks hit everything within 210 px.<div class="ab-f"><b>Damage:</b> per volley: max(2 × D, 3.2% max HP) | bosses and Mega Bosses: max(3.5 × D, 0.77% max HP)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     cat:         {name:'GLORP SINGULARITY', color:'#00ff88',icon:'🌀',dur:300,desc:`Tear open a black hole at your cursor for 300 ticks (5 s). Everything within 760 px is dragged in (bosses at 1.4 px per tick, others 4–11 px per tick) and Stunned. It detonates when it closes. Glorp cannot walk into the hole.<div class="ab-f"><b>Damage:</b> every 12 ticks within 115 px: max(2 × D, 6% max HP) | bosses: 0.8% | detonation within 380 px: 100% of max HP (bosses and Mega Bosses: 15%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
@@ -1964,39 +1968,63 @@ ULT_IMPL.arsonist={
 };
 
 function uwu(p,pct,bpct,stun){allTargets().forEach(e=>{if(e.hp<=0)return;e.stunned=Math.max(e.stunned||0,e.isBoss?Math.floor(stun/2):stun);ultHurt(e,pct,bpct,0,'💖','#ff88ff');});}
+function drawSwell(e){const s=e._sc;ctx.save();ctx.translate(e.x,e.y);ctx.scale(s,s*(1+0.04*Math.sin(state.frameCount*0.7)));ctx.translate(-e.x,-e.y);e.draw();ctx.restore();}
+function noglinFear(h){const T=liveTargets();for(let i=0;i<T.length;i++){const e=T[i];if(e===h||e.hp<=0||e.isHost)continue;const dx=e.x-h.x,dy=e.y-h.y;if(dx*dx+dy*dy<600*600){e.fleeing=true;e.fleeTimer=Math.max(e.fleeTimer||0,90);if(Math.random()<0.07)popup(e.x,e.y-20,'RUN!','#ffaadd',50);}}}
 ULT_IMPL.noglin={
-    // v2.9 BRAIN OVERLOAD: pour the brains into the latched host. Dead host -> the brains explode into globs that stick to the nearest enemies. Survivors get Prion.
+    // v2.9 BRAIN OVERLOAD: pour the brains into the latched host (it swells with every brain, enemies flee). Dead host -> it balloons, pops, and the brains stick to the nearest enemies. Survivors get Prion.
     start(F,p,d){
-        const h=state.mindControl.host;d.n=0;d.host=h;d.done=false;
+        const h=state.mindControl.host;d.n=0;d.host=h;d.fin=0;d.fl=0;d.pop=null;h._sc=1.0001;h._sw=1;h._swp=0;
         addRing(h.x,h.y,260,26,'#ff66ff',5);addRing(h.x,h.y,120,16,'#ffffff',3);fxFlash('#ff88dd',0.4,10);fxShake(10);
-        popup(h.x,h.y-70,'🧠 BRAIN OVERLOAD','#ff88ff',140);
+        popup(h.x,h.y-70,'🧠 BRAIN OVERLOAD','#ff88ff',140);noglinFear(h);
     },
     run(F,p,d,t){
-        if(d.done)return;
-        const mc=state.mindControl,h=d.host;
-        if(!mc.active||mc.host!==h||h.hp<=0){ULT_IMPL.noglin.finish(F,p,d,h.x,h.y,false);return;}
-        if(t%6!==0)return;
-        if(!(p.brains>0)){ULT_IMPL.noglin.finish(F,p,d,h.x,h.y,false);return;}
-        p.brains--;d.n++;
-        const x=h.x,y=h.y;
-        for(let k=0;k<3;k++){const a=Math.random()*6.2832;fxSpark(x,y,Math.cos(a)*(3+Math.random()*3),Math.sin(a)*(3+Math.random()*3),24,5,'#ffffff',{ch:'🧠',trail:false,shrink:false,drag:0.93});}
-        fxBurst(x,y,6,'#ff66ff',2,7,16,2.4,{g:0.05});fxShake(4);
+        const h=d.host,mc=state.mindControl,N=ULT_IMPL.noglin;
+        if(t%15===0)noglinFear(d.pop?d.pop:h);
+        if(d.fin){   // ending phase: the balloon wobbles until it pops (host dead) or the host deflates (host survived)
+            d.fin++;
+            if(d.pop){if(d.fin>=d.fl){brainBurst(d.pop.x,d.pop.y,d.n,p);F.dur=F.t;}}
+            else{h._sw=1+(h._sw-1)*0.84;h._sc=h._sw>1.01?h._sw:0;if(d.fin>=d.fl){h._sc=0;F.dur=F.t;}}
+            return;
+        }
+        if(h.hp<=0||!mc.active||mc.host!==h){h._sc=0;F.dur=F.t;return;}   // host lost some other way: nothing to pop
+        // swell towards the size the pumped brains imply, with a wobble that speeds up as it fills
+        const tgt=1+Math.max(1-h.hp/h.maxHp,Math.min(1,d.n/8))*(h.isBoss?0.35:0.9);   // grows with the damage pumped in
+        h._sw+=(tgt-h._sw)*0.15;h._swp*=0.86;
+        h._sc=h._sw*(1+0.1*h._swp)*(1+0.025*Math.sin(t*(0.4+0.03*d.n))*Math.min(1,d.n/4));
+        if(t<30||(t-30)%20!==0)return;   // 30-tick wind-up, then one brain every 20 ticks (3 per second)
+        if(!(p.brains>0)){p.brains=Math.max(0,p.brains||0);d.fin=1;d.fl=24;prionApply(h);return;}
+        p.brains--;d.n++;h._swp=1;
+        const x=h.x,y=h.y,a0=Math.random()*6.2832;
+        for(let k=0;k<3;k++){const a=a0+k*2.0944,r=300;fxSpark(x+Math.cos(a)*r,y+Math.sin(a)*r,-Math.cos(a)*r/12,-Math.sin(a)*r/12,12,6,'#ffffff',{ch:'🧠',trail:false,shrink:false,drag:1});}   // brains fly in and are pumped into the host
+        fxBurst(x,y,6,'#ff66ff',2,7,16,2.4,{g:0.05});fxShake(4);addRing(x,y,(h.isBoss?70:40)*h._sc,10,'#ff88ff',3);
         hiveHurt(h,0.25,0.03,0.012,p.damage*40,'🧠','#ff88ff');
-        if(h.hp<=0){ULT_IMPL.noglin.finish(F,p,d,x,y,true);return;}
-        if(!(p.brains>0))ULT_IMPL.noglin.finish(F,p,d,x,y,false);
+        if(h.hp<=0){   // the host balloons one last time, then pops
+            d.pop={x:x,y:y,r:(h.isBoss?70:40)*h._sc};h._sc=0;d.fin=1;d.fl=40;
+            fxFlash('#ff88dd',0.3,8);popup(x,y-60,'💥 OVERLOADED','#ffaaee',90);return;
+        }
+        if(!(p.brains>0)){d.fin=1;d.fl=24;prionApply(h);}
     },
-    finish(F,p,d,x,y,died){
-        d.done=true;F.dur=F.t;   // ends the ultimate on this tick
-        if(died)brainBurst(x,y,d.n,p);
-        else if(d.host&&d.host.hp>0)prionApply(d.host);
-    },
-    end(F,p,d){},
+    end(F,p,d){if(d.host)d.host._sc=0;},
     draw(F,p,d,t,env){
-        const h=d.host;if(!h||d.done||h.hp<=0)return;
-        ctx.save();ctx.globalAlpha=0.5+0.3*Math.sin(t*0.4);ctx.strokeStyle='#ff66ff';ctx.lineWidth=4;
-        ctx.beginPath();ctx.arc(h.x,h.y,(h.isBoss?70:40)+Math.sin(t*0.5)*5,0,6.2832);ctx.stroke();
+        const h=d.host;if(!h)return;
+        ctx.save();
+        if(d.pop){   // the dead host as a balloon of brains: swells, shakes harder, then the burst (run) pops it
+            const k=d.fin/d.fl,r=d.pop.r*(1+0.9*k)+Math.sin(t*1.7)*3*k,sh=k*k*7,x=d.pop.x+(Math.random()-.5)*sh,y=d.pop.y+(Math.random()-.5)*sh;
+            const g=ctx.createRadialGradient(x,y,r*0.1,x,y,r);g.addColorStop(0,'rgba(255,200,235,0.95)');g.addColorStop(0.7,'rgba(255,90,180,0.85)');g.addColorStop(1,'rgba(190,30,110,0.9)');
+            ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
+            ctx.strokeStyle='rgba(255,255,255,'+(0.4+0.5*k)+')';ctx.lineWidth=2+3*k;ctx.beginPath();for(let i=0;i<10;i++){const a=i*0.628+0.3;ctx.moveTo(x+Math.cos(a)*r*0.3,y+Math.sin(a)*r*0.3);ctx.lineTo(x+Math.cos(a)*r*(0.75+0.25*k),y+Math.sin(a)*r*(0.75+0.25*k));}ctx.stroke();
+            const S=globSprites(),m=Math.min(10,3+d.n);for(let i=0;i<m;i++){const a=i*2.4+t*0.05,rr=r*0.55*((i*0.37)%1+0.2),w=r*0.55;ctx.drawImage(S[i&7],x+Math.cos(a)*rr-w/2,y+Math.sin(a)*rr-w/2,w,w);}
+            ctx.restore();ultVig('#ff44cc',0.25*Math.min(1,env+0.3));return;
+        }
+        if(h.hp<=0||!(h._sc>0)){ctx.restore();return;}
+        const base=(h.isBoss?70:40)*h._sc;
+        const g=ctx.createRadialGradient(h.x,h.y,base*0.5,h.x,h.y,base*1.5);g.addColorStop(0,'rgba(255,102,255,'+(0.25+0.1*Math.sin(t*0.4))+')');g.addColorStop(1,'rgba(255,102,255,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(h.x,h.y,base*1.5,0,6.2832);ctx.fill();
+        ctx.globalAlpha=0.5+0.3*Math.sin(t*0.4);ctx.strokeStyle='#ff66ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(h.x,h.y,base+Math.sin(t*0.5)*5,0,6.2832);ctx.stroke();
+        ctx.globalAlpha=0.7;ctx.strokeStyle='#ffd0f0';ctx.lineWidth=2;ctx.beginPath();   // stretch marks that multiply as it fills
+        const cr=Math.min(14,d.n);for(let i=0;i<cr;i++){const a=i*2.4+0.5;ctx.moveTo(h.x+Math.cos(a)*base*0.8,h.y+Math.sin(a)*base*0.8);ctx.lineTo(h.x+Math.cos(a+0.15)*base*1.05,h.y+Math.sin(a+0.15)*base*1.05);}ctx.stroke();
         ctx.globalAlpha=0.95;ctx.font='16px sans-serif';ctx.textAlign='center';
-        const n=Math.min(8,p.brains||0);for(let i=0;i<n;i++){const a=t*0.08+i/n*6.2832;ctx.fillText('🧠',h.x+Math.cos(a)*(h.isBoss?84:54),h.y+Math.sin(a)*(h.isBoss?84:54)+6);}
+        const n=Math.min(8,p.brains||0);for(let i=0;i<n;i++){const a=t*0.08+i/n*6.2832;ctx.fillText('🧠',h.x+Math.cos(a)*(base+16),h.y+Math.sin(a)*(base+16)+6);}
         ctx.restore();
         ultVig('#ff44cc',0.2*Math.min(1,env+0.3));
     }
@@ -4592,7 +4620,8 @@ function prionTick(){
 }
 // the host died: every consumed brain explodes outward as a glob that sticks to the nearest enemies
 function brainBurst(x,y,n,p){
-    addRing(x,y,300,24,'#ff66ff',5);addRing(x,y,150,16,'#ffffff',3);fxBurst(x,y,30,'#ff88dd',3,12,34,3.2);fxFlash('#ff88dd',0.4,10);fxShake(14);
+    addRing(x,y,420,28,'#ff66ff',6);addRing(x,y,220,18,'#ffffff',4);fxBurst(x,y,40,'#ff88dd',3,12,34,3.2);fxFlash('#ffccee',0.65,14);fxShake(22);
+    for(let i=0;i<20;i++){const a=Math.random()*6.2832,s=5+Math.random()*12;fxSpark(x,y,Math.cos(a)*s,Math.sin(a)*s,44,6,'#fff',{ch:'🧠',trail:false,shrink:false,drag:0.95,g:0.05});}
     const T=liveTargets().filter(e=>e.hp>0&&!e.isHost);
     T.sort((a,b)=>((a.x-x)**2+(a.y-y)**2)-((b.x-x)**2+(b.y-y)**2));
     const pool=T.slice(0,8);if(!pool.length||n<=0)return;
@@ -4617,15 +4646,71 @@ function globTick(){
     }
     for(let i=L.length-1;i>=0;i--){   // strands haul glued enemies together; heavy ones barely move
         const k=L[i],a=k.a,b=k.b;
-        if(k.t<=fc||a.hp<=0||b.hp<=0||a.isHost||b.isHost){L.splice(i,1);continue;}
+        if(k.t<=fc||a.isHost||b.isHost||(a.hp<=0&&b.hp<=0)){L.splice(i,1);continue;}
         const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+        if(a.hp<=0||b.hp<=0||d>k.len*2.2){L.splice(i,1);globYank(a,b);any=true;continue;}   // a strand that snaps or loses an end yanks the survivors to its middle
         if(d>k.len){
             const pull=(d-k.len)*0.16,ma=a.isMega?0:a.isBoss?0.15:1,mb=b.isMega?0:b.isBoss?0.15:1,tot=ma+mb;
             if(tot>0){const ux=dx/d,uy=dy/d;a.x+=ux*pull*ma/tot;a.y+=uy*pull*ma/tot;b.x-=ux*pull*mb/tot;b.y-=uy*pull*mb/tot;}
         }
     }
+    const Y=state.globYank;
+    if(Y&&Y.length){any=true;for(let i=Y.length-1;i>=0;i--){const y=Y[i],e=y.e;if(e.hp<=0||--y.t<0){Y.splice(i,1);continue;}e.x+=(y.x-e.x)*0.35;e.y+=(y.y-e.y)*0.35;e._gpx=undefined;}}
     for(let i=0;i<list.length;i++){const e=list[i];if(e.globs>0){e._gpx=e.x;e._gpy=e.y;}}
     state.globOn=any;
+}
+// ── v2.9 GUARDS 🤺: Noglin's Summon Horde (Summoner host) now calls guards that stab enemies beside you ──
+function guardsSpawn(x,y,n){
+    const G=state.guards||(state.guards=[]);
+    for(let i=0;i<n&&G.length<16;i++){const a=i/n*6.2832;G.push({x:x+Math.cos(a)*45,y:y+Math.sin(a)*45,t:600,cd:8+i*3,stab:0,sa:0,tg:null,ft:0,fx:1,ph:Math.random()*6.28});}
+    addRing(x,y,200,18,'#ffdd88',3);fxBurst(x,y,10,'#ffdd88',2,8,18,2.4);
+}
+function guardsTick(){
+    const G=state.guards;if(!G||!G.length)return;
+    const p=state.player,W=canvas.width,H=canvas.height,fc=state.frameCount,D=p.damage;
+    for(let i=G.length-1;i>=0;i--){
+        const g=G[i];
+        if(--g.t<=0){fxBurst(g.x,g.y,5,'#ffdd88',1,5,12,2);G.splice(i,1);continue;}
+        if(!(g.tg&&g.tg.hp>0)||--g.ft<=0){   // pick the nearest enemy on the field (never the host)
+            g.ft=10;const T=liveTargets();let e1=null,e2=null,e3=null,d1=1e12,d2=1e12,d3=1e12;   // the 3 nearest, so the guards spread out instead of all stabbing one enemy
+            for(let k=0;k<T.length;k++){const e=T[k];if(e.isHost)continue;const d=(e.x-g.x)**2+(e.y-g.y)**2;
+                if(d<d1){e3=e2;d3=d2;e2=e1;d2=d1;e1=e;d1=d;}else if(d<d2){e3=e2;d3=d2;e2=e;d2=d;}else if(d<d3){e3=e;d3=d;}}
+            g.tg=[e1,e2,e3].filter(Boolean)[i%(e3?3:e2?2:1)]||null;
+        }
+        const e=g.tg;let tx,ty;
+        if(e){tx=e.x;ty=e.y;}else{const a=fc*0.02+g.ph;tx=p.x+Math.cos(a)*90;ty=p.y+Math.sin(a)*90;}
+        const dx=tx-g.x,dy=ty-g.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+        if(g.cd>0)g.cd--;
+        if(g.stab>0)g.stab--;
+        if(e&&d<62){
+            if(g.cd<=0){   // STAB: a quick thrust that always lands
+                g.stab=10;g.cd=26;g.sa=Math.atan2(dy,dx);
+                hurtFlat(e,Math.max(D*3,e.maxHp*(e.isMega?0.0003:e.isBoss?0.001:0.02)),'🤺','#ffdd88');
+                fxBurst(e.x,e.y,3,'#ffffff',2,6,10,2);
+            }
+        } else if(d>(e?50:30)){const s=5.2;g.x+=dx/d*s;g.y+=dy/d*s;g.fx=dx>=0?1:-1;}
+        g.x=Math.max(20,Math.min(W-20,g.x));g.y=Math.max(20,Math.min(H-20,g.y));
+    }
+}
+function guardsDraw(){
+    const G=state.guards;if(!G||!G.length)return;
+    ctx.save();ctx.font='30px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let i=0;i<G.length;i++){
+        const g=G[i];if(g.t<60&&(g.t&4))continue;
+        ctx.fillStyle='rgba(0,0,0,0.25)';ctx.beginPath();ctx.ellipse(g.x,g.y+14,13,4,0,0,6.2832);ctx.fill();
+        ctx.save();ctx.translate(g.x,g.y);ctx.scale(g.fx,1);ctx.fillText('🤺',0,0);ctx.restore();
+        if(g.stab>0){const k=1-g.stab/10,L=26+34*Math.sin(k*3.14);ctx.strokeStyle='rgba(255,255,255,'+(0.9-0.5*k)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.x+Math.cos(g.sa)*14,g.y+Math.sin(g.sa)*14);ctx.lineTo(g.x+Math.cos(g.sa)*(14+L),g.y+Math.sin(g.sa)*(14+L));ctx.stroke();}
+    }
+    ctx.restore();
+}
+function globYank(a,b){
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,D=state.player.damage,Y=state.globYank||(state.globYank=[]);
+    addRing(mx,my,70,12,'#ff88ff',3);fxBurst(mx,my,8,'#ff7ac8',2,6,16,2.4,{g:0.05});
+    for(const e of [a,b]){
+        if(e.hp<=0||e.isHost)continue;
+        if(!e.isBoss){Y.push({e:e,x:mx,y:my,t:8});e.stunned=Math.max(e.stunned||0,70);}
+        hurtFlat(e,Math.max(D*10,e.maxHp*(e.isMega?0.006:e.isBoss?0.015:0.12)),'🧠','#ff88ff');
+    }
 }
 function globLinksDraw(){
     const L=state.globLinks;if(!L||!L.length)return;
@@ -5312,10 +5397,10 @@ function megaAlive(){
 }
 function megaHold(){return !!state.megaPending||megaAlive();}   // true = no enemy / boss spawning at all
 function megaFoeCount(){
-    // v2.4: the ONLY thing allowed to be alive is a mind-controlled NON-boss host (and charmed units). A possessed BOSS still counts as an enemy.
+    // v2.9: the ONLY thing allowed to be alive is a mind-controlled host (a possessed boss included): you can carry it into the Mega Boss fight.
     let n=0;const en=state.enemies;
-    for(let i=0;i<en.length;i++){const e=en[i];if(e.hp<=0||e.charmed>0||e.isMega||(e.isHost&&!e.isBoss))continue;n++;}
-    const b=state.boss;if(b&&b.hp>0&&!(b.charmed>0)&&!b.isMega&&!(b.isHost&&!b.isBoss))n++;
+    for(let i=0;i<en.length;i++){const e=en[i];if(e.hp<=0||e.charmed>0||e.isMega||e.isHost)continue;n++;}
+    const b=state.boss;if(b&&b.hp>0&&!(b.charmed>0)&&!b.isMega&&!b.isHost)n++;
     return n;
 }
 function megaHudText(){
@@ -5760,13 +5845,6 @@ function megaTick(){
     if(state.megaPending){
         state.megaWait=(state.megaWait||0)+1;
         const left=megaFoeCount();
-        // the last enemy on the field is the boss Noglin is possessing -> kick Noglin out so the player has to kill it
-        const mc=state.mindControl;
-        if(left===1&&mc&&mc.active&&mc.host&&mc.host.isBoss&&mc.host.hp>0){
-            ejectMindControl();
-            popup(canvas.width/2,canvas.height/2-30,'🛑 THE BOSS REJECTS YOU — KILL IT!','#ff66ff',200);
-            fxFlash('#ff66ff',0.25,10);fxShake(8);
-        }
         if(state.megaWait>=60&&left===0)spawnMegaBoss();   // strictly: nothing else alive (no timeout)
     }
 }
@@ -5818,7 +5896,7 @@ function abilityAimAngle(px,py){
 function endPounce(){
     const pn=state.pounce,t=pn.target;
     if(t){t.stunned=t.isBoss?0:Math.min(t.stunned||0,20);}
-    pn.active=false;pn.target=null;pn.healTick=0;
+    pn.active=false;pn.target=null;pn.healTick=0;updateHUD();
     state.player.invul=60;
     const ind=document.getElementById('pounceIndicator');if(ind)ind.style.display='none';
 }
@@ -5914,7 +5992,7 @@ function triggerAbility(){
             let target=candidates.reduce((best,e)=>e.hp>best.hp?e:best,candidates[0]);
             state.pounce={active:true,target:target,timer:600,timerMax:600,damage:Math.max(5,p.damage*1.0),damageTick:12,healTick:0,leap:{x0:p.x,y0:p.y,t:0,dur:12},slashes:[],marks:[],jumps:0};
             p.x=target.x;p.y=target.y;target.stunned=10;   // held by the feast loop, which tops this up each frame
-            popup(p.x,p.y-60,'POUNCE!','#ff9900');
+            popup(p.x,p.y-60,'POUNCE!','#ff9900');updateHUD();
             state.enemies.forEach(e=>{if(e!==target){const d=Math.sqrt((e.x-p.x)**2+(e.y-p.y)**2);if(d<POUNCE_FEAR_R){e.fleeing=true;e.fleeTimer=150;}}});   // v2.4: only the close ones are scared, so there is still prey in jump reach
             if(state.boss&&state.boss!==target){const d=Math.sqrt((state.boss.x-p.x)**2+(state.boss.y-p.y)**2);if(d<POUNCE_FEAR_R){state.boss.fleeing=true;state.boss.fleeTimer=150;}}
             document.getElementById('pounceIndicator').style.display='block';
@@ -6240,9 +6318,29 @@ function triggerSecondary(){
     if(used){state.secondary.ready=false;state.secondary.cooldown=state.secondary.maxCooldown;castFx(p,1);updateHUD();}
 }
 
+// v2.9: inside a Mega Boss fight a borrowed host (even a boss) is simply destroyed when you Rip or its timer runs out: no XP, score, brains, boss kill or boss multiplier.
+function megaHostDestroy(h,timeout,idx){
+    const mc=state.mindControl,p=state.player;if(!mc.active||mc.host!==h)return;
+    const heal=timeout?0:Math.max(1,Math.ceil(h.hp/h.maxHp*p.maxHp*(h.isBoss?0.25:0.5))),sv=mc.savedHp;
+    if(mc.hurlState){mc.hurlState.projectile&&(mc.hurlState.projectile.stunned=0);mc.hurlState=null;}
+    mc.vortexTimer=0;mc.active=false;h.isHost=false;h.hp=0;
+    p.x=h.x;p.y=h.y;p.invul=120;
+    deathFx(h);
+    if(h===state.boss)state.boss=null;
+    else if(idx===-1){const i=state.enemies.indexOf(h);if(i!==-1)state.enemies.splice(i,1);}
+    if(!state.boss){const m=state.enemies.find(e=>e.isMega&&e.hp>0);if(m){state.enemies.splice(state.enemies.indexOf(m),1);state.boss=m;}}   // keep the Mega Boss in the boss slot / bar
+    if(state.boss){document.getElementById('bossBar').classList.remove('hidden');updateBossBar();}else document.getElementById('bossBar').classList.add('hidden');
+    popup(h.x,h.y-70,timeout?'⌛ HOST EXPIRED':'☠ HOST DESTROYED','#ff0044',140);popup(h.x,h.y-48,'NO EXP','#aaaaaa',100);
+    addRing(h.x,h.y,150,18,'#ff0044',5);fxBurst(h.x,h.y,20,'#ff3366',3,11,26,3);fxShake(10);
+    const tot=sv+heal,over=Math.max(0,tot-p.maxHp);p.hp=Math.min(p.maxHp,tot);
+    if(over>0){p.shield=(p.shield||0)+over;popup(p.x,p.y-90,'🛡+'+Math.floor(over)+' SHIELD','#ffdd00',140);}
+    document.getElementById('mindCtrlHud').classList.add('hidden');document.getElementById('mc-controls').style.display='none';
+    updateHUD();
+}
 function killMindControlHost(timeout){
     if(!state.mindControl.active)return;
     const h=state.mindControl.host,p=state.player;let fracOverride=null;   // (kept for the normal-host path)
+    if(megaAlive()&&!h.isMega){megaHostDestroy(h,!!timeout,-1);return;}
     // v2.3 RIP: kills any normal host outright. On a boss it instantly deals 50% of the boss's max HP + 4 seconds of your gun DPS, but never kills it (it is left on 1 HP at least).
     // You are then ejected, healed by the boss's remaining HP and any overheal becomes shield.
     if(h.isBoss){
@@ -6673,11 +6771,11 @@ function triggerMCAbility(key){
                 cd.q=360;
             } else if(bossPattern==='swarm'){
                 // Summon a wave of minions + shoot
-                popup(host.x,host.y-60,'🧟 SUMMON HORDE!','#44ff88',220);
+                popup(host.x,host.y-60,'🤺 SUMMON GUARDS!','#ffdd88',220);
                 for(let ri=0;ri<2;ri++)state.mcRings.push({cx:host.x,cy:host.y,r:ri*40,maxR:300+ri*80,timer:18,maxTimer:18,color:'#44ff88',lw:3});
-                for(let s=0;s<10&&state.enemies.length<MAX_ENEMIES;s++){const e=new Enemy();e.x=host.x+(Math.random()-.5)*80;e.y=host.y+(Math.random()-.5)*80;e.entered=true;e.confused=600;e.confuseTimer=0;state.enemies.push(e);}   // v2.5: charm removed — the horde is confused and brawls instead
+                guardsSpawn(host.x,host.y,8);   // v2.9: guards (🤺) that stab enemies beside you replace the confused horde
                 const SHOTS=18;for(let i=0;i<SHOTS;i++){const a=(i/SHOTS)*Math.PI*2;const rb={x:host.x,y:host.y,vx:Math.cos(a)*7,vy:Math.sin(a)*7,damage:p.damage*1.6,life:180,size:7,isMCBullet:true,trackTarget:null,trackStrength:0,draw(){glowBall(this.x,this.y,this.size,'#44ff88',0.7);}};state.bullets.push(rb);}
-                popup(host.x,host.y-80,'ARISE, MY MINIONS!','#44ff88',200);
+                popup(host.x,host.y-80,'GUARDS, ATTACK!','#ffdd88',200);
                 cd.q=330;
             } else if(bossPattern==='swirler'){
                 // Orbital bullet spiral
@@ -7089,6 +7187,7 @@ _oilWrap(Enemy);_oilWrap(Boss);_arenaWrap(Enemy);_arenaWrap(Boss);
 
 function killEnemy(e,idx){
     if(!e)return;
+    if(e.isHost&&!e.isMega&&state.mindControl.active&&state.mindControl.host===e&&megaAlive()){megaHostDestroy(e,true,idx);return;}   // v2.9: a host that dies in the Mega Boss fight gives nothing
     if(idx===-1&&e!==state.boss){const ki=state.enemies.indexOf(e);if(ki!==-1)state.enemies.splice(ki,1);}
     if(e.def&&e.def.type==='bomber')bomberBlast(e);
     if(state.player)addUltCharge(e.isBoss?20:(e.def&&e.def.hpMult>=2?1.6:0.8));
@@ -7136,7 +7235,6 @@ function mcTimerText(){
     tl.style.color=secsLeft<=10?'#ff4444':'#cc88ff';
 }
 function damagePlayer(amt,ifr){   // ifr = i-frames granted by this hit (default 65)
-    if(state.pounce.active)return;
     if(state.mindControl.active){
         const mh=state.mindControl.host,mc=state.mindControl;
         if(mh.isBoss){   // boss host: a 24%-of-max-HP possession shell soaks hits first, and the rest is taken at 2% max HP per heart (was 3%)
@@ -7148,7 +7246,7 @@ function damagePlayer(amt,ifr){   // ifr = i-frames granted by this hit (default
     }
     if(state.player.invul>0)return;
     const raw=amt;   // callers pass "hearts"; convert to HP and scale with level
-    amt=Math.max(1,Math.round(raw*HP_PER_HEART*enemyDmgScale()*(1-Math.min(60,state.player.armor||0)/100)));   // Armour reduces damage
+    amt=Math.max(1,Math.round(raw*HP_PER_HEART*enemyDmgScale()*(1-armorPct()/100)));   // Armour reduces damage; feasting adds 30% on top (Zanther)
     // Shield absorbs damage first (Noglin overheal absorption)
     if(state.player.shield>0){
         const absorbed=Math.min(state.player.shield,amt);
@@ -7227,7 +7325,7 @@ function gameStep(){
     if(!state.ability.ready){if(!cdF.a){state.ability.cooldown--;if(state.ability.cooldown<=0){state.ability.ready=true;updateHUD();}}}
     if(!state.secondary.ready){if(!cdF.s){state.secondary.cooldown--;if(state.secondary.cooldown<=0){state.secondary.ready=true;updateHUD();}}}
     timersTick();
-    globTick();prionTick();if(state.frameCount%4===0)charInfoTick();if(state.frameCount%6===0&&state.boss)bossBarsExtra();
+    globTick();guardsTick();prionTick();if(state.frameCount%4===0)charInfoTick();if(state.frameCount%6===0&&state.boss)bossBarsExtra();
     burnTick();phoenixTick();bleedTick();furyTick();glitterTick();twirlTick();
     chocoTick();
     voltTick();
@@ -7401,16 +7499,12 @@ function gameStep(){
                 {const pn=state.pounce,fc=state.frameCount;pn.slashes=(pn.slashes||[]).filter(s=>fc-s.t0<14);pn.marks=(pn.marks||[]).filter(m=>fc-m.t0<24);
                  pn.slashes.push({x:pt.x,y:pt.y,ang:Math.random()*6.2832,t0:fc,bow:(Math.random()<0.5?-1:1)*(25+Math.random()*20),len:62,gap:13,thick:0.9,col:'#ff3b1a'});
                  pn.marks.push({x:pt.x,y:pt.y,rot:Math.random()*3.14,t0:fc});}
-                pt.hp-=dmg;
-                // heal: 1hp per 5 damage ticks (see below)
+                const dealt=Math.min(dmg,pt.hp);pt.hp-=dmg;
                 spawnBlood(pt.x+(Math.random()-.5)*20,pt.y+(Math.random()-.5)*20,6);
                 popup(pt.x+(Math.random()-.5)*25,pt.y-15,`-${Math.floor(dmg)}`,'#ff6600');
                 state.pounce.damageTick=14;
-                state.pounce.healTick=(state.pounce.healTick||0)+1;
-                if(state.pounce.healTick>=5&&state.player.hp<state.player.maxHp){
-                    state.pounce.healTick=0;state.player.hp=Math.min(state.player.maxHp,state.player.hp+HP_PER_HEART);
-                    popup(pt.x+(Math.random()-.5)*20,pt.y-30,'+'+HP_PER_HEART+' ❤','#ff4444',60);updateHUD();
-                }
+                {const hl=dealt*0.04;   // FEAST heals 4% of the damage each bite actually deals
+                 if(hl>0&&state.player.hp<state.player.maxHp){state.player.hp=Math.min(state.player.maxHp,state.player.hp+hl);popup(pt.x+(Math.random()-.5)*20,pt.y-30,'+'+Math.max(1,Math.round(hl))+' ❤','#ff4444',60);updateHUD();}}
                 if(pt.isBoss)updateBossBar();
             }
             if(state.frameCount%30===0){
@@ -8439,7 +8533,7 @@ function gameRender(){
         voidDraw();
         globLinksDraw();
         // Enemies
-        for(const e of state.enemies){e.draw();}
+        for(const e of state.enemies){if(e._sc)drawSwell(e);else e.draw();}
         if(state.brittleOn){   // brittle marker: icy ring + cracks on anything the Snowball burst left fragile
             ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#bff4ff';ctx.fillStyle='#e6fbff';ctx.font='11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
             const fc=state.frameCount;let any=false;
@@ -8468,8 +8562,9 @@ function gameRender(){
         }
 
         // Boss
-        if(state.boss){state.boss.draw();}
+        if(state.boss){if(state.boss._sc)drawSwell(state.boss);else state.boss.draw();}
         globPileDraw();
+        guardsDraw();
         megaDraw();
 
         // Enemy bullets
@@ -8743,7 +8838,7 @@ const BOSS_INFO={
     swirler:{label:'SWIRLER',icon:'🦑',note:'Orbits you at ~280px and keeps firing a rotating four-way cross of bullets. Stay moving against its spin and slip between the arms.',mc:['DEATH SPIRAL','Nine expanding waves of 12-bullet rings.']},
     bursty: {label:'BURSTY',icon:'👺',note:'Walks at you, then plants itself and unloads 8 rapid triple-shot volleys before chasing again. Back off when it stops moving.',mc:['BURST STORM','Seven homing shots at each of up to 9 enemies.']},
     ghost:  {label:'GHOST',icon:'☠️',note:'Drifts slowly, then BLINKS to ~200px from you and sprays 6 bullets in random directions. Easy to avoid at range, dangerous up close.',mc:['PHANTOM STRIKES','Warp from enemy to enemy (up to 8), 7× damage and a stun on each.']},
-    swarm:  {label:'SUMMONER',icon:'🧟',note:'Walks straight at you, summons 3 ordinary enemies every 3s and fires a triple spread every 2s. Kill it fast or the arena fills up.',mc:['SUMMON HORDE','Ten confused minions that brawl with everyone for 10s, plus an 18-bullet ring.']},
+    swarm:  {label:'SUMMONER',icon:'🧟',note:'Walks straight at you, summons 3 ordinary enemies every 3s and fires a triple spread every 2s. Kill it fast or the arena fills up.',mc:['SUMMON GUARDS','Eight Guards 🤺 fight beside you for 600 ticks (10 s, max 16 at once, 5.2 px per tick). Each stabs the nearest enemy within 62 px every 26 ticks for max(3 × D, 2% max HP) (bosses 0.1%, Mega Bosses 0.03%). Plus an 18-bullet ring. Cooldown 330 ticks (5.5 s).']},
 };
 function initEnemyCatalogue(){
     const grid=document.getElementById('enemyGrid');if(!grid)return;
@@ -8843,8 +8938,8 @@ function initInfoScreen(){
     const AB=(key,what,dmg,cd)=>({key:key,desc:what+(dmg?`<div class="ab-f"><b>Damage:</b> ${dmg}</div>`:'')+(cd?`<div class="ab-f"><b>Cooldown:</b> ${cd}</div>`:'')});
     const CHAR_INFO=[
         {emoji:'👹',name:'Noglin',color:'#ff00ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
-            AB('SPACE — Latch',`Fire a latch toward your cursor. Hit an enemy to mind control it, piloting its body with its own speed, health and projectiles. The host dies after 3600 ticks (60 s); against a Mega Boss the latch is released after 600 ticks (10 s). While latched you gain 1 brain every 300 ticks (5 s).`,`none (the host fights with its own attacks)`,`20 s (1200 ticks), paused while you control a host`),
-            AB('[MC] SPACE — Host special',`Changes with the enemy you control; every host type and its special is listed in the ENEMY CATALOGUE. Boss hosts resist control-break with a possession shell of 24% of their max HP plus 2% of their max HP per hit, move faster, and have a unique special per boss pattern.`,`see the ENEMY CATALOGUE`,`set by the host type`),
+            AB('SPACE — Latch',`Fire a latch toward your cursor. Hit an enemy to mind control it, piloting its body with its own speed, health and projectiles. The host dies after 3600 ticks (60 s); against a Mega Boss the latch is released after 600 ticks (10 s). You can carry a host, a boss included, into the Mega Boss fight: once the Mega Boss is out, a Rip or the timer running out (or the host being killed) destroys it instantly with no XP, score, brains, boss kill or boss multiplier. While latched you gain 1 brain every 300 ticks (5 s).`,`none (the host fights with its own attacks)`,`20 s (1200 ticks), paused while you control a host`),
+            AB('[MC] SPACE — Host special',`Changes with the enemy you control; every host type and its special is listed in the ENEMY CATALOGUE (the Summoner's Summon Guards calls 8 stabbing Guards 🤺 to fight beside you). Boss hosts resist control-break with a possession shell of 24% of their max HP plus 2% of their max HP per hit, move faster, and have a unique special per boss pattern.`,`see the ENEMY CATALOGUE`,`set by the host type`),
             AB('[MC] R — Rip',`Kill the controlled enemy instantly and escape with a heal (overheal becomes a shield). On a boss it does not kill: it deals 50% of the boss's max HP + 4 × your DPS, never reducing it below 1 HP, then ejects you. There is no delatch: Rip, lose the host, or wait for the timer.`,`regular enemy: its current HP | boss: 0.5 × max HP + 4 × DPS (leaves at least 1 HP)`,`none (ends the possession; the Latch cooldown then resumes)`),
             AB('R — Liquification / Solidification',`A toggle. Liquification (default) fires your normal projectiles. Solidification needs at least 1 brain: every attack consumes 1 brain and every projectile of that attack becomes a pink <b>Glob</b> (Splitter projectiles are globs too and consume nothing). It switches back to Liquification when your brains reach 0. Every kill drops 1 brain (a boss drops 3). Globs travel at 1.5× speed, stick to the enemy for 480 ticks and pile up; enemies with globs near each other are linked by strands.`,`glob = 1.25 × bullet damage × (1 + 0.04 × globs stuck on the target, counting at most 10) × Brittle`,`none (toggle)`),
         ]},
@@ -8853,7 +8948,7 @@ function initInfoScreen(){
             AB('R — Volt Tackle',`Dash through the arena in a piercing lightning dash (42 px per tick). It locks onto an enemy (steering 0.1 rad per tick for the first 32 ticks); in Cursor targeting it dashes to the cursor point (180–900 px). Enemies on the path are knocked aside 70 px and chain lightning to the 2 nearest unhit enemies. You finish with a Thunderclap, and the path stays electrified.`,`path: 8 × D, Stun 140 ticks (45 bosses) | chain: 4 × D, Stun 80 (20 bosses) | Thunderclap (300 px, +40 px vs bosses): 7.2 × D, Stun 120 (40 bosses) | electrified path: 210 ticks (3.5 s), every 12 ticks 1.6 × D to anything within 70 px of it, Stun 20 ticks`,`10 s (600 ticks), paused while dashing`),
         ]},
         {emoji:'🐯',name:'Zanther',color:'#ff9900',stats:'Speed: Medium | HP: 250 | Regen: 4/s',abilities:[
-            AB('SPACE — Pounce',`Leap onto the nearest enemy and feast for up to 600 ticks (10 s), biting every 14 ticks. Every 5th bite heals you 50 HP. All other enemies flee in terror. Hold to keep feasting or press SPACE to release. When the victim dies with time left you leap to another enemy; when nobody is in reach, Frenzy starts: 120 ticks (2 s) of 5× damage and 4× attack rate.`,`per bite: max(max(5, D), max HP × 6%) × Brittle | bosses: 1.8% | Mega Bosses: 0.6%`,`25 s (1500 ticks), paused while feasting`),
+            AB('SPACE — Pounce',`Leap onto the nearest enemy and feast for up to 600 ticks (10 s), biting every 14 ticks. You are no longer immune while feasting: you take 30% less damage (added on top of Armour and not limited by its 60% cap; the top-corner armour readout updates and turns orange), and every bite heals you for 4% of the damage it dealt. All other enemies flee in terror. Hold to keep feasting or press SPACE to release. When the victim dies with time left you leap to another enemy; when nobody is in reach, Frenzy starts: 120 ticks (2 s) of 5× damage and 4× attack rate.`,`per bite: max(max(5, D), max HP × 6%) × Brittle, healing you 4% of the damage dealt (capped by the victim's remaining HP) | bosses: 1.8% | Mega Bosses: 0.6%`,`25 s (1500 ticks), paused while feasting`),
             AB('R — Fury Swipes',`An AoE flurry: three waves of claw swipes (ticks 0, 8 and 16) hit every enemy within 250 px and leave them <b>Bleeding</b>.`,`per wave: max(4 × D, 5% of max HP) | bosses: 0.6% | Bleed: see Status Effects`,`15 s (900 ticks)`),
         ]},
         {emoji:'🐱',name:'Vitru',color:'#00ff88',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
@@ -8930,7 +9025,7 @@ function initInfoScreen(){
         ['Bleed',`360 ticks, a tick every 20 ticks for 0.667% of max HP (Mega Bosses 0.333%): 12% of max HP in total (Mega Bosses 6%).`],
         ['Poison',`A tick every 30 ticks for 0.25 × (5 + DPS + 5% of the victim's max HP (Mega Bosses 1%)). Re-hits refresh the timer, never stack.`],
         ['Stun / Confusion',`A Stunned enemy cannot move or attack. A Confused enemy attacks other enemies. Where an ability gives a duration for bosses it is listed; otherwise bosses and Mega Bosses are not affected.`],
-        ['Glob (Noglin)',`A pink brain projectile that sticks to its target for 480 ticks. Globs on a target: slow of min(55%, 7% × globs) (bosses ×0.5, Mega Bosses ×0.3), +4% glob damage per glob (max 10), and strands (420 ticks, at most 3 per enemy, 40 in total) that pull neighbours within 170 px together.`],
+        ['Glob (Noglin)',`A pink brain projectile that sticks to its target for 480 ticks. Globs on a target: slow of min(55%, 7% × globs) (bosses ×0.5, Mega Bosses ×0.3), +4% glob damage per glob (max 10), and strands (420 ticks, at most 3 per enemy, 40 in total) that pull neighbours within 170 px together. When a strand stretches past 2.2 × its length or one end dies, it snaps: the surviving enemies are yanked to its midpoint over 8 ticks, take max(10 × D, 12% max HP) (bosses 1.5%, Mega Bosses 0.6%) and are Stunned for 70 ticks (not bosses, which are not moved).`],
         ['Prion (Noglin)',`300 ticks, every 30 ticks it deals 0.8 × DPS + 4% max HP (bosses 0.6%, Mega Bosses 0.2%).`],
         ['Cooldowns',`The base cooldown is listed. Readiness upgrades shorten it down to a minimum of 360 ticks (6 s). "Paused" means the cooldown only starts once the effect is over.`],
         ['Ultimate Charge',`The ultimate (F) is ready at 100 charge: +0.018 per tick passively, +0.8 per kill (+1.6 for tough enemies), +20 per boss kill.`],
@@ -9089,6 +9184,7 @@ function startGame(c){
     }
 }
 
+function armorPct(){const p=state.player;return Math.min(60,p.armor||0)+(state.pounce&&state.pounce.active?30:0);}   // Armour caps at 60%; the Zanther feast bonus sits on top of the cap
 function updateHUD(){
     const sd=document.getElementById('scoreDisplay'),ld=document.getElementById('lvlDisplay'),hd=document.getElementById('hpDisplay'),xf=document.getElementById('xp-fill');
     if(sd)sd.innerText=state.score;if(ld)ld.innerText=state.lvl;
@@ -9100,7 +9196,7 @@ function updateHUD(){
             +'<span style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000">'+hpN+' / '+mxN+'</span></span>';
         // Shield (yellow absorption layer)
         hpHtml+=' <span style="color:#7dffa0;font-size:9px;vertical-align:middle">+'+(Math.round(pl.regen*10)/10)+'/s</span>';
-        if(pl.armor>0)hpHtml+=' <span style="color:#9bb8ff;font-size:9px;vertical-align:middle">🧱-'+pl.armor+'%</span>';
+        const arP=armorPct();if(arP>0)hpHtml+=' <span style="color:'+(arP>(pl.armor||0)?'#ffb347':'#9bb8ff')+';font-size:9px;vertical-align:middle">🧱-'+arP+'%</span>';
         if(shN>0)hpHtml+=' <span style="color:#ffd24a;font-size:9px;vertical-align:middle">🛡 '+shN+'</span>';
         if(hd._h!==hpHtml){hd._h=hpHtml;hd.innerHTML=hpHtml;}
     }
@@ -9134,7 +9230,7 @@ function updateHUD(){
         if(state.mindControl&&state.mindControl.active&&charId==='noglin'){
             const host=state.mindControl.host;
             const hostType=host&&host.def?host.def.type:(host&&host.pattern)||'unknown';
-            const qLabel={grunt:'FRENZY',shooter:'VOLLEY',warlock:'SOUL VORTEX',tank:'SHOCKWAVE',brute:'HURL',speeder:'PHANTOM RUSH',bomber:'DETONATE',phantom:'HAUNT',healer:'LIFE DRAIN',sniper:'HEADSHOT',boar:'STAMPEDE',spider:'WEB BARRAGE',boss:'SPECIAL',turret:'TURRET OVERLOAD',charger:'CHARGE RAMPAGE',swarm:'SUMMON HORDE',swirler:'DEATH SPIRAL',bursty:'BURST STORM',ghost:'PHANTOM STRIKES'}[hostType]||(host&&host.isBoss?(host.pattern||'RAMPAGE').toUpperCase():'MIND PULSE');
+            const qLabel={grunt:'FRENZY',shooter:'VOLLEY',warlock:'SOUL VORTEX',tank:'SHOCKWAVE',brute:'HURL',speeder:'PHANTOM RUSH',bomber:'DETONATE',phantom:'HAUNT',healer:'LIFE DRAIN',sniper:'HEADSHOT',boar:'STAMPEDE',spider:'WEB BARRAGE',boss:'SPECIAL',turret:'TURRET OVERLOAD',charger:'CHARGE RAMPAGE',swarm:'SUMMON GUARDS',swirler:'DEATH SPIRAL',bursty:'BURST STORM',ghost:'PHANTOM STRIKES'}[hostType]||(host&&host.isBoss?(host.pattern||'RAMPAGE').toUpperCase():'MIND PULSE');
             const qCd=state.mcAbilityCooldowns?state.mcAbilityCooldowns.q||0:0;
             const qReady=qCd<=0;
             if(rows[0])rows[0].innerHTML=`${qLabel} [SPC]: <span style="color:${qReady?'#cc00ff':'#555'};font-weight:bold">${qReady?'READY':isPaused?'-':Math.ceil(qCd/60)+'s'}</span>`;
@@ -9222,6 +9318,9 @@ window.addEventListener('keydown',e=>{
     }
 });
 window.addEventListener('keyup',e=>{state.keys[e.key.toLowerCase()]=false;});
+function clearHeldKeys(){const K=state.keys;for(const k in K)K[k]=false;}   // v2.9: a key released while the tab was hidden never sent its keyup, so the character kept walking
+window.addEventListener('blur',clearHeldKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHeldKeys();});
 canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();state.mouseX=(e.clientX-r.left)*(WORLD_W/r.width);state.mouseY=(e.clientY-r.top)*(WORLD_H/r.height);});
 
 // Touch aim: update mouseX/Y from any non-joystick, non-button touch
