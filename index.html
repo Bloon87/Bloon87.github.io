@@ -239,6 +239,13 @@
                     <button class="toggle-btn" id="autoPauseOff" onclick="setAutoPause(false)">OFF</button>
                 </div>
             </div>
+            <div class="setting-row">
+                <div><div>CPU RENDERING</div><div style="font-size:10px;color:#889">Software canvas, no GPU use. Takes effect after a reload.</div></div>
+                <div class="flex gap-2 flex-wrap">
+                    <button class="toggle-btn active" id="cpuOn" onclick="setCpu(true)">ON</button>
+                    <button class="toggle-btn" id="cpuOff" onclick="setCpu(false)">OFF</button>
+                </div>
+            </div>
             <div class="set-sec">GRAPHICS</div>
             <div class="setting-row">
                 <div><div>NEBULAE</div></div>
@@ -339,6 +346,7 @@
             <div id="infoPanel_changelog" class="info-panel hidden">
 <div style="text-align:left;font-size:8px;line-height:2">
                 <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v2.9 — Current</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>CPU rendering</b>: every canvas, the game screen and all sprite and background buffers, is now created software-backed so the GPU is not used for drawing. <b>Settings &gt; Display &amp; System &gt; CPU RENDERING</b> switches it back to the normal canvas (takes effect after a reload).</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin: Summon Guards</b>: the Summoner host special now calls 8 Guards 🤺 (instead of confused minions) that follow the fight and stab enemies beside you for 10 seconds. <b>Mega Boss fights</b>: you can bring a mind-controlled host, bosses included, into the fight; Ripping it or letting the timer run out destroys it instantly with no exp. <b>Fix</b>: holding a movement key while switching tabs no longer leaves you walking.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Zanther Pounce</b> no longer makes you immune: while feasting you take 30% less damage (added on top of Armour and not limited by its 60% cap; the armour readout in the top corner updates and turns orange), and each bite heals 4% of the damage it dealt instead of 50 HP every fifth bite.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Glob strands snap</b>: when two enemies linked by a Noglin glob strand drift too far apart (more than 2.2 x the strand length) or one of them dies, the survivors are yanked to the strand midpoint, take max(10 x D, 12% max HP) (bosses 1.5%, mega bosses 0.6%) and are stunned for 70 ticks (not bosses).</div>
@@ -537,6 +545,9 @@
 </div>
 
 <script>
+// v2.9: CPU rendering. Every 2D canvas (the game and all sprite/background buffers) is created software-backed (willReadFrequently), so nothing is shipped between GPU and CPU memory; Display & System can switch it off.
+const CPU_KEY='chaosrush_cpu';let CPU_ON=true;try{CPU_ON=localStorage.getItem(CPU_KEY)!=='0';}catch(e){}
+if(CPU_ON){const _gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return (t==='2d')?_gc.call(this,t,Object.assign({willReadFrequently:true},o)):_gc.call(this,t,o);};}
 // ── MOBILE DETECTION ──
 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
     || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -8798,6 +8809,8 @@ function setAbilityTarget(t){
     const h=document.getElementById('abilityTargetHint');if(h)h.textContent=ABILITY_TARGET_HINT[t]||'';
 }
 function setShootTarget(t){settings.shootTarget=t;saveSettings();['Default','Strongest','Closest','Manual'].forEach(s=>{const el=document.getElementById('shoot'+s);if(el)el.classList.toggle('active',t===s.toLowerCase());});}
+function setCpu(v){try{localStorage.setItem(CPU_KEY,v?'1':'0');}catch(e){}document.getElementById('cpuOn').classList.toggle('active',v);document.getElementById('cpuOff').classList.toggle('active',!v);if(v!==CPU_ON&&state.player)popup(state.player.x,state.player.y-60,'RELOAD TO APPLY','#ffd84a',90);}
+setCpu(CPU_ON);
 function setAutoPause(v){settings.autoPauseOnHide=v;saveSettings();document.getElementById('autoPauseOn').classList.toggle('active',v);document.getElementById('autoPauseOff').classList.toggle('active',!v);}
 function setGfx(k,on){
     settings[k]=on;saveSettings();
