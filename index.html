@@ -122,7 +122,13 @@
             font-size:11px;color:#fff;font-family:'Press Start 2P',cursive;
             border:3px solid;cursor:pointer;touch-action:none;
         }
-    </style>
+            .shop-card { background:rgba(8,6,22,0.9);border:2px solid #3a2a66;border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:space-between; }
+        .shop-ico { width:64px;height:64px;flex-shrink:0; }
+        .shop-btn { margin:2px 0 0 0;padding:8px;font-size:8px; }
+        .shop-btn:disabled { opacity:.45;cursor:not-allowed; }
+        #coinHud { position:absolute;top:84px;left:16px;font-size:9px;color:#ffd23a;text-shadow:1px 1px 0 #000;z-index:60;pointer-events:none; }
+        #itemHud { position:absolute;top:100px;left:16px;display:flex;gap:4px;z-index:60;pointer-events:none; }
+</style>
 </head>
 <body>
 <div id="game-container">
@@ -146,6 +152,8 @@
             <div>HP: <span id="hpDisplay"></span></div>
         </div>
         <div class="xp-bar-container"><div id="xp-fill"></div></div>
+        <div id="coinHud">¢ <span id="coinDisplay">0</span></div>
+        <div id="itemHud"></div>
         <div id="cooldown-display">
             <div>ABILITY [SPC]: <span id="abilityTimer" class="text-white font-bold">READY</span></div>
             <div>SECONDARY [R]: <span id="secondaryTimer" class="text-white font-bold">READY</span></div>
@@ -171,12 +179,26 @@
             <div class="flex justify-center gap-4 text-[10px] mb-3 text-gray-300">
                 <div>HIGHEST LEVEL: <span id="menuHighScore" class="text-yellow-400">0</span></div>
                 <div>KILLS: <span id="menuTotalKills" class="text-red-400">0</span></div>
+                <div>CHAOS COINS: <span id="menuCoins" style="color:#ffd23a">0</span>¢</div>
             </div>
             <div class="char-grid" id="charGrid"></div>
             <div class="flex gap-2 justify-center mt-3 flex-wrap">
                 <button onclick="showScreen('settingsScreen')" class="pause-btn" style="width:auto;padding:7px 16px;font-size:8px">⚙ SETTINGS</button>
+                <button onclick="openShop()" class="pause-btn" style="width:auto;padding:7px 16px;font-size:8px;border-color:#ffd23a;color:#ffd23a">🛒 SHOP</button>
                 <button onclick="openInfo()" class="pause-btn" style="width:auto;padding:7px 16px;font-size:8px">📖 INFO</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Shop (v3.0) -->
+    <div id="shopScreen" class="ui-layer hidden">
+        <div class="menu-card interactive" style="width:min(980px,95vw);max-height:92vh;overflow-y:auto">
+            <button class="close-x" onclick="closeOverlay()" aria-label="Close">✕</button>
+            <h2 class="text-lg mb-1" style="color:#ffd23a">🛒 SHOP</h2>
+            <div style="font-size:9px;margin-bottom:4px">CHAOS COINS: <span id="shopCoins" style="color:#ffd23a">0</span>¢ &nbsp;·&nbsp; EQUIPPED: <span id="shopSlots" style="color:#59ff9a">0 / 3</span></div>
+            <div style="font-size:6.5px;line-height:1.9;color:#8a8aa8;margin-bottom:8px">Earn ¢ from kills and level-ups. Items are bought once and kept; equip up to 3 for your next run.</div>
+            <div id="shopWarn" style="display:none;font-size:6.5px;line-height:1.9;color:#ff8888;margin-bottom:8px">⚠ Aries' Helmet caps your speed at 60% of base, so the Drive from Boots of The Phantom cannot raise it.</div>
+            <div id="shopGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px"></div>
         </div>
     </div>
 
@@ -330,6 +352,7 @@
                 <button class="toggle-btn active" id="infoTab_upgrades" onclick="showInfoTab('upgrades')">⬆ UPGRADES</button>
                 <button class="toggle-btn" id="infoTab_enemies" onclick="showInfoTab('enemies')">👾 ENEMIES</button>
                 <button class="toggle-btn" id="infoTab_abilities" onclick="showInfoTab('abilities')">✨ ABILITIES</button>
+                <button class="toggle-btn" id="infoTab_items" onclick="showInfoTab('items')">💰 ITEMS</button>
                 <button class="toggle-btn" id="infoTab_changelog" onclick="showInfoTab('changelog')">📋 CHANGELOG</button>
             </div>
             <div id="infoPanel_upgrades" class="info-panel">
@@ -343,9 +366,19 @@
             <div id="infoPanel_abilities" class="info-panel hidden">
                 <div style="display:grid;grid-template-columns:1fr;gap:8px" id="infoGrid"></div>
             </div>
+            <div id="infoPanel_items" class="info-panel hidden"><div id="itemsInfoBody"></div></div>
             <div id="infoPanel_changelog" class="info-panel hidden">
 <div style="text-align:left;font-size:8px;line-height:2">
-                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v2.9 — Current</div>
+                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v3.0 — Current</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Chaos Coins (¢)</b>: a new saved currency. Regular enemy 1¢, heavy enemy (HP multiplier 2 or more) 2¢, Boss 25¢, Mega Boss 60¢, and every level gained pays 4 + the level you reach. Your wallet shows under the level counter and on the main menu, and the game-over screen lists what the run earned.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shop</b> (main menu): buy items once with ¢, keep them forever and equip up to 3 for the next run. Each has its own hand-drawn sprite; items are only shown in the Shop, the Info screen and a small icon row in the HUD, never on your character. Full numbers are in the <b>ITEMS</b> tab.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Lightning Rod</b> (600¢): every 4th attack also fires a red Thunderbolt through up to 10 enemies, each link dealing 7 x D x 0.1 x 0.95<sup>i</sup> (10% of Thunderbolt), no stun. <b>Blade of Greed</b> (300¢): all coin gains x1.25, paid in whole coins with the fraction carried over. <b>Crown of Avarice</b> (1200¢): +0.005x damage per coin held, counted up to 150 coins (+0.75x). <b>Boots of The Phantom</b> (450¢): start with a free Legendary Drive.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Aries' Helmet</b> (1000¢): movement speed -40% and capped at 60% of base (Drive stops appearing), damage x1.4, Armour cap 70%. <b>Eye of Conviction</b> (800¢): damage x1.5, Splitter can never be offered. <b>Ring of Rancor</b> (700¢): enemies alive over 5 s take +2% damage per extra second, up to +100% at 55 s.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: Mega Bosses can be latched again (the latch hit-check used to skip them; their intro must be over). While you pilot one, for 10 seconds at most, it stops attacking.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shiba</b>: when 50 Bucks expires it explodes into 3 XP orbs of 10 (30 XP) and 10 Chaos Coins (x1.25 with Blade of Greed), and every bounce off Shiba heals him for 4% of his max HP.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• Fix: a sniper that is scared (Shiba's Whimper, Zanther's Pounce, Noglin's fear) now drops its aiming laser instead of leaving the guide line stuck on screen. Fear cancels a charging laser just like stun and freeze do.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• Fix: the Shop's close button now works and no longer layers the main menu over it.</div>
+                <div style="color:#ffd700;font-size:10px;margin:10px 0 6px">v2.9</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>CPU rendering</b>: every canvas, the game screen and all sprite and background buffers, is now created software-backed so the GPU is not used for drawing. <b>Settings &gt; Display &amp; System &gt; CPU RENDERING</b> switches it back to the normal canvas (takes effect after a reload).</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin: Summon Guards</b>: the Summoner host special now calls 8 Guards 🤺 (instead of confused minions) that follow the fight and stab enemies beside you for 10 seconds. <b>Mega Boss fights</b>: you can bring a mind-controlled host, bosses included, into the fight; Ripping it or letting the timer run out destroys it instantly with no exp. <b>Fix</b>: holding a movement key while switching tabs no longer leaves you walking.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Zanther Pounce</b> no longer makes you immune: while feasting you take 30% less damage (added on top of Armour and not limited by its 60% cap; the armour readout in the top corner updates and turns orange), and each bite heals 4% of the damage it dealt instead of 50 HP every fifth bite.</div>
@@ -524,7 +557,8 @@
         <div class="menu-card interactive">
             <h1 class="text-3xl text-red-500 mb-2" id="deathMsg">WASTED</h1>
             <p class="text-xs text-gray-400 mb-3" id="deathSubMsg"></p>
-            <p class="mb-4 text-sm">LEVEL REACHED: <span id="finalScore">0</span></p>
+            <p class="mb-2 text-sm">LEVEL REACHED: <span id="finalScore">0</span></p>
+            <p class="mb-4 text-sm" style="color:#ffd23a">CHAOS COINS EARNED: <span id="finalCoins">0</span>¢ <span style="color:#8a8aa8;font-size:9px">(WALLET <span id="finalWallet">0</span>¢)</span></p>
             <button onclick="resetGame()" class="px-6 py-3 bg-[#00f2ff] text-black font-bold rounded interactive">RETRY</button>
         </div>
     </div>
@@ -578,12 +612,273 @@ window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 
 
 // ── SAVE ──
 const SAVE_KEY='chaos_rush_v4_save';
-let saveData={highLevel:0,totalKills:0};
+let saveData={highLevel:0,totalKills:0,coins:0,owned:[],equipped:[]};
 let secretsUnlocked=false;
 function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);if(s)saveData=JSON.parse(s);}catch(e){}
     const h=document.getElementById('menuHighScore'),t=document.getElementById('menuTotalKills');
-    if(h)h.innerText=saveData.highLevel||0;if(t)t.innerText=saveData.totalKills;}
+    if(h)h.innerText=saveData.highLevel||0;if(t)t.innerText=saveData.totalKills;
+    if(typeof ensureEconomy==='function'){ensureEconomy();menuCoins();}}
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));}catch(e){}}
+
+// ══ v3.0 CHAOS COINS (¢) & ITEMS ══
+// Coins are a permanent wallet (saved). Kills and level-ups pay them out; the main-menu Shop turns them into items (bought once, kept forever). Up to ITEM_SLOTS items are equipped per run and are locked in when a run starts.
+const ITEM_SLOTS=3;
+const CROWN_PER_COIN=0.005,CROWN_CAP=150;   // Crown of Avarice: +0.005x damage per coin held, counted up to 150 coins (max +0.75x)
+const RANCOR_GRACE=300,RANCOR_FULL=3300;    // Ring of Rancor: nothing for the first 300 ticks (5 s) of an enemy's life, then +1/3000 per tick (+2% per second) up to +100% at 3300 ticks (55 s)
+const ROD_EVERY=4,ROD_CHAIN=10,ROD_FRAC=0.1;  // Lightning Rod: every 4th attack, 10 links, 10% of Thunderbolt's damage (7 x D x 0.95^i)
+const ITEMS=[
+    {id:'greed',  name:'Blade of Greed',     price:300, col:'#ffd23a',tag:'ECONOMY',
+     lines:['All coin gains are x1.25.','Paid in whole coins: the leftover fraction carries into your next payout, so it averages exactly 1.25x and nothing rounds away.']},
+    {id:'phantom',name:'Boots of The Phantom',price:450, col:'#8fb4ff',tag:'MOBILITY',
+     lines:['Start every run with a free Legendary Drive (+2.5 movement speed).','It shows in your upgrade list but does not count as a level-up pick.']},
+    {id:'rod',    name:'Lightning Rod',      price:600, col:'#ff3b4e',tag:'ON-ATTACK',
+     lines:['Every 4th attack also calls a red Thunderbolt: it chains through up to 10 enemies, nearest first.','Link i (from 0) deals 7 x D x 0.1 x 0.95^i, i.e. 10% of Thunderbolt. No stun.']},
+    {id:'rancor', name:'Ring of Rancor',     price:700, col:'#ff5a3c',tag:'DAMAGE',
+     lines:['Enemies alive for more than 5 s take +2% damage for every further second, up to +100% at 55 s.','Applies to your bullets and the ability hits that already scale with Brittle; not burn, poison or % max HP damage.']},
+    {id:'eye',    name:'Eye of Conviction',  price:800, col:'#b36bff',tag:'DAMAGE',
+     lines:['You deal x1.5 damage.','Splitter can never be offered as a level-up option.']},
+    {id:'aries',  name:"Aries' Helmet",      price:1000,col:'#d8a24a',tag:'TANK',
+     lines:["Movement speed -40% and capped there: you can never move faster than 60% of your character's base speed, so Drive stops appearing.",'You deal x1.4 damage.','Armour can reach 70% instead of 60%.']},
+    {id:'crown',  name:'Crown of Avarice',   price:1200,col:'#ffe066',tag:'DAMAGE',
+     lines:['+0.005x damage for every Chaos Coin you hold, counted up to 150 coins (max +0.75x).','It reads your live wallet, so earning coins in a run raises it and spending them in the Shop lowers it.']},
+];
+const ITEM_BY_ID={};ITEMS.forEach(i=>ITEM_BY_ID[i.id]=i);
+function ensureEconomy(){
+    if(typeof saveData.coins!=='number'||!(saveData.coins>=0))saveData.coins=0;
+    saveData.coins=Math.floor(saveData.coins);
+    if(!Array.isArray(saveData.owned))saveData.owned=[];
+    saveData.owned=saveData.owned.filter(id=>ITEM_BY_ID[id]);
+    if(!Array.isArray(saveData.equipped))saveData.equipped=[];
+    saveData.equipped=saveData.equipped.filter((id,i,a)=>saveData.owned.indexOf(id)!==-1&&a.indexOf(id)===i).slice(0,ITEM_SLOTS);
+}
+function itm(id){const s=state;return !!(s&&s.items&&s.items[id]);}
+function itemDmgMult(){let m=1;if(itm('eye'))m*=1.5;if(itm('aries'))m*=1.4;if(itm('crown'))m*=1+CROWN_PER_COIN*Math.min(CROWN_CAP,saveData.coins);return m;}
+function armorCap(){return itm('aries')?70:60;}
+function rancorMult(e){if(e.born===undefined)return 1;const a=state.frameCount-e.born-RANCOR_GRACE;return a<=0?1:1+Math.min(1,a/(RANCOR_FULL-RANCOR_GRACE));}
+function coinHud(){const el=document.getElementById('coinDisplay');if(el){const t=''+saveData.coins;if(el._t!==t){el._t=t;el.textContent=t;}}}
+function addCoins(base){
+    let n=base;
+    if(itm('greed')){const v=base*1.25+(state.coinCarry||0);n=Math.floor(v+1e-9);state.coinCarry=Math.max(0,v-n);}
+    if(n<=0)return 0;
+    saveData.coins+=n;state.coinsRun=(state.coinsRun||0)+n;coinHud();
+    return n;
+}
+function killCoins(e){   // regular 1¢, heavy types (HP multiplier 2+) 2¢, bosses 25¢, Mega Bosses 60¢
+    const n=addCoins(e.isBoss?(e.isMega?60:25):(e.def&&e.def.hpMult>=2?2:1));
+    if(n>0&&e.isBoss)popup(e.x,e.y-70,'+'+n+'¢','#ffd23a',90);
+}
+function levelCoins(){   // every level gained pays 4 + the level you reach
+    const n=addCoins(4+state.lvl);
+    if(n>0&&state.player)popup(state.player.x,state.player.y-64,'+'+n+'¢','#ffd23a',70);
+}
+function applyRunItems(p){
+    state.items={};state.coinsRun=0;state.coinCarry=0;
+    for(const id of saveData.equipped)state.items[id]=true;
+    if(itm('aries'))p.speed=p.config.speed*0.6;
+    if(itm('phantom')){
+        p.speed+=2.5;
+        const base=UPGRADES_POOL.find(u=>u.id==='speed'),L=state.upgLog||(state.upgLog={}),u=L.speed||(L.speed={base:base,n:0,t:{}});u.n++;u.t.Legendary=(u.t.Legendary||0)+1;
+    }
+    if(itm('aries'))p.speed=Math.min(p.speed,p.config.speed*0.6);
+    coinHud();renderItemHud();
+}
+function lightningRod(p){   // a red Thunderbolt: nearest enemy first, then the nearest unhit one each link; every link is instant, 10% damage, no stun
+    if(state.mindControl&&state.mindControl.active)return;
+    const T=liveTargets();if(!T.length)return;
+    let cur=null,bd=Infinity;
+    for(let i=0;i<T.length;i++){const e=T[i],q=(e.x-p.x)**2+(e.y-p.y)**2;if(q<bd){bd=q;cur=e;}}
+    const hit=new Set([cur]);let from={x:p.x,y:p.y};
+    for(let k=0;k<ROD_CHAIN&&cur;k++){
+        state.lightningEffects.push(new LightningEffect(from.x,from.y,cur.x,cur.y,'red'));
+        ultHurt(cur,0,0,p.damage*7*ROD_FRAC*Math.pow(0.95,k)*brittleMult(cur),'⚡','#ff4455');
+        from={x:cur.x,y:cur.y};
+        let nx=null,nd=Infinity;
+        for(let i=0;i<T.length;i++){const e=T[i];if(hit.has(e)||e.hp<=0)continue;const q=(e.x-from.x)**2+(e.y-from.y)**2;if(q<nd){nd=q;nx=e;}}
+        if(nx)hit.add(nx);cur=nx;
+    }
+    fxShake(2);
+}
+
+// ── item sprites: drawn once on 96x96 canvases, cached as data URLs ──
+function _rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function _glow(g,col,r){const q=g.createRadialGradient(48,48,2,48,48,r);q.addColorStop(0,col+'77');q.addColorStop(1,col+'00');g.fillStyle=q;g.fillRect(0,0,96,96);}
+function _gem(g,x,y,r,c1,c2){const q=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);q.addColorStop(0,'#ffffff');q.addColorStop(.35,c1);q.addColorStop(1,c2);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.2;g.stroke();}
+const ITEM_DRAW={
+    rod(g){
+        _glow(g,'#ff2a3a',46);
+        g.save();g.translate(50,52);g.rotate(0.62);
+        let q=g.createLinearGradient(-6,0,6,0);q.addColorStop(0,'#2a2e40');q.addColorStop(.45,'#aab3cc');q.addColorStop(1,'#252839');
+        g.fillStyle=q;_rr(g,-5,-18,10,62,3);g.fill();g.strokeStyle='#12141f';g.lineWidth=1.4;g.stroke();
+        g.strokeStyle='#e08a2e';g.lineWidth=3;g.lineCap='round';
+        for(let y=-12;y<26;y+=6){g.beginPath();g.moveTo(-7,y);g.lineTo(7,y+3);g.stroke();}
+        q=g.createLinearGradient(-9,0,9,0);q.addColorStop(0,'#8a5a00');q.addColorStop(.5,'#ffe27a');q.addColorStop(1,'#8a5a00');
+        g.fillStyle=q;_rr(g,-9,-24,18,8,3);g.fill();g.stroke();_rr(g,-8,40,16,6,2);g.fill();g.stroke();
+        g.fillStyle='#d9dbe8';g.beginPath();g.moveTo(-4.5,-24);g.lineTo(0,-46);g.lineTo(4.5,-24);g.closePath();g.fill();g.strokeStyle='#12141f';g.stroke();
+        g.restore();
+        const tx=50+Math.sin(0.62)*46,ty=52-Math.cos(0.62)*46;
+        _gem(g,tx,ty,5.5,'#ff5a6a','#a0001c');
+        g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
+        const bolt=(pts,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.stroke();};
+        const b1=[[tx,ty],[tx+6,ty-8],[tx+1,ty-9],[tx+10,ty-20]],b2=[[tx,ty],[tx-9,ty-4],[tx-5,ty-7],[tx-16,ty-10]],b3=[[tx,ty],[tx+9,ty+3],[tx+6,ty+7],[tx+17,ty+9]];
+        [b1,b2,b3].forEach(b=>{bolt(b,5,'rgba(255,40,60,.45)');bolt(b,2.2,'#ff6070');bolt(b,1,'#ffe6e8');});
+        g.restore();
+    },
+    greed(g){
+        _glow(g,'#ffd23a',46);
+        g.save();g.translate(50,50);g.rotate(0.7);
+        let q=g.createLinearGradient(-9,0,9,0);q.addColorStop(0,'#a87408');q.addColorStop(.42,'#fff6b0');q.addColorStop(.58,'#ffd23a');q.addColorStop(1,'#7a4c00');
+        g.fillStyle=q;g.beginPath();g.moveTo(-9,8);g.lineTo(-9,-30);g.lineTo(0,-46);g.lineTo(9,-30);g.lineTo(9,8);g.closePath();g.fill();
+        g.strokeStyle='#5c3a00';g.lineWidth=1.6;g.stroke();
+        g.strokeStyle='rgba(120,76,0,.8)';g.lineWidth=2;g.beginPath();g.moveTo(0,4);g.lineTo(0,-34);g.stroke();
+        g.fillStyle='#4a230a';_rr(g,-4,22,8,18,2);g.fill();g.strokeStyle='#241005';g.lineWidth=1.2;g.stroke();
+        g.strokeStyle='#d6a21a';g.lineWidth=1.5;for(let y=25;y<39;y+=4){g.beginPath();g.moveTo(-4,y);g.lineTo(4,y+2);g.stroke();}
+        q=g.createRadialGradient(-3,10,2,0,14,14);q.addColorStop(0,'#fff6b0');q.addColorStop(.6,'#ffd23a');q.addColorStop(1,'#a87408');
+        g.fillStyle=q;g.beginPath();g.arc(0,14,13,0,6.2832);g.fill();g.strokeStyle='#5c3a00';g.lineWidth=2;g.stroke();
+        g.strokeStyle='#b88410';g.lineWidth=1;g.beginPath();g.arc(0,14,9.6,0,6.2832);g.stroke();
+        g.fillStyle='#7a4c00';g.font='bold 15px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('¢',0,15);
+        _gem(g,0,44,5,'#59ff9a','#0b7a3a');
+        g.restore();
+    },
+    crown(g){
+        _glow(g,'#ffd23a',46);
+        let q=g.createLinearGradient(0,22,0,76);q.addColorStop(0,'#fff0a0');q.addColorStop(.5,'#ffd23a');q.addColorStop(1,'#a87408');
+        g.fillStyle=q;g.beginPath();g.moveTo(18,70);g.lineTo(13,32);g.lineTo(31,50);g.lineTo(48,22);g.lineTo(65,50);g.lineTo(83,32);g.lineTo(78,70);g.closePath();g.fill();
+        g.strokeStyle='#5c3a00';g.lineWidth=2;g.lineJoin='round';g.stroke();
+        q=g.createLinearGradient(0,60,0,78);q.addColorStop(0,'#c18a10');q.addColorStop(1,'#6d4600');
+        g.fillStyle=q;_rr(g,15,62,66,15,3);g.fill();g.stroke();
+        g.strokeStyle='rgba(255,240,170,.7)';g.lineWidth=1.4;g.beginPath();g.moveTo(31,50);g.lineTo(34,62);g.moveTo(48,26);g.lineTo(48,62);g.moveTo(65,50);g.lineTo(62,62);g.stroke();
+        _gem(g,48,69,5,'#ff5a6a','#8a0020');_gem(g,30,69,4,'#59ff9a','#0b7a3a');_gem(g,66,69,4,'#59ff9a','#0b7a3a');
+        _gem(g,48,22,4.5,'#ffffff','#b9c4ff');_gem(g,13,32,4,'#ffffff','#b9c4ff');_gem(g,83,32,4,'#ffffff','#b9c4ff');
+        g.fillStyle='rgba(255,255,255,.85)';g.fillRect(24,66,3,3);g.fillRect(70,66,3,3);
+    },
+    phantom(g){
+        _glow(g,'#6f8cff',46);
+        g.save();g.lineCap='round';
+        for(let i=0;i<4;i++){g.strokeStyle='rgba(150,190,255,'+(0.38-i*0.07)+')';g.lineWidth=7-i*1.3;g.beginPath();g.moveTo(30,38+i*10);g.bezierCurveTo(18,34+i*10,10,48+i*10,2,44+i*10);g.stroke();}
+        g.restore();
+        let q=g.createLinearGradient(30,14,84,80);q.addColorStop(0,'#c9f3ff');q.addColorStop(.45,'#7a9bff');q.addColorStop(1,'#4a2fd0');
+        g.fillStyle=q;g.beginPath();g.moveTo(34,14);g.lineTo(60,14);g.lineTo(60,50);g.quadraticCurveTo(60,60,72,62);g.lineTo(82,66);g.quadraticCurveTo(90,70,85,79);g.lineTo(30,79);g.quadraticCurveTo(25,79,27,70);g.lineTo(34,50);g.closePath();g.fill();
+        g.strokeStyle='#1b1470';g.lineWidth=2.2;g.lineJoin='round';g.stroke();
+        g.fillStyle='#eaf8ff';_rr(g,31,12,32,10,3);g.fill();g.stroke();
+        g.fillStyle='#2a1a8a';_rr(g,27,74,58,6,2);g.fill();
+        g.strokeStyle='#ffd23a';g.lineWidth=2.4;g.beginPath();g.moveTo(34,36);g.lineTo(60,36);g.stroke();_gem(g,47,36,3.6,'#fff2a0','#c18a10');
+        g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;g.beginPath();g.moveTo(40,26);g.lineTo(40,50);g.stroke();
+        g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(70,26,2.2,0,6.2832);g.arc(78,36,1.6,0,6.2832);g.arc(14,26,1.8,0,6.2832);g.fill();
+    },
+    aries(g){
+        _glow(g,'#e0a040',46);
+        const horn=s=>{g.save();g.translate(48,0);g.scale(s,1);g.translate(-48,0);
+            let q=g.createLinearGradient(2,40,34,70);q.addColorStop(0,'#fff0b8');q.addColorStop(.5,'#d8a24a');q.addColorStop(1,'#7a4a10');
+            g.strokeStyle='#3d2208';g.lineWidth=13;g.lineCap='round';g.beginPath();g.moveTo(28,50);g.bezierCurveTo(6,44,2,70,16,76);g.bezierCurveTo(26,80,34,70,26,64);g.stroke();
+            g.strokeStyle=q;g.lineWidth=9;g.stroke();
+            g.strokeStyle='rgba(61,34,8,.6)';g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.arc(15+i*4,62,9-i*2,3.6,5.1);g.stroke();}
+            g.restore();};
+        horn(1);horn(-1);
+        let q=g.createLinearGradient(20,24,76,80);q.addColorStop(0,'#eef1fa');q.addColorStop(.5,'#8d97b3');q.addColorStop(1,'#3a4058');
+        g.fillStyle=q;g.beginPath();g.arc(48,50,25,Math.PI,0);g.lineTo(73,72);g.lineTo(60,82);g.lineTo(36,82);g.lineTo(23,72);g.closePath();g.fill();
+        g.strokeStyle='#14172a';g.lineWidth=2.4;g.lineJoin='round';g.stroke();
+        g.fillStyle='#0c0e1a';_rr(g,28,54,40,7,2);g.fill();_rr(g,45,54,6,24,2);g.fill();
+        g.fillStyle='#c1272d';g.beginPath();g.moveTo(44,25);g.lineTo(48,14);g.lineTo(52,25);g.closePath();g.fill();g.strokeStyle='#14172a';g.lineWidth=1.4;g.stroke();
+        g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.arc(48,50,19,3.5,4.4);g.stroke();
+        g.fillStyle='#ffd23a';[[31,44],[65,44]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],2.2,0,6.2832);g.fill();});
+    },
+    eye(g){
+        _glow(g,'#a85aff',46);
+        g.save();g.strokeStyle='rgba(255,214,120,.8)';g.lineCap='round';
+        for(let i=0;i<13;i++){const a=-Math.PI*0.5+(i-6)*0.2,x0=48+Math.cos(a)*34,y0=48+Math.sin(a)*30,x1=48+Math.cos(a)*(44+(i%2)*4),y1=48+Math.sin(a)*(40+(i%2)*4);g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}
+        for(let i=0;i<13;i++){const a=Math.PI*0.5+(i-6)*0.2,x0=48+Math.cos(a)*34,y0=48+Math.sin(a)*30,x1=48+Math.cos(a)*(44+(i%2)*4),y1=48+Math.sin(a)*(40+(i%2)*4);g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}
+        g.restore();
+        g.save();g.beginPath();g.moveTo(6,48);g.quadraticCurveTo(48,2,90,48);g.quadraticCurveTo(48,94,6,48);g.closePath();
+        let q=g.createLinearGradient(0,20,0,76);q.addColorStop(0,'#fff7ff');q.addColorStop(1,'#d9c9ee');g.fillStyle=q;g.fill();g.clip();
+        q=g.createRadialGradient(48,48,3,48,48,25);q.addColorStop(0,'#f2e0ff');q.addColorStop(.4,'#9a4dff');q.addColorStop(1,'#2d0a6e');
+        g.fillStyle=q;g.beginPath();g.arc(48,48,25,0,6.2832);g.fill();
+        g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1;for(let i=0;i<16;i++){const a=i*0.3927;g.beginPath();g.moveTo(48+Math.cos(a)*9,48+Math.sin(a)*9);g.lineTo(48+Math.cos(a)*24,48+Math.sin(a)*24);g.stroke();}
+        g.fillStyle='#06020f';g.beginPath();g.ellipse(48,48,5.5,17,0,0,6.2832);g.fill();
+        g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(40,39,4.2,0,6.2832);g.fill();g.beginPath();g.arc(56,58,2,0,6.2832);g.fill();
+        g.restore();
+        g.strokeStyle='#2a0f55';g.lineWidth=3;g.lineJoin='round';g.beginPath();g.moveTo(6,48);g.quadraticCurveTo(48,2,90,48);g.quadraticCurveTo(48,94,6,48);g.closePath();g.stroke();
+        g.strokeStyle='#ffd23a';g.lineWidth=1.6;g.beginPath();g.moveTo(10,46);g.quadraticCurveTo(48,8,86,46);g.stroke();
+    },
+    rancor(g){
+        _glow(g,'#ff4a2a',46);
+        g.save();g.fillStyle='#5a0d0d';
+        [[-1,0],[1,0]].forEach(s=>{g.beginPath();g.moveTo(48+s[0]*27,58);g.lineTo(48+s[0]*40,50);g.lineTo(48+s[0]*30,68);g.closePath();g.fill();g.strokeStyle='#1c0505';g.lineWidth=1.4;g.stroke();});
+        g.restore();
+        let q=g.createLinearGradient(20,40,76,86);q.addColorStop(0,'#ffe27a');q.addColorStop(.5,'#b8801a');q.addColorStop(1,'#4d2c00');
+        g.strokeStyle='#241200';g.lineWidth=13;g.beginPath();g.ellipse(48,62,25,22,0,0,6.2832);g.stroke();
+        g.strokeStyle=q;g.lineWidth=9;g.stroke();
+        g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=2;g.beginPath();g.ellipse(48,62,25,22,0,3.4,4.5);g.stroke();
+        g.fillStyle='#3a0808';g.beginPath();g.moveTo(34,40);g.lineTo(62,40);g.lineTo(66,52);g.lineTo(30,52);g.closePath();g.fill();g.strokeStyle='#1c0505';g.lineWidth=2;g.stroke();
+        const fg=(pts,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill();};
+        fg([[48,10],[64,26],[48,48],[32,26]],'#c4132a');
+        fg([[48,10],[64,26],[48,26]],'#ff6a7a');fg([[48,26],[64,26],[48,48]],'#8a0a1c');fg([[48,10],[32,26],[48,26]],'#ff3a52');fg([[48,26],[32,26],[48,48]],'#a50f24');
+        g.strokeStyle='#1c0505';g.lineWidth=1.6;g.lineJoin='round';g.beginPath();g.moveTo(48,10);g.lineTo(64,26);g.lineTo(48,48);g.lineTo(32,26);g.closePath();g.stroke();
+        g.save();g.globalCompositeOperation='lighter';{const q2=g.createRadialGradient(48,28,1,48,28,18);q2.addColorStop(0,'rgba(255,110,80,.55)');q2.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=q2;g.fillRect(20,0,56,56);}g.restore();
+        g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(42,18);g.lineTo(46,16);g.lineTo(44,24);g.closePath();g.fill();
+    },
+};
+const _itemIcons={};
+function itemIcon(id){
+    if(_itemIcons[id])return _itemIcons[id];
+    const c=document.createElement('canvas');c.width=c.height=96;
+    try{ITEM_DRAW[id](c.getContext('2d'));}catch(e){}
+    return _itemIcons[id]=c.toDataURL();
+}
+
+// ── in-run readout (coins + equipped items). Items are not drawn on the characters. ──
+function renderItemHud(){
+    const el=document.getElementById('itemHud');if(!el)return;
+    let h='';
+    for(const id in (state.items||{})){const it=ITEM_BY_ID[id];if(it)h+='<img src="'+itemIcon(id)+'" title="'+it.name+'" style="width:26px;height:26px;image-rendering:auto">';}
+    el.innerHTML=h;
+}
+
+// ── Shop ──
+function openShop(){showScreen('shopScreen');renderShop();}
+function renderShop(){
+    const root=document.getElementById('shopGrid');if(!root)return;
+    ensureEconomy();
+    const wal=document.getElementById('shopCoins');if(wal)wal.textContent=saveData.coins;
+    const sl=document.getElementById('shopSlots');if(sl)sl.textContent=saveData.equipped.length+' / '+ITEM_SLOTS;
+    const warn=document.getElementById('shopWarn');
+    if(warn){const both=saveData.equipped.indexOf('aries')!==-1&&saveData.equipped.indexOf('phantom')!==-1;warn.style.display=both?'block':'none';}
+    let h='';
+    for(const it of ITEMS){
+        const own=saveData.owned.indexOf(it.id)!==-1,eq=saveData.equipped.indexOf(it.id)!==-1,afford=saveData.coins>=it.price;
+        let btn;
+        if(!own)btn='<button class="pause-btn shop-btn" '+(afford?'':'disabled ')+'onclick="buyItem(\''+it.id+'\')" style="'+(afford?'border-color:#ffd23a;color:#ffd23a':'opacity:.45;cursor:not-allowed')+'">BUY  '+it.price+'¢</button>';
+        else if(eq)btn='<button class="pause-btn shop-btn" onclick="toggleEquip(\''+it.id+'\')" style="border-color:#59ff9a;color:#59ff9a">✔ EQUIPPED</button>';
+        else btn='<button class="pause-btn shop-btn" '+(saveData.equipped.length>=ITEM_SLOTS?'disabled style="opacity:.45;cursor:not-allowed"':'')+' onclick="toggleEquip(\''+it.id+'\')">EQUIP</button>';
+        h+='<div class="shop-card" style="border-color:'+(eq?'#59ff9a':own?it.col:'#3a2a66')+'">'
+          +'<div style="display:flex;gap:10px;align-items:center"><img src="'+itemIcon(it.id)+'" class="shop-ico" style="filter:drop-shadow(0 0 6px '+it.col+'88)">'
+          +'<div style="min-width:0"><div style="font-size:9px;color:'+it.col+';line-height:1.5">'+it.name+'</div><div style="font-size:6px;color:#8a8aa8;margin-top:3px">'+it.tag+' · '+(own?'OWNED':it.price+'¢')+'</div></div></div>'
+          +'<div style="font-size:6.5px;line-height:1.9;color:#cfcfe6;margin:8px 0;text-align:left">'+it.lines.map(l=>'• '+l).join('<br>')+'</div>'+btn+'</div>';
+    }
+    root.innerHTML=h;
+}
+function buyItem(id){
+    const it=ITEM_BY_ID[id];if(!it||saveData.owned.indexOf(id)!==-1||saveData.coins<it.price)return;
+    saveData.coins-=it.price;saveData.owned.push(id);
+    if(saveData.equipped.length<ITEM_SLOTS)saveData.equipped.push(id);   // a fresh purchase takes a free slot
+    saveGame();renderShop();menuCoins();
+}
+function toggleEquip(id){
+    if(saveData.owned.indexOf(id)===-1)return;
+    const i=saveData.equipped.indexOf(id);
+    if(i!==-1)saveData.equipped.splice(i,1);
+    else if(saveData.equipped.length<ITEM_SLOTS)saveData.equipped.push(id);
+    saveGame();renderShop();
+}
+function menuCoins(){const m=document.getElementById('menuCoins');if(m)m.textContent=saveData.coins;}
+function initItemsInfo(){
+    const el=document.getElementById('itemsInfoBody');if(!el)return;
+    let h='<div style="font-size:7px;line-height:1.9;color:#8a8aa8;margin-bottom:10px">Items are bought once in the <b style="color:#ffd23a">🛒 SHOP</b> (main menu) with Chaos Coins and kept forever. Equip up to '+ITEM_SLOTS+'; they lock in when a run starts. D = your damage stat.</div>'
+        +'<div style="background:rgba(255,210,58,.07);border:1px solid #ffd23a55;border-radius:6px;padding:8px;margin-bottom:10px;font-size:7px;line-height:2;color:#ddd;text-align:left"><b style="color:#ffd23a">CHAOS COINS (¢)</b><br>• Regular enemy: 1¢ · heavy enemy (HP multiplier 2 or more, e.g. Tank, Brute, Boar): 2¢ · Boss: 25¢ · Mega Boss: 60¢<br>• Every level gained: 4 + the level you reach<br>• Mind-controlled hosts that die give nothing, like their XP<br>• Coins are saved to your wallet as you earn them; the Crown of Avarice reads that wallet live</div>'
+        +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px">';
+    for(const it of ITEMS)h+='<div style="background:rgba(0,0,0,.35);border:2px solid '+it.col+'66;border-radius:8px;padding:8px;text-align:left;display:flex;gap:9px"><img src="'+itemIcon(it.id)+'" style="width:44px;height:44px;flex-shrink:0"><div><div style="font-size:8px;color:'+it.col+'">'+it.name+' <span style="color:#ffd23a">'+it.price+'¢</span></div><div style="font-size:6.5px;line-height:1.9;color:#cfcfe6;margin-top:4px">'+it.lines.join('<br>')+'</div></div></div>';
+    h+='</div>';el.innerHTML=h;
+}
+
 
 // ── ASSETS ──
 const assets={noglin:new Image(),pikachu:new Image(),coolioso:new Image(),shibaHomeless:new Image(),subaru:new Image(),auramonster:new Image()};
@@ -724,7 +1019,7 @@ const LETHALITY_CAP=80,HOMING_CAP=0.0334,VELOCITY_CAP=4,SPLIT_CAP=80,BSIZE_CAP=2
 function pickUpgrade(only){
     // Hidden once useless: Readiness at the cooldown cap, Lethality / Homing / Velocity at their caps, Armour at 60%, Picky at 3 stacks
     const pl0=state.player||{},capped=state.ability.maxCooldown<=360&&state.secondary.maxCooldown<=360;
-    let pool=UPGRADES_POOL.filter(u=>!(u.id==='ability_cd'&&capped)&&!(u.id==='armor'&&(pl0.armor||0)>=60)&&!(u.id==='picky'&&(pl0.picky||0)>=3)
+    let pool=UPGRADES_POOL.filter(u=>!(u.id==='ability_cd'&&capped)&&!(u.id==='armor'&&(pl0.armor||0)>=armorCap())&&!(u.id==='speed'&&itm('aries'))&&!(u.id==='projectiles'&&itm('eye'))&&!(u.id==='picky'&&(pl0.picky||0)>=3)
         &&!(u.id==='crit'&&(pl0.crit||0)>=LETHALITY_CAP)&&!(u.id==='projectiles'&&(pl0.splitChance||0)>=SPLIT_CAP)&&!(u.id==='bullet_size'&&(pl0.bSize||5)>=BSIZE_CAP)&&!(u.id==='homing'&&(pl0.homing||0)>=HOMING_CAP)&&!(u.id==='bullet_spd'&&(pl0.bulletSpeedMult||1)>=VELOCITY_CAP));
     if(only){const f=pool.filter(u=>only.indexOf(u.id)!==-1);if(f.length)pool=f;}
     const L=(state.player&&state.player.luck)||0;
@@ -1196,7 +1491,7 @@ function keepInArena(o,m){m=m===undefined?24:m;o.x=Math.max(m,Math.min(canvas.wi
 function mcWarp(h,x,y){h.x=Math.max(65,Math.min(canvas.width-65,x));h.y=Math.max(65,Math.min(canvas.height-65,y));}
 function frozenFoe(e){return state.effects.frozen&&!e.isBoss&&inArena(e);}
 // Brittle: Blizzard's frozen enemies take x10 from shots; the Snowball's burst leaves everything it hit brittle for 7s (x10, bosses x3)
-function brittleMult(e){if((state.effects.frozen&&inArena(e))||e.brittle>state.frameCount)return e.isMega?2:e.isBoss?3:10;return 1;}   // v2.9: Brittle is one effect: x10 regular, x3 bosses, x2 mega bosses; the Blizzard applies exactly that to everything on the playfield   // Blizzard: freezes non-boss enemies that are on the playfield
+function brittleMult(e){const r=(state.items&&state.items.rancor)?rancorMult(e):1;if((state.effects.frozen&&inArena(e))||e.brittle>state.frameCount)return (e.isMega?2:e.isBoss?3:10)*r;return r;}   // v3.0: also carries Ring of Rancor's age bonus   // v2.9: Brittle is one effect: x10 regular, x3 bosses, x2 mega bosses; the Blizzard applies exactly that to everything on the playfield   // Blizzard: freezes non-boss enemies that are on the playfield
 // ── Subaru ──
 const RETURN_WINDOW=300;   // 5s
 function subaruReturn(){
@@ -3556,7 +3851,7 @@ function skyTick(){
     if(base>(p._mpBase||0)){p._mpBase=base;popup(p.x,p.y-70,'+1 MP  ('+base+')','#55ffff',90);addRing(p.x,p.y,90,12,'#55ffff',3);updateHUD();}
     const mp=skyMP();
     // stat bonuses: +2 damage per MP, +5 on the Claymore, +mobility on the Hyperion
-    const wd=1.5*mp+(p.weapon===1?4:0);if(wd!==(p._skyD||0)){p.damage+=wd-(p._skyD||0);p._skyD=wd;}
+    const wd=1.5*mp+(p.weapon===1?4:0);if(wd!==(p._skyD||0)){p.baseDmg+=wd-(p._skyD||0);p._skyD=wd;}
     const ws=p.weapon===0?1.8:0;if(ws!==(p._skyS||0)){p.speed+=ws-(p._skyS||0);p._skyS=ws;}
     if(state.godPotion>0){
         state.godPotion--;
@@ -4178,7 +4473,7 @@ ULT_IMPL.subaru={
 
 
 class LightningEffect {
-    constructor(fx,fy,tx,ty){this.fx=fx;this.fy=fy;this.tx=tx;this.ty=ty;this.life=20;this.maxLife=20;this.build();if(settings.pSpark)fxBurst(tx,ty,7,'#ffff88',2,7,18,2.2,{g:0.1});}
+    constructor(fx,fy,tx,ty,red){this.fx=fx;this.fy=fy;this.tx=tx;this.ty=ty;this.life=20;this.maxLife=20;this.red=!!red;this.build();if(settings.pSpark)fxBurst(tx,ty,7,red?'#ff6677':'#ffff88',2,7,18,2.2,{g:0.1});}   // v3.0: red = Lightning Rod
     build(){
         const dx=this.tx-this.fx,dy=this.ty-this.fy,len=Math.sqrt(dx*dx+dy*dy)||1;
         const steps=Math.max(4,Math.min(16,Math.round(len/32))),nx=-dy/len,ny=dx/len;
@@ -4193,10 +4488,10 @@ class LightningEffect {
         const pts=this.pts;
         ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';ctx.lineCap='round';
         const path=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);};
-        ctx.globalAlpha=a*0.35;ctx.strokeStyle='#ffee44';ctx.lineWidth=10+a*8;path();ctx.stroke();
-        ctx.globalAlpha=a*0.8;ctx.strokeStyle='#ffff88';ctx.lineWidth=3+a*3;path();ctx.stroke();
-        ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5+a;path();ctx.stroke();
-        ctx.globalAlpha=a*0.7;ctx.strokeStyle='#ffff88';ctx.lineWidth=2;
+        const R=this.red;ctx.globalAlpha=a*0.35;ctx.strokeStyle=R?'#ff1a2e':'#ffee44';ctx.lineWidth=10+a*8;path();ctx.stroke();
+        ctx.globalAlpha=a*0.8;ctx.strokeStyle=R?'#ff5566':'#ffff88';ctx.lineWidth=3+a*3;path();ctx.stroke();
+        ctx.globalAlpha=a;ctx.strokeStyle=R?'#ffd0d4':'#ffffff';ctx.lineWidth=1.5+a;path();ctx.stroke();
+        ctx.globalAlpha=a*0.7;ctx.strokeStyle=R?'#ff5566':'#ffff88';ctx.lineWidth=2;
         for(const f of this.forks){ctx.beginPath();ctx.moveTo(f[0],f[1]);ctx.lineTo(f[2],f[3]);ctx.stroke();}
         ctx.restore();
     }
@@ -4406,6 +4701,13 @@ function noScopeDraw(){
     ctx.restore();
 }
 class CoinProjectile {
+    explode(){   // v3.0: when 50 Bucks runs out of life it bursts into 3 XP orbs of 10 (30 XP) and 10 Chaos Coins (x1.25 with Blade of Greed)
+        const x=this.x,y=this.y;
+        for(let k=0;k<3&&state.xpOrbs.length<160;k++){const a=k*2.0944+Math.random()*0.6;state.xpOrbs.push(new XpOrb(x+Math.cos(a)*26,y+Math.sin(a)*26,10));}
+        const n=addCoins(10);
+        addRing(x,y,120,16,'#ffd700',4);addRing(x,y,70,12,'#fff2a0',2);fxBurst(x,y,22,'#ffd700',2,10,26,3);fxBurst(x,y,10,'#fff6b0',1,6,18,2.2,{trail:false});fxShake(4);
+        popup(x,y-26,'💥 +'+n+'¢','#ffd23a',90);
+    }
     constructor(x,y,angle,bounces){this.x=x;this.y=y;this.vx=Math.cos(angle)*28;this.vy=Math.sin(angle)*28;this.damage=state.player.damage*2.5;this.life=300;this.lastHit=null;this.bt=0;this.toShiba=false;this.bounces=0;}
     findTarget(){
         let best=null,bd=Infinity;const en=state.enemies,lh=this.lastHit;
@@ -4448,7 +4750,9 @@ class CoinProjectile {
                 this.vx=nx*spd;this.vy=ny*spd;this.x=pl.x+nx*34;this.y=pl.y+ny*34;this.bt=6;
                 this.damage*=1.25;
                 if(state.xpOrbs.length<160)state.xpOrbs.push(new XpOrb(pl.x+nx*40,pl.y+ny*40,60));   // the ONLY thing that pays XP
-                fxBurst(this.x,this.y,8,'#ffe27a',1,6,16,2.4);addRing(pl.x,pl.y,46,10,'#ffd700',3);popup(pl.x,pl.y-38,'boing! +xp','#ffd700',50);
+                fxBurst(this.x,this.y,8,'#ffe27a',1,6,16,2.4);addRing(pl.x,pl.y,46,10,'#ffd700',3);
+                {const hl=Math.min(pl.maxHp*0.04,pl.maxHp-pl.hp);if(hl>0){pl.hp+=hl;popup(pl.x,pl.y-54,'+'+Math.ceil(hl)+' HP','#7dffa0',50);updateHUD();}}   // v3.0: every bounce heals Shiba 4% of his max HP
+                popup(pl.x,pl.y-38,'boing! +xp','#ffd700',50);
             }
         }
         let hitEnemy=null,hd=484;   // 22px, squared
@@ -4815,15 +5119,17 @@ class Player {
         this.hp=config.hp*HP_PER_HEART;this.maxHp=config.hp*HP_PER_HEART;this.speed=config.speed;
         this.invul=0;this.facing=1;this.atkCooldown=0;
         this.atkSpeed=config.id==='coolioioio'?22:config.id==='choco'?40.9:45;   // Choco: 1.1x attack speed
-        this.pierce=0;this.luck=0;this.armor=0;this.picky=0;this.damage=config.id==='coolioioio'?4:config.id==='femboy'?14:10;if(config.id==='skyblock'){this.weapon=0;this.swordMode=true;}this.projectileCount=1;this.splitChance=0;this.bSize=5;this.crit=5;this.xpMult=1;
+        this.pierce=0;this.luck=0;this.armor=0;this.picky=0;this._im=1;this.baseDmg=config.id==='coolioioio'?4:config.id==='femboy'?14:10;if(config.id==='skyblock'){this.weapon=0;this.swordMode=true;}this.projectileCount=1;this.splitChance=0;this.bSize=5;this.crit=5;this.xpMult=1;
         this.size=config.imgSize||50;this.brains=0;this.solid=false;this.regen=(config.regen!=null?config.regen:4);this.regenTick=0;   // v1.8: HP per secondthis.magnet=0;
-        this.bulletSpeedMult=1;this.pounceRegenTick=0;
+        this.bulletSpeedMult=1;this.pounceRegenTick=0;this._rodN=0;
         this._frenzyTimer=0;this._frenzyDmgMult=1;this._frenzyAtkBase=0;
         // Kira
         if(config.id==='kira'){this.godGauge=0;this.godGaugeMax=10;this.godMode=false;this.godTimer=0;}
         // Femboy
         // Subaru
     }
+    get damage(){return this.baseDmg*this._im;}   // v3.0: base damage x item multiplier (Eye, Aries' Helmet, Crown), refreshed every tick
+    set damage(v){this.baseDmg=v/this._im;}
     update(){
         if(state.obsAct){if(this.invul>0)this.invul--;return;}   // The Obsessed: rooted during the kick wind-up, driven by obsTick while dashing
         if(state.pounce.active){if(state.pounce.target){this.x=state.pounce.target.x;this.y=state.pounce.target.y;}if(this.invul>0)this.invul--;return;}
@@ -4873,7 +5179,7 @@ class Player {
         if(state.keys['w']||state.keys['arrowup'])dy=-1;if(state.keys['s']||state.keys['arrowdown'])dy=1;
         if(state.keys['a']||state.keys['arrowleft'])dx=-1;if(state.keys['d']||state.keys['arrowright'])dx=1;
         if(state.joystick.active){dx=state.joystick.x;dy=state.joystick.y;}
-        if(dx||dy){const m=Math.sqrt(dx*dx+dy*dy);const spd=this.speed*(this._warpSpeedBoost>0?(this._warpMult||1.8):1);this.x+=dx/m*spd;this.y+=dy/m*spd;if(dx)this.facing=dx>0?1:-1;}
+        if(dx||dy){const m=Math.sqrt(dx*dx+dy*dy);const spd=(itm('aries')?Math.min(this.speed,this.config.speed*0.6):this.speed)*(this._warpSpeedBoost>0?(this._warpMult||1.8):1);this.x+=dx/m*spd;this.y+=dy/m*spd;if(dx)this.facing=dx>0?1:-1;}
         if(this._warpSpeedBoost>0)this._warpSpeedBoost--;
         this.x=Math.max(65,Math.min(canvas.width-65,this.x));this.y=Math.max(65,Math.min(canvas.height-65,this.y));
         if(this.invul>0)this.invul--;
@@ -4882,6 +5188,7 @@ class Player {
     autoAttack(){
         const n0=state.bullets.length;this._autoAttack();
         if(this.solid&&this.config.id==='noglin')noglinShot(this,n0);
+        if(this.atkCooldown>0&&state.items&&state.items.rod){if(++this._rodN>=ROD_EVERY){this._rodN=0;lightningRod(this);}}   // v3.0: Lightning Rod counts attacks that actually fired
     }
     _autoAttack(){
         if(this.config.id==='skyblock'){skyAttack(this);return;}
@@ -5068,7 +5375,7 @@ class Enemy {
         this.def=def;this.type=def.emoji;this.hasRanged=def.hasRanged;
         this.meleeDmg=def.meleeDmg;this.preferDist=def.preferDist;
         this.maxHp=Math.floor((20+state.lvl*8)*def.hpMult*settings.difficulty);
-        this.hp=this.maxHp;
+        this.hp=this.maxHp;this.born=state.frameCount;
         this.speedBase=(1.8+Math.random()*0.6)*def.speedMult*1.55;   // v1.7: start faster, never speeds up with level
         this.stunned=0;this.isHost=false;this.fleeing=false;this.fleeTimer=0;
         this.meleeCooldown=0;this.shootCooldown=Math.floor(Math.random()*(def.shootInterval||120));
@@ -5085,7 +5392,7 @@ class Enemy {
     update(){
         this.aimLine=false;
         if(this.blinkFlash>0)this.blinkFlash--;
-        if(this.laser&&(this.stunned>0||frozenFoe(this))){this.laser=null;this.shootCooldown=Math.round((this.def&&this.def.shootInterval||190)*0.6);}   // stun / freeze interrupts a sniper's laser
+        if(this.laser&&(this.stunned>0||this.fleeing||frozenFoe(this))){this.laser=null;this.shootCooldown=Math.round((this.def&&this.def.shootInterval||190)*0.6);}   // stun / freeze / fear (Whimper, Pounce, Noglin fear) interrupts a sniper's laser
         if(this.stunned>0){this.stunned--;return;}
         if(frozenFoe(this))return;
         if(state.pounce.active&&state.pounce.target===this)return;
@@ -5273,7 +5580,7 @@ class Boss {
         this.fleeing=false;this.fleeTimer=0;this.meleeDmg=2+(state.lvl>10?1:0);this.meleeCooldown=0;
         const hpScale=(def.hpMult||1);
         this.maxHp=Math.floor((450+state.lvl*120)*settings.difficulty*hpScale*(state.bossMultiplier||1));
-        this.hp=this.maxHp;
+        this.hp=this.maxHp;this.born=state.frameCount;
         this.speedBase=1.25;   // v1.7: constant
         this.phase='chase';this.phaseTimer=180;this.shootCooldown=0;this.shootBurst=0;
         this.chargeDir={x:0,y:0};this.chargeTimer=0;
@@ -5698,6 +6005,7 @@ class MegaBoss extends Boss {
     update(){
         // total immunity to stun / fear / confusion
         this.stunned=0;this.fleeing=false;this.fleeTimer=0;this.confused=0;
+        if(this.isHost&&this.entered)return;   // v3.0: while Noglin pilots it (10 s max) the Mega Boss stops attacking itself
         this.t++;
         const T=megaTarget(),W=canvas.width,H=canvas.height;
         if(this.intro>0){
@@ -7214,7 +7522,7 @@ function killEnemy(e,idx){
         const xpCount=e.isBoss?12:1;
         for(let i=0;i<xpCount;i++)state.xpOrbs.push(new XpOrb(e.x+(Math.random()-.5)*50,e.y+(Math.random()-.5)*50,xpV));
         {const lk=(state.player&&state.player.luck)||0;if(!e.isBoss&&lk>0&&Math.random()<Math.min(0.5,lk*0.012))state.xpOrbs.push(new XpOrb(e.x+(Math.random()-.5)*50,e.y+(Math.random()-.5)*50,xpV));}
-        state.score+=e.isBoss?600:10;saveData.totalKills++;
+        state.score+=e.isBoss?600:10;saveData.totalKills++;killCoins(e);
         if(state.player&&state.player.config.id==='noglin')noglinBrains(e.isBoss?3:1,e.x,e.y);   // v2.8: kills drop brains (bosses 3)
         if(state.skyAuto>0&&state.player&&state.player.config.id==='skyblock')state.skyAuto=Math.max(0,state.skyAuto-30);   // v2.6: every kill shaves 0.5s off the weapon ability
         // Kira god gauge
@@ -7276,6 +7584,7 @@ function damagePlayer(amt,ifr){   // ifr = i-frames granted by this hit (default
         }
         if(state.lvl>(saveData.highLevel||0))saveData.highLevel=state.lvl;
         saveGame();
+        {const fc=document.getElementById('finalCoins'),fw=document.getElementById('finalWallet');if(fc)fc.innerText=state.coinsRun||0;if(fw)fw.innerText=saveData.coins;}
         const fs=document.getElementById('finalScore');if(fs)fs.innerText=state.lvl+'  (BEST '+Math.max(state.lvl,saveData.highLevel||0)+')';
         const DEATH_MSGS=[
             {h:"WASTED",s:"skill issue"},{h:"YOU DIED",s:"not even close"},{h:"COOKED",s:"absolutely cooked"},
@@ -7326,6 +7635,7 @@ function gameStep(){
     if(state.screen !== 'PLAYING') return;
 
     state.frameCount++;
+    if(state.items){state.player._im=itemDmgMult();if(state.frameCount%600===0)saveGame();}   // v3.0: item damage multiplier + coin wallet autosave every 10 s
     // If the primary boss is gone but another is alive, promote it so it gets the HP bar
     if(!state.boss){
         const pbi=state.enemies.findIndex(e=>e.isBoss&&e.hp>0);
@@ -7469,9 +7779,9 @@ function gameStep(){
         const hitR=60;   // v2.1: much more forgiving latch hitbox (was 28 / 60 for bosses)
         let hitEnemy=null;
         {const en=state.enemies,hr2=hitR*hitR;
-        for(let i=0;i<en.length;i++){const e=en[i],dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy<(e.isBoss?10000:hr2)&&inArena(e)&&!e.isMega){hitEnemy=e;break;}}
+        for(let i=0;i<en.length;i++){const e=en[i],dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy<(e.isMega?25600:e.isBoss?10000:hr2)&&inArena(e)&&(!e.isMega||e.entered)){hitEnemy=e;break;}}   /* v3.0 fix: Mega Bosses can be latched again (once their intro is over) */
         const bb=state.boss;
-        if(!hitEnemy&&bb&&inArena(bb)&&!bb.isMega){const dx=bb.x-p.x,dy=bb.y-p.y;if(dx*dx+dy*dy<10000)hitEnemy=bb;}}
+        if(!hitEnemy&&bb&&inArena(bb)&&(!bb.isMega||bb.entered)){const dx=bb.x-p.x,dy=bb.y-p.y;if(dx*dx+dy*dy<(bb.isMega?25600:10000))hitEnemy=bb;}}
         if(hitEnemy){
             nd.active=false;state.noglinDash=null;
             hitEnemy.isHost=true;
@@ -7825,7 +8135,7 @@ function gameStep(){
     for(let i=state.bullets.length-1;i>=0;i--){
         const b=state.bullets[i];
         if(b instanceof PiercingBullet){b.update();if(b.life<=0||b.isDone){state.bullets.splice(i,1);}continue;}
-        if(b instanceof IcicleProjectile||b instanceof CoinProjectile){b.update();if(b.life<=0){state.bullets.splice(i,1);}continue;}
+        if(b instanceof IcicleProjectile||b instanceof CoinProjectile){b.update();if(b.life<=0){state.bullets.splice(i,1);if(b.explode)b.explode();}continue;}
         // MC homing bullet (Volley from shooter host)
         if(b.isMCBullet){
             if(b.trackTarget&&b.trackTarget.hp>0){
@@ -7958,7 +8268,7 @@ function gameStep(){
         if((o.x-state.player.x)**2+(o.y-state.player.y)**2<400){
             state.xp+=o.val*state.player.xpMult;state.xpOrbs.splice(i,1);
             // v1.9: every level gained is queued (overflow XP carries over), so a big XP gain never swallows an upgrade
-            while(state.xp>=state.xpNeeded){state.xp-=state.xpNeeded;state.lvl++;state.xpNeeded=Math.floor(state.xpNeeded*1.2);state.pendingLevels=(state.pendingLevels||0)+1;if(state.lvl>(saveData.highLevel||0)){saveData.highLevel=state.lvl;saveGame();}checkLevelUnlocks();}
+            while(state.xp>=state.xpNeeded){state.xp-=state.xpNeeded;state.lvl++;levelCoins();state.xpNeeded=Math.floor(state.xpNeeded*1.2);state.pendingLevels=(state.pendingLevels||0)+1;if(state.lvl>(saveData.highLevel||0))saveData.highLevel=state.lvl;saveGame();checkLevelUnlocks();}
             updateHUD();
         }
     }
@@ -8752,7 +9062,7 @@ function spawnBoss(){
 let previousScreen=null;
 function showScreen(id){previousScreen=state.screen;state.screen='OVERLAY';document.querySelectorAll('.ui-layer').forEach(el=>el.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
 function showInfoTab(t){
-    ['upgrades','enemies','abilities','changelog'].forEach(k=>{
+    ['upgrades','enemies','abilities','items','changelog'].forEach(k=>{
         const b=document.getElementById('infoTab_'+k),p=document.getElementById('infoPanel_'+k);
         if(b)b.classList.toggle('active',k===t);if(p)p.classList.toggle('hidden',k!==t);
     });
@@ -8760,7 +9070,7 @@ function showInfoTab(t){
 }
 function openInfo(t){showScreen('infoScreen');showInfoTab(t||'upgrades');}
 function closeOverlay(){
-    ['settingsScreen','infoScreen'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
+    ['settingsScreen','infoScreen','shopScreen'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
     if(previousScreen==='MENU'||!state.player){document.getElementById('mainMenu').classList.remove('hidden');state.screen='MENU';}
     else{document.getElementById('pauseMenu').classList.remove('hidden');renderPauseUpgrades();state.screen='PAUSED';const ey=document.getElementById('eyeToggle');if(ey)ey.style.display='block';updateHUD();}
 }
@@ -8922,7 +9232,7 @@ function initEnemyCatalogue(){
 const UPGRADE_NOTES={
     ability_cd:'Hidden once both cooldowns hit the 6s floor.',
     crit:'Capped at 80% crit chance — hidden once reached.',
-    armor:'Capped at 60% damage reduction.',
+    armor:'Capped at 60% damage reduction (70% with Aries\' Helmet).',
     picky:'Legendary-only and rare. Stacks up to 3 times.',
     pierce:'Max 12 pierce.',
     regen:'Max 120 HP/s.',
@@ -8931,7 +9241,8 @@ const UPGRADE_NOTES={
     bullet_spd:'Total bullet speed capped at +300% (×4) — hidden once reached. Fast bullets are swept, so they never skip over enemies.',
     projectiles:'Each shot has a chance to fire 2 extra bullets. Stacks up to 80% — hidden once reached. Legendary also guarantees a double-split at least every 3rd shot (taking several Legendaries doesn\'t change that). Choco\'s towers roll it too.',
     xp_boost:'Stacks additively with Luck\'s bonus orbs.',
-    damage:'Also boosts burn, towers, Pikachu etc. — everything scales off your damage.',
+    damage:'Also boosts burn, towers, Pikachu etc. — everything scales off your damage. Item multipliers (Eye of Conviction, Aries\' Helmet, Crown of Avarice) apply on top.',
+    speed:'Never offered while Aries\' Helmet is equipped (it caps your speed at 60% of base).',
 };
 function initUpgradeCatalogue(){
     const grid=document.getElementById('upgradeGrid');if(!grid)return;
@@ -8987,7 +9298,7 @@ function initInfoScreen(){
             AB('R — Viral Obsession Dance',`Dance for 170 ticks; every 10 ticks during the first 150 ticks (15 pulses) it hits everything within 330 px. You can keep moving and shooting.`,`per pulse: max(2.6 × D, 3% max HP) (bosses 0.3%)`,`15 s (900 ticks)`),
         ]},
         {emoji:'🐕',name:'Broke Shiba',color:'#ffbbbb',stats:'Speed: Medium | HP: 300 | Regen: 4/s',abilities:[
-            AB('SPACE — 50 Bucks',`Throw a homing coin (300 ticks, 28 px per tick, can never leave the arena). It ricochets enemy, then Shiba, then enemy: each bounce off you drops an XP orb (60) and makes the coin hit 25% harder.`,`first hit: 2.5 × D, ×1.25 after every bounce off Shiba | splash: 20% of the hit damage split between enemies within 170 px`,`15 s (900 ticks), paused while the coin is out`),
+            AB('SPACE — 50 Bucks',`Throw a homing coin (300 ticks, 28 px per tick, can never leave the arena). It ricochets enemy, then Shiba, then enemy: each bounce off you drops an XP orb (60), heals you for 4% of your max HP and makes the coin hit 25% harder. When its 300 ticks run out it explodes into 3 XP orbs of 10 (30 XP) and 10 Chaos Coins (x1.25 with Blade of Greed).`,`first hit: 2.5 × D, ×1.25 after every bounce off Shiba | splash: 20% of the hit damage split between enemies within 170 px`,`15 s (900 ticks), paused while the coin is out`),
             AB('R — Sad Whimper',`Everything within 420 px flees and drops XP orbs out of guilt (2 orbs of 60 XP each; bosses drop 4 orbs of 200 XP). Works on bosses.`,`none`,`20 s (1200 ticks)`),
         ]},
         {emoji:'☃️',name:'Snowman',color:'#88eeff',stats:'Speed: Slow | HP: 500 | Regen: 4/s',abilities:[
@@ -9117,7 +9428,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')closeVariantMenu();});
 function initMenu(){
     loadSave();
     secretsUnlocked=!!saveData.secrets;
-    initInfoScreen();initEnemyCatalogue();initUpgradeCatalogue();
+    initInfoScreen();initEnemyCatalogue();initUpgradeCatalogue();initItemsInfo();
     setDifficulty(settings.difficulty>1?'hard':'normal');['pSpark','pBlood','pText','pShake','pFlash'].forEach(k=>setPfx(k,settings[k]!==false));['bgNeb','bgStars','bgShoot','bgFire'].forEach(k=>setGfx(k,settings[k]!==false));setAbilityTarget(settings.abilityTarget||'auto');setShootTarget(settings.shootTarget);setAutoPause(settings.autoPauseOnHide);setHitbox(settings.showHitbox);
     const grid=document.getElementById('charGrid');if(!grid)return;grid.innerHTML='';
     CHARACTERS.filter(c=>(!c.secret||secretsUnlocked)&&!c.variantOf).forEach(c=>{
@@ -9181,6 +9492,7 @@ function startGame(c){
         blahCutscene:null,    // BlahBlahBlah: cutscene
         subaru_checkpoint:null,// Subaru: saved checkpoint
     };
+    ensureEconomy();applyRunItems(state.player);
     document.querySelectorAll('.ui-layer').forEach(el=>el.classList.add('hidden'));
     document.getElementById('hud').classList.remove('hidden');
     document.getElementById('bossBar').classList.add('hidden');
@@ -9197,7 +9509,7 @@ function startGame(c){
     }
 }
 
-function armorPct(){const p=state.player;return Math.min(60,p.armor||0)+(state.pounce&&state.pounce.active?30:0);}   // Armour caps at 60%; the Zanther feast bonus sits on top of the cap
+function armorPct(){const p=state.player;return Math.min(armorCap(),p.armor||0)+(state.pounce&&state.pounce.active?30:0);}   // Armour caps at 60% (70% with Aries' Helmet); the Zanther feast bonus sits on top of the cap
 function updateHUD(){
     const sd=document.getElementById('scoreDisplay'),ld=document.getElementById('lvlDisplay'),hd=document.getElementById('hpDisplay'),xf=document.getElementById('xp-fill');
     if(sd)sd.innerText=state.score;if(ld)ld.innerText=state.lvl;
@@ -9286,7 +9598,7 @@ function showLevelUp(){
             const p=state.player;state.upgradesTaken=(state.upgradesTaken||0)+1;
             {const L=state.upgLog||(state.upgLog={}),u=L[base.id]||(L[base.id]={base:base,n:0,t:{}});u.n++;u.t[tier.l]=(u.t[tier.l]||0)+1;}
             if(base.id==='atk_speed') p.atkSpeed=Math.max(5,p.atkSpeed-tier.v);
-            if(base.id==='damage')    p.damage+=tier.v;
+            if(base.id==='damage')    p.baseDmg+=tier.v;
             if(base.id==='speed')     p.speed+=tier.v;
             if(base.id==='projectiles'){p.splitChance=Math.min(SPLIT_CAP,(p.splitChance||0)+tier.v);if(tier.l==='Legendary')p.splitGuar=true;}
             if(base.id==='bullet_size') p.bSize=Math.min(BSIZE_CAP,p.bSize+tier.v);
@@ -9300,7 +9612,7 @@ function showLevelUp(){
             if(base.id==='magnet')    p.magnet=(p.magnet||0)+tier.v;
             if(base.id==='pierce')    p.pierce=Math.min(12,(p.pierce||0)+tier.v);
             if(base.id==='luck')      p.luck=(p.luck||0)+tier.v;
-            if(base.id==='armor')     p.armor=Math.min(60,(p.armor||0)+tier.v);
+            if(base.id==='armor')     p.armor=Math.min(armorCap(),(p.armor||0)+tier.v);
             if(base.id==='picky')     p.picky=Math.min(3,(p.picky||0)+1);
             state.pendingLevels=Math.max(0,(state.pendingLevels||1)-1);
             updateHUD();
@@ -9312,7 +9624,8 @@ function showLevelUp(){
     document.getElementById('levelUpScreen').classList.remove('hidden');
 }
 
-function resetGame(){location.reload();}
+function resetGame(){saveGame();location.reload();}
+window.addEventListener('pagehide',()=>{try{saveGame();}catch(e){}});
 
 // ── INPUT ──
 window.addEventListener('keydown',e=>{
