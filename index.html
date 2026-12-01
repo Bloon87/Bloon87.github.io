@@ -126,6 +126,7 @@
         .shop-ico { width:64px;height:64px;flex-shrink:0; }
         .shop-btn { margin:2px 0 0 0;padding:8px;font-size:8px; }
         .shop-btn:disabled { opacity:.45;cursor:not-allowed; }
+        body.ovl-open #bossBar { display:none !important; }   /* v3.1: no boss bar over Settings / Info / Shop */
         #coinHud { position:absolute;top:84px;left:16px;font-size:9px;color:#ffd23a;text-shadow:1px 1px 0 #000;z-index:60;pointer-events:none; }
         #itemHud { position:absolute;top:100px;left:16px;display:flex;gap:4px;z-index:60;pointer-events:none; }
 </style>
@@ -369,10 +370,20 @@
             <div id="infoPanel_items" class="info-panel hidden"><div id="itemsInfoBody"></div></div>
             <div id="infoPanel_changelog" class="info-panel hidden">
 <div style="text-align:left;font-size:8px;line-height:2">
-                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v3.0 — Current</div>
+                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v3.1 — Current</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Terminator</b> nerfed: arrows no longer ignite (the MP 3+ burn is gone, including the Arrow Storm). MP 6+ explosions and MP 9+ beams are unchanged.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shiba, 50 Bucks</b> nerfed: first-hit damage 2.5 × D → 1.8 × D, and each bounce heals 2% of max HP (was 4%). New cap: the coin hits at most 4 times per second (one hit every 15 ticks).</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Pickle Dash</b> can hit the same enemy twice as long as the hits are not back to back: with 2 or more enemies in reach it always makes 8 hits, cycling through the 8 nearest.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Zanther's Pounce</b> heal 4% → 9% of the damage each bite deals. <b>Brine Burst</b> radius 460 → 620 px.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: Brain Overload's explosion doubled (each brain-glob now deals max(5 × D, 3% max HP), bosses 0.6%, mega bosses 0.24%) and brain Globs deal 1.75 × bullet damage (was 1.25 ×). The ABILITIES tab has the updated numbers.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Damage balance</b>: the invincibility after you take a hit is now 30 ticks (0.5 s, was 65 ticks / about 1.1 s), and to balance it every enemy hit deals half as much damage (enemy damage multiplier x0.5 on top of the existing level scaling and Armour; a hit still deals at least 1 HP). Abilities that grant their own invulnerability are unchanged.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: brain Globs now infect everything they hit with Prion, and critical globs pierce 3 extra enemies. Rip does 10% less damage to bosses (0.9 × (0.5 × max HP + 4 × DPS)) but can now kill them, paying out like a normal boss kill. The Guards are drawn in bright silver so they stand out from the arena.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Mega Boss</b>: new model (😈); no targeting lines or telegraphs while you pilot it with Noglin; Prion hurts it as hard as other bosses (0.6% max HP per tick, was 0.2%); Rip on a Mega Boss deals 5% max HP instead of 50% so the new Rip kill can't melt it. The Chaos Warden description in the Enemy catalogue is rewritten to match.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Lightning Rod</b>: each chain link jumps at most 300 px. The boss bar is hidden while Settings, Info or the Shop are open.</div>
+                <div style="color:#ffd700;font-size:10px;margin:10px 0 6px">v3.0</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Chaos Coins (¢)</b>: a new saved currency. Regular enemy 1¢, heavy enemy (HP multiplier 2 or more) 2¢, Boss 25¢, Mega Boss 60¢, and every level gained pays 4 + the level you reach. Your wallet shows under the level counter and on the main menu, and the game-over screen lists what the run earned.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shop</b> (main menu): buy items once with ¢, keep them forever and equip up to 3 for the next run. Each has its own hand-drawn sprite; items are only shown in the Shop, the Info screen and a small icon row in the HUD, never on your character. Full numbers are in the <b>ITEMS</b> tab.</div>
-                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Lightning Rod</b> (600¢): every 4th attack also fires a red Thunderbolt through up to 10 enemies, each link dealing 7 x D x 0.1 x 0.95<sup>i</sup> (10% of Thunderbolt), no stun. <b>Blade of Greed</b> (300¢): all coin gains x1.25, paid in whole coins with the fraction carried over. <b>Crown of Avarice</b> (1200¢): +0.005x damage per coin held, counted up to 150 coins (+0.75x). <b>Boots of The Phantom</b> (450¢): start with a free Legendary Drive.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Lightning Rod</b> (600¢): every 4th attack also fires a red Thunderbolt through up to 10 enemies, each link dealing 7 x D x 0.1 x 0.95<sup>i</sup> (10% of Thunderbolt), no stun. (v3.1: each link jumps at most 300 px.) <b>Blade of Greed</b> (300¢): all coin gains x1.25, paid in whole coins with the fraction carried over. <b>Crown of Avarice</b> (1200¢): +0.005x damage per coin held, counted up to 150 coins (+0.75x). <b>Boots of The Phantom</b> (450¢): start with a free Legendary Drive.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Aries' Helmet</b> (1000¢): movement speed -40% and capped at 60% of base (Drive stops appearing), damage x1.4, Armour cap 70%. <b>Eye of Conviction</b> (800¢): damage x1.5, Splitter can never be offered. <b>Ring of Rancor</b> (700¢): enemies alive over 5 s take +2% damage per extra second, up to +100% at 55 s.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: Mega Bosses can be latched again (the latch hit-check used to skip them; their intro must be over). While you pilot one, for 10 seconds at most, it stops attacking.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shiba</b>: when 50 Bucks expires it explodes into 3 XP orbs of 10 (30 XP) and 10 Chaos Coins (x1.25 with Blade of Greed), and every bounce off Shiba heals him for 4% of his max HP.</div>
@@ -625,14 +636,14 @@ function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));
 const ITEM_SLOTS=3;
 const CROWN_PER_COIN=0.005,CROWN_CAP=150;   // Crown of Avarice: +0.005x damage per coin held, counted up to 150 coins (max +0.75x)
 const RANCOR_GRACE=300,RANCOR_FULL=3300;    // Ring of Rancor: nothing for the first 300 ticks (5 s) of an enemy's life, then +1/3000 per tick (+2% per second) up to +100% at 3300 ticks (55 s)
-const ROD_EVERY=4,ROD_CHAIN=10,ROD_FRAC=0.1;  // Lightning Rod: every 4th attack, 10 links, 10% of Thunderbolt's damage (7 x D x 0.95^i)
+const ROD_EVERY=4,ROD_CHAIN=10,ROD_FRAC=0.1,ROD_RANGE=300;   // v3.1: each link only jumps to an enemy within 300 px of the last one  // Lightning Rod: every 4th attack, 10 links, 10% of Thunderbolt's damage (7 x D x 0.95^i)
 const ITEMS=[
     {id:'greed',  name:'Blade of Greed',     price:300, col:'#ffd23a',tag:'ECONOMY',
      lines:['All coin gains are x1.25.','Paid in whole coins: the leftover fraction carries into your next payout, so it averages exactly 1.25x and nothing rounds away.']},
     {id:'phantom',name:'Boots of The Phantom',price:450, col:'#8fb4ff',tag:'MOBILITY',
      lines:['Start every run with a free Legendary Drive (+2.5 movement speed).','It shows in your upgrade list but does not count as a level-up pick.']},
     {id:'rod',    name:'Lightning Rod',      price:600, col:'#ff3b4e',tag:'ON-ATTACK',
-     lines:['Every 4th attack also calls a red Thunderbolt: it chains through up to 10 enemies, nearest first.','Link i (from 0) deals 7 x D x 0.1 x 0.95^i, i.e. 10% of Thunderbolt. No stun.']},
+     lines:['Every 4th attack also calls a red Thunderbolt: it chains through up to 10 enemies, nearest first.','Link i (from 0) deals 7 x D x 0.1 x 0.95^i, i.e. 10% of Thunderbolt. No stun.','Each link jumps at most 300 px to the next enemy; the chain ends when nobody is that close.']},
     {id:'rancor', name:'Ring of Rancor',     price:700, col:'#ff5a3c',tag:'DAMAGE',
      lines:['Enemies alive for more than 5 s take +2% damage for every further second, up to +100% at 55 s.','Applies to your bullets and the ability hits that already scale with Brittle; not burn, poison or % max HP damage.']},
     {id:'eye',    name:'Eye of Conviction',  price:800, col:'#b36bff',tag:'DAMAGE',
@@ -693,7 +704,7 @@ function lightningRod(p){   // a red Thunderbolt: nearest enemy first, then the 
         ultHurt(cur,0,0,p.damage*7*ROD_FRAC*Math.pow(0.95,k)*brittleMult(cur),'⚡','#ff4455');
         from={x:cur.x,y:cur.y};
         let nx=null,nd=Infinity;
-        for(let i=0;i<T.length;i++){const e=T[i];if(hit.has(e)||e.hp<=0)continue;const q=(e.x-from.x)**2+(e.y-from.y)**2;if(q<nd){nd=q;nx=e;}}
+        for(let i=0;i<T.length;i++){const e=T[i];if(hit.has(e)||e.hp<=0)continue;const q=(e.x-from.x)**2+(e.y-from.y)**2;if(q<nd&&q<ROD_RANGE*ROD_RANGE){nd=q;nx=e;}}
         if(nx)hit.add(nx);cur=nx;
     }
     fxShake(2);
@@ -890,7 +901,8 @@ assets.subaru.src='subaru.png';   // drop subaru.png next to the game — until 
 
 // ── HEALTH (v1.6): HP is now a bar. 1 heart = 50 HP; enemy attacks hit harder the higher your level ──
 const HP_PER_HEART=50;
-function enemyDmgScale(){return (1+Math.max(0,state.lvl-1)*0.06)*0.8;}   // v2.0: all enemy damage -20%
+const PLAYER_IFRAMES=30,ENEMY_DMG_MULT=0.5;   // v3.1: i-frames after a hit 65 -> 30 ticks (0.5 s), and every enemy hit deals half as much to balance it
+function enemyDmgScale(){return (1+Math.max(0,state.lvl-1)*0.06)*0.8*ENEMY_DMG_MULT;}   // v2.0: all enemy damage -20%; v3.1: x0.5
 // ── CHARACTERS ──
 const CHARACTERS=[
     {id:'noglin',    name:"Noglin",       emoji:"👹", img:assets.noglin,   speed:9.5, hp:3, abilityColor:'#ff00ff', imgSize:88,
@@ -1379,7 +1391,7 @@ function deathFx(e){
 //  ULTIMATES (v1.2) — press F when the meter is full
 // ═══════════════════════════════════════════════════
 const ULT_INFO={
-    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). After a 30-tick wind-up, one brain is consumed every 20 ticks (3 per second) and pumped into the host, which swells with every brain while every enemy within 600 px flees in terror. Each brain deals max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP, mega bosses: 1.2%, both with the 40 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies it balloons for 40 ticks and pops, and every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(2.5 × D, 1.5% of max HP) (bosses 0.3%, mega bosses 0.12%) and infecting its target with Prion. If the host survives, it deflates over 24 ticks and is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses 0.6%, mega bosses 0.2%) every 30 ticks. Cooldown: ultimate charge (100%).'},
+    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). After a 30-tick wind-up, one brain is consumed every 20 ticks (3 per second) and pumped into the host, which swells with every brain while every enemy within 600 px flees in terror. Each brain deals max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP, mega bosses: 1.2%, both with the 40 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies it balloons for 40 ticks and pops, and every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(5 × D, 3% of max HP) (bosses 0.6%, mega bosses 0.24%) and infecting its target with Prion. If the host survives, it deflates over 24 ticks and is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses and mega bosses 0.6%) every 30 ticks. Cooldown: ultimate charge (100%).'},
     pikachu:     {name:'ELECTROBALL',       color:'#ffee33',icon:'🔮',dur:480,invul:60,desc:`Launch a slow electroball that drifts after your cursor for 480 ticks (8 s) and zaps every 15 ticks. Each strike hits the nearest enemy within 430 px, then chains to the nearest unhit enemy anywhere, up to 20 enemies per strike, and Stuns regular enemies for 30 ticks. 60 ticks of invulnerability on cast.<div class="ab-f"><b>Damage:</b> link k (starting at 0): max(3.5 × D × 0.95<sup>k</sup> × Brittle, 5% of max HP) | bosses and Mega Bosses: 0.4% instead of 5%</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     tiger:       {name:'APEX FRENZY',       color:'#ff9900',icon:'🐯',dur:420,desc:`420 ticks (7 s) of rage: 2.3× speed, invulnerable, regular attacks paused, and you heal 50 HP every 70 ticks. Triple-claw volleys every 6 ticks hit everything within 210 px.<div class="ab-f"><b>Damage:</b> per volley: max(2 × D, 3.2% max HP) | bosses and Mega Bosses: max(3.5 × D, 0.77% max HP)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     cat:         {name:'GLORP SINGULARITY', color:'#00ff88',icon:'🌀',dur:300,desc:`Tear open a black hole at your cursor for 300 ticks (5 s). Everything within 760 px is dragged in (bosses at 1.4 px per tick, others 4–11 px per tick) and Stunned. It detonates when it closes. Glorp cannot walk into the hole.<div class="ab-f"><b>Damage:</b> every 12 ticks within 115 px: max(2 × D, 6% max HP) | bosses: 0.8% | detonation within 380 px: 100% of max HP (bosses and Mega Bosses: 15%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
@@ -1390,7 +1402,7 @@ const ULT_INFO={
     coolioioio:  {name:'MINIGUN',           color:'#ffaa33',icon:'🔫',dur:300,desc:`Pull out a minigun for 300 ticks (5 s): 12 volleys per second (every 5 ticks); Splitter and projectile count add bullets to each volley. Each volley has a 60% chance to also spit an ember that sets the enemy on <b>Burn</b> for 240 ticks. You can keep moving and aim with the cursor or auto-target. Sparks fly from the muzzle, brass ejects and bullets spark on impact.<div class="ab-f"><b>Damage:</b> bullet: 6 × D | ember: 0.5 × D + Burn (see Status Effects)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     blahblahblah:{name:'FINAL WORD',        color:'#cc66ff',icon:'💬',dur:210,desc:`210 ticks of a rotating 4-arm spiral: every 3 ticks for the first 150 ticks each arm fires a word-bullet (homing 0.045 rad per tick). You are invulnerable. At the end, the FINAL WORD shakes the screen.<div class="ab-f"><b>Damage:</b> word: 3 × D, Stun 30 ticks | FINAL WORD: max(4 × D, 25% max HP) to every enemy (bosses 5%), Stun 120 ticks (not bosses)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     obsessed:    {name:'GATES OF BABYLON',color:'#ffd84a',icon:'👑',dur:560,invul:60,desc:`Twelve golden portals open across the top of the map for 560 ticks (60 ticks of invulnerability on cast) and rain golden weapons, 60 per portal per second for 8 seconds. The gates cycle through the enemies in turn; each weapon only hurts the enemy it was assigned to.<div class="ab-f"><b>Damage:</b> regular enemies: max(0.45 × D, 0.45% max HP) per weapon | bosses: max(0.8 × D, 0.05% max HP) per weapon, capped at 28% of max HP in total (Mega Bosses 11%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
-    skyblock:    {name:'WEAPON ULTIMATE',color:'#55ffff',icon:'⛏️',dur:300,invul:120,desc:`Your held weapon unleashes its ultimate (300 ticks, 120 ticks of invulnerability on cast). <b>HYPERION — Wither Impact:</b> for 210 ticks every 10 ticks siphon everything within 480 px (you heal 6 HP × min(3, 1 + enemies / 6) per tick), then detonate within 650 px and gain an overshield of 110% of your max HP that melts over 480 ticks. <b>DARK CLAYMORE — Dark Slashes:</b> three slashes at ticks 40, 100 and 160 (radius 300 / 440 / 650 px, Stun 90 / 130 / 180 ticks, not bosses); the last launches every enemy into the arena walls. <b>TERMINATOR — Arrow Storm:</b> every 2 ticks from tick 10 until 20 ticks before the end, a homing (0.1 rad per tick) arrow that explodes, ignites and Confuses for 180 ticks (not bosses).<div class="ab-f"><b>Damage:</b> Siphon: max(0.45 × D, 0.9% max HP) (bosses 0.1%) | detonation: max(9 × D, 15% max HP) (bosses 2%) | Slashes: max((4.5 + 3k) × D, 7.5% / 12% / 16.5% max HP) (bosses 0.6% / 0.9% / 1.2%) | wall impact: max(6 × D, 9% max HP) (bosses 1.1%) | arrow: 0.8 × D</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
+    skyblock:    {name:'WEAPON ULTIMATE',color:'#55ffff',icon:'⛏️',dur:300,invul:120,desc:`Your held weapon unleashes its ultimate (300 ticks, 120 ticks of invulnerability on cast). <b>HYPERION — Wither Impact:</b> for 210 ticks every 10 ticks siphon everything within 480 px (you heal 6 HP × min(3, 1 + enemies / 6) per tick), then detonate within 650 px and gain an overshield of 110% of your max HP that melts over 480 ticks. <b>DARK CLAYMORE — Dark Slashes:</b> three slashes at ticks 40, 100 and 160 (radius 300 / 440 / 650 px, Stun 90 / 130 / 180 ticks, not bosses); the last launches every enemy into the arena walls. <b>TERMINATOR — Arrow Storm:</b> every 2 ticks from tick 10 until 20 ticks before the end, a homing (0.1 rad per tick) arrow that explodes and Confuses for 180 ticks (not bosses).<div class="ab-f"><b>Damage:</b> Siphon: max(0.45 × D, 0.9% max HP) (bosses 0.1%) | detonation: max(9 × D, 15% max HP) (bosses 2%) | Slashes: max((4.5 + 3k) × D, 7.5% / 12% / 16.5% max HP) (bosses 0.6% / 0.9% / 1.2%) | wall impact: max(6 × D, 9% max HP) (bosses 1.1%) | arrow: 0.8 × D</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     pickle:      {name:'PICKLE-ASTROPHE',   color:'#66dd22',icon:'🥒',dur:330,desc:`330 ticks (5.5 s). A tsunami expands to 1500 px over 80 ticks, hitting and <b>Poisoning</b> every enemy once (420 ticks). Then the brine floods the screen and every 6 ticks a pickle lands on the STRONGEST enemy, Poisoning it and its neighbours.<div class="ab-f"><b>Damage:</b> tsunami: max(4.5 × D, 30% max HP) (bosses 6%) | pickle: max(3 × D, 12% max HP) (bosses 1.8%) | neighbours within 110 px: max(1.5 × D, 8% max HP) (bosses 1%) | Poison: see Status Effects</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     kira:        {name:'SHINIGAMI EYES',    color:'#ff2222',icon:'👁️',dur:240,desc:`240 ticks (4 s; invulnerable). Every 30 ticks until the last 60, every enemy not yet condemned is written into the Death Note: regular enemies die at a random moment between 30 ticks and 40 ticks before the end, bosses take their damage when the ultimate ends.<div class="ab-f"><b>Damage:</b> regular enemies: their full HP | bosses: 25% of max HP</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     femboy:      {name:'GENDER REVEAL',     color:'#ff88cc',icon:'🎀',dur:300,desc:`300 ticks (5 s). Every regular enemy is Confused for 360 ticks (refreshed to 200 ticks every 60 ticks), a Twirl runs for the whole duration, and every 30 ticks the room pulses. The reveal at the end is a blue explosion filling the arena.<div class="ab-f"><b>Damage:</b> Twirl pulse (every 8 ticks): max(1.2 × D, 0.5% max HP) (bosses 0.1%) | room pulse (643 px): max(3.5 × D, 10% max HP) (bosses 1.7%) | reveal: max(7 × D, 34% max HP) (bosses 6%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
@@ -3783,13 +3795,12 @@ function skyQRun(p,q){
         addRing(q.x,q.y,R,18,'#b07cff',6);addRing(q.x,q.y,R*0.55,12,'#ffffff',3);fxBurst(q.x,q.y,26,'#c9a4ff',3,12,26,3.2);fxFlash('#b07cff',0.2,8);fxShake(16);
     }
 }
-// ── Terminator: three arrows at once; MP 3+ ignite, 6+ first-contact explosion (pierce kept), 9+ every 4th volley adds a beam ──
+// ── Terminator: three arrows at once; (v3.1: no more ignite), MP 6+ first-contact explosion (pierce kept), 9+ every 4th volley adds a beam ──
 const TERM_DMG=1;   // v2.8: the v2.6 -66% reduction is undone (x3); the 70% / 15% / 15% arrow split is unchanged
 function skyArrow(p,x,y,ang,dmg,spd){
     const A=state.arrows||(state.arrows=[]);if(A.length>=260)return null;
     const tier=skyTier(),crit=Math.random()*100<p.crit,hs=new Set();
     const a={x:x,y:y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,dmg:dmg*TERM_DMG*(crit?2:1),life:80,pierce:3+(p.pierce||0),crit:crit,hs:hs,hitSet:hs,r:Math.min(60,22+Math.max(0,(p.bSize||5)-5)*1.6),home:p.homing||0};
-    if(tier>=3)a.ign=true;
     if(tier>=6)a.boom=true;
     A.push(a);return a;
 }
@@ -3999,7 +4010,7 @@ ULT_IMPL.skyblock={
                     let ang;
                     if(T.length){const e=T[Math.floor(Math.random()*T.length)];ang=Math.atan2(e.y-p.y,e.x-p.x)+(Math.random()-.5)*0.6;}else ang=Math.random()*6.2832;
                     const a=skyArrow(p,p.x,p.y,ang,p.damage*0.8,18);
-                    if(a){a.home=0.1;a.ign=true;a.boom=true;a.conf=true;a.life=90;a.pierce=1;}
+                    if(a){a.home=0.1;a.boom=true;a.conf=true;a.life=90;a.pierce=1;}
                 }
             }
         }
@@ -4708,7 +4719,7 @@ class CoinProjectile {
         addRing(x,y,120,16,'#ffd700',4);addRing(x,y,70,12,'#fff2a0',2);fxBurst(x,y,22,'#ffd700',2,10,26,3);fxBurst(x,y,10,'#fff6b0',1,6,18,2.2,{trail:false});fxShake(4);
         popup(x,y-26,'💥 +'+n+'¢','#ffd23a',90);
     }
-    constructor(x,y,angle,bounces){this.x=x;this.y=y;this.vx=Math.cos(angle)*28;this.vy=Math.sin(angle)*28;this.damage=state.player.damage*2.5;this.life=300;this.lastHit=null;this.bt=0;this.toShiba=false;this.bounces=0;}
+    constructor(x,y,angle,bounces){this.x=x;this.y=y;this.vx=Math.cos(angle)*28;this.vy=Math.sin(angle)*28;this.damage=state.player.damage*1.8;this.life=300;this.lastHit=null;this.bt=0;this.hg=0;this.toShiba=false;this.bounces=0;}
     findTarget(){
         let best=null,bd=Infinity;const en=state.enemies,lh=this.lastHit;
         for(let i=0;i<en.length;i++){const e=en[i];if(e===lh||e.hp<=0||!inArena(e))continue;const dx=e.x-this.x,dy=e.y-this.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e;}}
@@ -4719,6 +4730,7 @@ class CoinProjectile {
         const W=canvas.width,H=canvas.height,pl=state.player;
         if(this.bt>0)this.bt--;
         if(this.rh>0)this.rh--;
+        if(this.hg>0)this.hg--;
         // ricochet pattern: enemy -> Shiba (bounce, pays XP, +25% coin damage) -> next enemy -> Shiba ...
         const ht=this.bt>0?null:((this.toShiba&&pl)?{x:pl.x,y:pl.y}:this.findTarget());   // right after a bounce the coin flies free for a few ticks so the bounce is visible
         // v2.1 fix: with a single enemy left the coin used to fly off for good — now it keeps coming back to it (after a short breather)
@@ -4751,7 +4763,7 @@ class CoinProjectile {
                 this.damage*=1.25;
                 if(state.xpOrbs.length<160)state.xpOrbs.push(new XpOrb(pl.x+nx*40,pl.y+ny*40,60));   // the ONLY thing that pays XP
                 fxBurst(this.x,this.y,8,'#ffe27a',1,6,16,2.4);addRing(pl.x,pl.y,46,10,'#ffd700',3);
-                {const hl=Math.min(pl.maxHp*0.04,pl.maxHp-pl.hp);if(hl>0){pl.hp+=hl;popup(pl.x,pl.y-54,'+'+Math.ceil(hl)+' HP','#7dffa0',50);updateHUD();}}   // v3.0: every bounce heals Shiba 4% of his max HP
+                {const hl=Math.min(pl.maxHp*0.02,pl.maxHp-pl.hp);if(hl>0){pl.hp+=hl;popup(pl.x,pl.y-54,'+'+Math.ceil(hl)+' HP','#7dffa0',50);updateHUD();}}   // v3.0: every bounce heals Shiba (v3.1: 2% of his max HP, was 4%)
                 popup(pl.x,pl.y-38,'boing! +xp','#ffd700',50);
             }
         }
@@ -4759,7 +4771,8 @@ class CoinProjectile {
         const en=state.enemies,lh=this.lastHit;
         for(let i=0;i<en.length;i++){const e=en[i];if(e===lh||e.hp<=0||!inArena(e))continue;const dx=e.x-this.x,dy=e.y-this.y,d2=dx*dx+dy*dy;if(d2<hd){hd=d2;hitEnemy=e;}}
         if(!hitEnemy&&state.boss&&state.boss!==lh&&state.boss.hp>0&&inArena(state.boss)){const dx=state.boss.x-this.x,dy=state.boss.y-this.y;if(dx*dx+dy*dy<1444)hitEnemy=state.boss;}
-        if(hitEnemy){
+        if(hitEnemy&&this.hg<=0){
+            this.hg=15;   // v3.1: at most 4 hits per second (one every 15 ticks)
             this.lastHit=hitEnemy;this.rh=14;if(pl)this.toShiba=true;   // after every hit the coin heads back to Shiba
             hurtFlat(hitEnemy,this.damage,'💰','#ffd700');
             fxBurst(hitEnemy.x,hitEnemy.y,5,'#ffd700',1,6,14,2.2,{trail:false});
@@ -4856,7 +4869,7 @@ function noglinShot(p,n0){
     if(!(p.brains>0)){p.solid=false;updateHUD();return;}
     p.brains--;
     const B=state.bullets;
-    for(let i=n0;i<B.length;i++){const b=B[i];b.glob=true;b.col='#ff7ac8';b.size=b.size*2.4+5;b.damage*=1.25;b.vx*=1.5;b.vy*=1.5;b.gi=(Math.random()*8)|0;b.gs=Math.random()<0.5?-1:1;b.age=0;b.draw=globDraw;b.update=globUpdate;}   // v2.9: 1.5x velocity, bigger, a random brain shape each
+    for(let i=n0;i<B.length;i++){const b=B[i];b.glob=true;b.col='#ff7ac8';b.size=b.size*2.4+5;b.damage*=1.75;b.vx*=1.5;b.vy*=1.5;b.gi=(Math.random()*8)|0;b.gs=Math.random()<0.5?-1:1;b.age=0;b.draw=globDraw;b.update=globUpdate;if(b.crit)b.pierce+=3;}   // v2.9: 1.5x velocity, bigger, a random brain shape each
     if(p.brains<=0){p.solid=false;popup(p.x,p.y-55,'OUT OF BRAINS → 💧 LIQUIFICATION','#ffb3dd',120);updateHUD();}
 }
 // 8 hand-built brain shapes: different lobe layouts, fissures, gyri and tints, so no two globs look alike
@@ -4928,7 +4941,7 @@ function prionTick(){
         if(e.hp<=0){e.prion=null;continue;}
         pr.t--;pr.tick++;
         if(state.frameCount%7===0)fxSpark(e.x+(Math.random()-.5)*18,e.y+(Math.random()-.5)*12,(Math.random()-.5)*0.8,-0.4-Math.random()*0.8,26,2.8,'#d0509a',{trail:false,g:0.04});
-        if(pr.tick>=30){pr.tick=0;hurtFlat(e,playerDps(p)*0.8+e.maxHp*(e.isMega?0.002:e.isBoss?0.006:0.04),'🧠','#d0509a');}
+        if(pr.tick>=30){pr.tick=0;hurtFlat(e,playerDps(p)*0.8+e.maxHp*(e.isBoss?0.006:0.04),'🧠','#d0509a');}
         if(e.hp>0){if(pr.t<=0)e.prion=null;else any=true;}
     }
     state.prionOn=any;
@@ -4945,7 +4958,7 @@ function brainBurst(x,y,n,p){
         const e=pool[i%pool.length],a=Math.atan2(e.y-y,e.x-x),dist=Math.hypot(e.x-x,e.y-y);
         fxSpark(x,y,Math.cos(a)*14,Math.sin(a)*14,Math.max(6,Math.min(30,dist/14)),6,'#fff',{ch:'🧠',trail:false,shrink:false,drag:1});
         globStick(e,{vx:Math.cos(a)*10,vy:Math.sin(a)*10});
-        hiveHurt(e,0.015,0.003,0.0012,p.damage*2.5,'🧠','#ff88ff');
+        hiveHurt(e,0.03,0.006,0.0024,p.damage*5,'🧠','#ff88ff');   // v3.1: doubled
     }
     for(const e of pool)prionApply(e);
 }
@@ -5007,13 +5020,24 @@ function guardsTick(){
         g.x=Math.max(20,Math.min(W-20,g.x));g.y=Math.max(20,Math.min(H-20,g.y));
     }
 }
+var _guardSpr=null;
+function guardSprite(){   // v3.1: the 🤺 emoji baked once and tinted bright silver so the guards stand out from the purple arena
+    if(_guardSpr)return _guardSpr;
+    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+    g.font='30px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('🤺',32,33);
+    g.globalCompositeOperation='source-atop';
+    const q=g.createLinearGradient(0,10,0,56);q.addColorStop(0,'#ffffff');q.addColorStop(0.5,'#dfe6f2');q.addColorStop(1,'#aeb8cc');
+    g.globalAlpha=0.9;g.fillStyle=q;g.fillRect(0,0,64,64);
+    return _guardSpr=c;
+}
 function guardsDraw(){
     const G=state.guards;if(!G||!G.length)return;
     ctx.save();ctx.font='30px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
     for(let i=0;i<G.length;i++){
         const g=G[i];if(g.t<60&&(g.t&4))continue;
         ctx.fillStyle='rgba(0,0,0,0.25)';ctx.beginPath();ctx.ellipse(g.x,g.y+14,13,4,0,0,6.2832);ctx.fill();
-        ctx.save();ctx.translate(g.x,g.y);ctx.scale(g.fx,1);ctx.fillText('🤺',0,0);ctx.restore();
+        ctx.globalAlpha=0.18;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(g.x,g.y,20,0,6.2832);ctx.fill();ctx.globalAlpha=1;   // soft glow behind the silver
+        ctx.save();ctx.translate(g.x,g.y);ctx.scale(g.fx,1);ctx.drawImage(guardSprite(),-32,-32);ctx.restore();
         if(g.stab>0){const k=1-g.stab/10,L=26+34*Math.sin(k*3.14);ctx.strokeStyle='rgba(255,255,255,'+(0.9-0.5*k)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.x+Math.cos(g.sa)*14,g.y+Math.sin(g.sa)*14);ctx.lineTo(g.x+Math.cos(g.sa)*(14+L),g.y+Math.sin(g.sa)*(14+L));ctx.stroke();}
     }
     ctx.restore();
@@ -5983,7 +6007,7 @@ class MegaBoss extends Boss {
         this.isMega=true;this.tier=tier;this.pattern='mega';
         this.x=canvas.width/2;this.y=-170;
         this.bossName='👑 MEGA BOSS — THE CHAOS WARDEN'+(tier>1?' Mk.'+tier:'');
-        this.type='👹';this.color='#ff2a6d';
+        this.type='😈';this.color='#ff2a6d';
         this.maxHp=Math.floor((7000+state.lvl*1600)*settings.difficulty*Math.sqrt(state.bossMultiplier||1)*(1+0.25*(tier-1)));
         this.hp=this.maxHp;
         this.speedBase=1.7;this.meleeDmg=0;this.bigHit=46;this.contactR=70;
@@ -6005,7 +6029,7 @@ class MegaBoss extends Boss {
     update(){
         // total immunity to stun / fear / confusion
         this.stunned=0;this.fleeing=false;this.fleeTimer=0;this.confused=0;
-        if(this.isHost&&this.entered)return;   // v3.0: while Noglin pilots it (10 s max) the Mega Boss stops attacking itself
+        if(this.isHost&&this.entered){this.atk=null;this.zones.length=0;this.cols.length=0;return;}   // v3.0: while Noglin pilots it (10 s max) the Mega Boss stops attacking itself; v3.1: and every targeting line / telegraph is cleared
         this.t++;
         const T=megaTarget(),W=canvas.width,H=canvas.height;
         if(this.intro>0){
@@ -6122,7 +6146,7 @@ class MegaBoss extends Boss {
         ctx2.shadowBlur=36+14*Math.sin(this.t*0.1);ctx2.shadowColor=this.roar>0||this.phase===3?'#ff0033':'#ff2a6d';
         if(this.roar>0)ctx2.globalAlpha=0.65+0.35*Math.sin(this.t*1.2);
         ctx2.font=Math.round(sz)+'px Arial';ctx2.textAlign='center';ctx2.textBaseline='middle';
-        ctx2.fillText('👹',this.x,this.y-lift*80+bob);
+        ctx2.fillText('😈',this.x,this.y-lift*80+bob);
         ctx2.shadowBlur=0;
         if(this.intro>0){ctx2.globalAlpha=0.5;ctx2.fillStyle='#ff2a6d';ctx2.fillRect(0,0,canvas.width,6);ctx2.fillRect(0,canvas.height-6,canvas.width,6);}
         ctx2.restore();
@@ -6376,7 +6400,7 @@ function triggerAbility(){
         used=true;
     } else if(p.config.id==='pickle'){
         // Brine Burst: poison + slow all enemies in range
-        const RANGE=460;   // v1.8: longer radius
+        const RANGE=620;   // v1.8: longer radius (v3.1: 460 -> 620)
         addRing(p.x,p.y,RANGE,22,'#55cc22',6);addRing(p.x,p.y,RANGE*0.62,16,'#bfff77',3);addRing(p.x,p.y,RANGE*0.3,12,'#ffffff',2);
         (state.brineFx||(state.brineFx=[])).push({x:p.x,y:p.y,t0:state.frameCount,max:30,R:RANGE,seed:Math.random()*6.28});
         fxFlash('#7dff3a',0.28,10);fxShake(9);
@@ -6573,7 +6597,8 @@ function triggerSecondary(){
         const allE=liveTargets();
         for(let i=0;i<allE.length;i++){const e=allE[i];e._pd=(e.x-p.x)*(e.x-p.x)+(e.y-p.y)*(e.y-p.y);}   // squared distance computed once per enemy, not per comparison
         allE.sort((a,b)=>a._pd-b._pd);
-        const targets=allE.slice(0,8);
+        const near=allE.slice(0,8),targets=[];
+        if(near.length>=2){for(let i=0;i<8;i++)targets.push(near[i%near.length]);}else for(const e of near)targets.push(e);   // v3.1: with 2+ enemies the dash always makes 8 hits and may re-hit an enemy as long as it is not the one it just hit
         state.picklePoisons=state.picklePoisons||[];
         // Store trail for animation
         state.pickleDash={active:true,trail:[{x:p.x,y:p.y,life:30,maxLife:30}],targetIdx:0,targets,delay:0,dmg:p.damage*3,px:p.x,py:p.y,finalDone:false,final:null,vfxT:0};
@@ -6660,23 +6685,24 @@ function killMindControlHost(timeout){
     if(!state.mindControl.active)return;
     const h=state.mindControl.host,p=state.player;let fracOverride=null;   // (kept for the normal-host path)
     if(megaAlive()&&!h.isMega){megaHostDestroy(h,!!timeout,-1);return;}
-    // v2.3 RIP: kills any normal host outright. On a boss it instantly deals 50% of the boss's max HP + 4 seconds of your gun DPS, but never kills it (it is left on 1 HP at least).
+    // v2.3 RIP: kills any normal host outright. On a boss it instantly deals 90% of (50% of the boss's max HP + 4 seconds of your gun DPS) (v3.1: -10%, and it can now kill).
     // You are then ejected, healed by the boss's remaining HP and any overheal becomes shield.
     if(h.isBoss){
         if(timeout){ejectMindControl();return;}   // the 60s timer just lets go of a boss
         const shotsPerSec=60/Math.max(5,p.atkSpeed),dps=p.damage*shotsPerSec*((p.projectileCount||1)+(p.splitChance||0)/50);
-        const dmg=h.maxHp*0.5+dps*4;
-        {   // Rip never kills a boss outright: it is left on 1 HP at the very least
-            const dealt=Math.min(dmg,h.hp-1);
-            h.hp-=dealt;
-            const healAmt=Math.max(1,Math.ceil(h.hp/h.maxHp*p.maxHp*0.25));
+        const dmg=(h.maxHp*(h.isMega?0.05:0.5)+dps*4)*0.9;   // v3.1: -10% damage, but Rip can now finish a boss off
+        {
+            const hpBefore=h.hp,dealt=Math.min(dmg,hpBefore),dead=dmg>=hpBefore;
+            h.hp=dead?0:hpBefore-dmg;
+            const healAmt=Math.max(1,Math.ceil((dead?hpBefore:h.hp)/h.maxHp*p.maxHp*0.25));
             popup(h.x,h.y-70,'☠ RIP -'+Math.floor(dealt),'#ff0044',140);addRing(h.x,h.y,150,18,'#ff0044',5);fxBurst(h.x,h.y,24,'#ff3366',3,11,26,3);fxShake(12);
             const sv=state.mindControl.savedHp;
             ejectMindControl();
             const tot=sv+healAmt,over=Math.max(0,tot-p.maxHp);
             p.hp=Math.min(p.maxHp,tot);
             if(over>0){p.shield=(p.shield||0)+over;popup(p.x,p.y-90,`🛡+${Math.floor(over)} SHIELD`,'#ffdd00',140);}
-            if(h===state.boss)updateBossBar();
+            if(dead)killEnemy(h,-1);   // v3.1: a Rip that kills a boss pays out like a normal boss kill (XP, score, coins, brains)
+            else if(h===state.boss)updateBossBar();
             updateHUD();
             return;
         }
@@ -7553,7 +7579,7 @@ function mcTimerText(){
     tl.innerText=secsLeft+'s'+(mc.shellMax>0?'  🛡'+Math.max(0,Math.round(mc.shell/mc.shellMax*100))+'%':'');
     tl.style.color=secsLeft<=10?'#ff4444':'#cc88ff';
 }
-function damagePlayer(amt,ifr){   // ifr = i-frames granted by this hit (default 65)
+function damagePlayer(amt,ifr){   // ifr = i-frames granted by this hit (default PLAYER_IFRAMES = 30)
     if(state.mindControl.active){
         const mh=state.mindControl.host,mc=state.mindControl;
         if(mh.isBoss){   // boss host: a 24%-of-max-HP possession shell soaks hits first, and the rest is taken at 2% max HP per heart (was 3%)
@@ -7570,9 +7596,9 @@ function damagePlayer(amt,ifr){   // ifr = i-frames granted by this hit (default
     if(state.player.shield>0){
         const absorbed=Math.min(state.player.shield,amt);
         state.player.shield-=absorbed;amt-=absorbed;
-        if(amt<=0){state.player.invul=ifr||65;updateHUD();return;}
+        if(amt<=0){state.player.invul=ifr||PLAYER_IFRAMES;updateHUD();return;}
     }
-    state.player.hp-=amt;state.player.invul=ifr||65;fxShake(7);fxFlash('#ff0000',0.18,8);
+    state.player.hp-=amt;state.player.invul=ifr||PLAYER_IFRAMES;fxShake(7);fxFlash('#ff0000',0.18,8);
     popup(state.player.x,state.player.y-44,'-'+amt,'#ff5577',55);
     updateHUD();
     if(state.player.hp<=0){
@@ -7824,7 +7850,7 @@ function gameStep(){
                 spawnBlood(pt.x+(Math.random()-.5)*20,pt.y+(Math.random()-.5)*20,6);
                 popup(pt.x+(Math.random()-.5)*25,pt.y-15,`-${Math.floor(dmg)}`,'#ff6600');
                 state.pounce.damageTick=14;
-                {const hl=dealt*0.04;   // FEAST heals 4% of the damage each bite actually deals
+                {const hl=dealt*0.09;   // FEAST heals 9% of the damage each bite actually deals (v3.1, was 4%)
                  if(hl>0&&state.player.hp<state.player.maxHp){state.player.hp=Math.min(state.player.maxHp,state.player.hp+hl);popup(pt.x+(Math.random()-.5)*20,pt.y-30,'+'+Math.max(1,Math.round(hl))+' ❤','#ff4444',60);updateHUD();}}
                 if(pt.isBoss)updateBossBar();
             }
@@ -7982,14 +8008,14 @@ function gameStep(){
         // Move toward current target
         if(pd.targetIdx<pd.targets.length){
             const e=pd.targets[pd.targetIdx];
-            if(!e||e.hp<=0||!inArena(e)){pd.targetIdx++;} // skip dead enemies and anything that left the arena
+            if(!e||e.hp<=0||!inArena(e)||e===pd.last){pd.targetIdx++;} // skip dead enemies, anything that left the arena and (v3.1) the enemy we just hit
             else {
                 const dx=e.x-state.player.x,dy=e.y-state.player.y;
                 const dist=Math.sqrt(dx*dx+dy*dy)||1;
                 if(dist<=DASH_SPEED+4){
                     // Close enough — hit the enemy
                     state.player.x=e.x;state.player.y=e.y;state.player.invul=15;
-                    pd.targetIdx++;
+                    pd.targetIdx++;pd.last=e;
                     const dmg=pd.dmg;e.hp=Math.max(0,e.hp-dmg);
                     spawnBlood(e.x,e.y,10);
                     popup(e.x,e.y-20,`🥒 -${Math.floor(dmg)}`,'#44cc00',120);
@@ -8203,7 +8229,7 @@ function gameStep(){
                 else if(b.pierce>0){b.pierce--;(b.hitSet||(b.hitSet=new Set())).add(e);}
                 else state.bullets.splice(bi,1);
                 spawnBlood(e.x,e.y,4);
-                if(b.glob)globStick(e,b);
+                if(b.glob){globStick(e,b);prionApply(e);}   // v3.1: every glob hit infects with Prion
                 if(b.mini)fxBurst(e.x,e.y,4,'#ffcc66',2,8,14,2,{g:0.12});   // minigun impact sparks
                 if(b instanceof IcicleProjectile){e.brittle=state.frameCount+420;state.brittleOn=true;if(!e.isBoss){e.stunned=Math.max(e.stunned,180);popup(e.x,e.y-20,'❄ FROZEN!','#aaeeff');}}   // v2.4: icicles leave a BRITTLE mark (7s)
                 if(b.word){e.stunned=Math.max(e.stunned||0,30);popup(e.x,e.y-20,b.word,'#cc44ff',60);}
@@ -8236,7 +8262,7 @@ function gameStep(){
                     else if(b.pierce>0){b.pierce--;(b.hitSet||(b.hitSet=new Set())).add(state.boss);}
                     else state.bullets.splice(bi,1);
                     spawnBlood(state.boss.x,state.boss.y,5);
-                    if(b.glob)globStick(state.boss,b);
+                    if(b.glob){globStick(state.boss,b);prionApply(state.boss);}
                     if(state.boss.hp<=0){killEnemy(state.boss,-1);}else updateBossBar();break;
                 }
             }
@@ -9060,7 +9086,7 @@ function spawnBoss(){
 
 // ── UI ──
 let previousScreen=null;
-function showScreen(id){previousScreen=state.screen;state.screen='OVERLAY';document.querySelectorAll('.ui-layer').forEach(el=>el.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function showScreen(id){document.body.classList.add('ovl-open');previousScreen=state.screen;state.screen='OVERLAY';document.querySelectorAll('.ui-layer').forEach(el=>el.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
 function showInfoTab(t){
     ['upgrades','enemies','abilities','items','changelog'].forEach(k=>{
         const b=document.getElementById('infoTab_'+k),p=document.getElementById('infoPanel_'+k);
@@ -9070,6 +9096,7 @@ function showInfoTab(t){
 }
 function openInfo(t){showScreen('infoScreen');showInfoTab(t||'upgrades');}
 function closeOverlay(){
+    document.body.classList.remove('ovl-open');
     ['settingsScreen','infoScreen','shopScreen'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
     if(previousScreen==='MENU'||!state.player){document.getElementById('mainMenu').classList.remove('hidden');state.screen='MENU';}
     else{document.getElementById('pauseMenu').classList.remove('hidden');renderPauseUpgrades();state.screen='PAUSED';const ey=document.getElementById('eyeToggle');if(ey)ey.style.display='block';updateHUD();}
@@ -9205,11 +9232,11 @@ function initEnemyCatalogue(){
         const card=document.createElement('div');card.className='char-info-card';card.style.gridColumn='1/-1';card.style.borderColor='#ff2a6d';
         card.innerHTML=`
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;border-bottom:1px solid rgba(255,42,109,0.4);padding-bottom:6px">
-                <span style="font-size:1.9rem;line-height:1;width:38px;text-align:center">👹</span>
+                <span style="font-size:1.9rem;line-height:1;width:38px;text-align:center">😈</span>
                 <div style="min-width:0"><div style="font-size:10px;font-weight:bold;color:#ff2a6d">👑 MEGA BOSS — THE CHAOS WARDEN</div>
                 <div style="font-size:6px;color:#8a8aa8;margin-top:3px">After every 5th normal boss you kill</div></div>
             </div>
-            <div style="font-size:7px;color:#bbb;line-height:1.7;margin-bottom:5px">Once you have killed 5 normal bosses (then 10, 15…), ALL spawning stops (regular enemies and the normal boss timer). Kill everything left on the field and the Warden drops in — but ONLY then. The one exception is a mind-controlled regular (non-boss) unit ; if the last enemy is the boss you are possessing, Noglin is thrown off it so you must kill it first. HP = (7000 + 1600 × level) × difficulty × √boss multiplier, +25% per previous Mega Boss. It is immune to mind control, stun, fear and confusion, and cannot be pounced. Three phases (66% / 33% HP): attacks get faster and new ones unlock. Regular enemies and bosses come back when it dies.</div>
+            <div style="font-size:7px;color:#bbb;line-height:1.7;margin-bottom:5px">Once you have killed 5 normal bosses (then 10, 15…), ALL spawning stops (regular enemies and the normal boss timer). Kill everything left on the field and the Warden (a 😈) drops in — but ONLY then. The one exception is a mind-controlled regular (non-boss) unit; if the last enemy is the boss you are possessing, Noglin is thrown off it so you must kill it first. HP = (7000 + 1600 × level) × difficulty × √boss multiplier, +25% per previous Mega Boss. It is immune to stun, fear and confusion, but NOT to the rest: Noglin can latch it once it has landed (the latch lasts 10 seconds at most and the Warden stops attacking while you pilot it; Rip hits it for 0.9 × (5% of its max HP + 4 × your DPS)), Zanther can pounce it, and Prion hurts it as hard as any boss (0.6% max HP per tick). Three phases (66% / 33% HP): attacks get faster and new ones unlock. Regular enemies and bosses come back when it dies.</div>
             <div class="ability-row"><span class="ability-key" style="color:#ff44cc">Spiral</span><span class="ability-desc">Rotating bullet arms that reverse mid-attack.</span></div>
             <div class="ability-row"><span class="ability-key" style="color:#ffaa00">Aimed Fan</span><span class="ability-desc">Alternating fans of fast bullets aimed at you, with recoil.</span></div>
             <div class="ability-row"><span class="ability-key" style="color:#ffcc00">Jump Slam</span><span class="ability-desc">Leaps up, a landing marker tracks you then LOCKS; crater shockwave plus bullet rings.</span></div>
@@ -9264,15 +9291,15 @@ function initInfoScreen(){
         {emoji:'👹',name:'Noglin',color:'#ff00ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
             AB('SPACE — Latch',`Fire a latch toward your cursor. Hit an enemy to mind control it, piloting its body with its own speed, health and projectiles. The host dies after 3600 ticks (60 s); against a Mega Boss the latch is released after 600 ticks (10 s). You can carry a host, a boss included, into the Mega Boss fight: once the Mega Boss is out, a Rip or the timer running out (or the host being killed) destroys it instantly with no XP, score, brains, boss kill or boss multiplier. While latched you gain 1 brain every 300 ticks (5 s).`,`none (the host fights with its own attacks)`,`20 s (1200 ticks), paused while you control a host`),
             AB('[MC] SPACE — Host special',`Changes with the enemy you control; every host type and its special is listed in the ENEMY CATALOGUE (the Summoner's Summon Guards calls 8 stabbing Guards 🤺 to fight beside you). Boss hosts resist control-break with a possession shell of 24% of their max HP plus 2% of their max HP per hit, move faster, and have a unique special per boss pattern.`,`see the ENEMY CATALOGUE`,`set by the host type`),
-            AB('[MC] R — Rip',`Kill the controlled enemy instantly and escape with a heal (overheal becomes a shield). On a boss it does not kill: it deals 50% of the boss's max HP + 4 × your DPS, never reducing it below 1 HP, then ejects you. There is no delatch: Rip, lose the host, or wait for the timer.`,`regular enemy: its current HP | boss: 0.5 × max HP + 4 × DPS (leaves at least 1 HP)`,`none (ends the possession; the Latch cooldown then resumes)`),
-            AB('R — Liquification / Solidification',`A toggle. Liquification (default) fires your normal projectiles. Solidification needs at least 1 brain: every attack consumes 1 brain and every projectile of that attack becomes a pink <b>Glob</b> (Splitter projectiles are globs too and consume nothing). It switches back to Liquification when your brains reach 0. Every kill drops 1 brain (a boss drops 3). Globs travel at 1.5× speed, stick to the enemy for 480 ticks and pile up; enemies with globs near each other are linked by strands.`,`glob = 1.25 × bullet damage × (1 + 0.04 × globs stuck on the target, counting at most 10) × Brittle`,`none (toggle)`),
+            AB('[MC] R — Rip',`Kill the controlled enemy instantly and escape with a heal (overheal becomes a shield). On a boss it deals 90% of (50% of the boss's max HP (5% on a Mega Boss) + 4 × your DPS), which can kill it (a kill pays out like a normal boss kill), then ejects you. There is no delatch: Rip, lose the host, or wait for the timer.`,`regular enemy: its current HP | boss: 0.9 × (0.5 × max HP + 4 × DPS), can kill | Mega Boss: 0.5 becomes 0.05`,`none (ends the possession; the Latch cooldown then resumes)`),
+            AB('R — Liquification / Solidification',`A toggle. Liquification (default) fires your normal projectiles. Solidification needs at least 1 brain: every attack consumes 1 brain and every projectile of that attack becomes a pink <b>Glob</b> (Splitter projectiles are globs too and consume nothing). It switches back to Liquification when your brains reach 0. Every kill drops 1 brain (a boss drops 3). Globs travel at 1.5× speed, infect every enemy they hit with Prion, stick to it for 480 ticks and pile up (critical globs pierce 3 extra enemies); enemies with globs near each other are linked by strands.`,`glob = 1.75 × bullet damage × (1 + 0.04 × globs stuck on the target, counting at most 10) × Brittle`,`none (toggle)`),
         ]},
         {emoji:'⚡',name:'Pikachu',color:'#ffff00',stats:'Speed: Very Fast | HP: 200 | Regen: 4/s',abilities:[
             AB('SPACE — Thunderbolt',`Chain lightning through up to 20 enemies, each link dealing 5% less than the last. Each hit stuns.`,`hit number i (starting at 0): 7 × D × 0.95<sup>i</sup> × Brittle | Stun: 130 ticks (40 on bosses)`,`14 s (840 ticks)`),
             AB('R — Volt Tackle',`Dash through the arena in a piercing lightning dash (42 px per tick). It locks onto an enemy (steering 0.1 rad per tick for the first 32 ticks); in Cursor targeting it dashes to the cursor point (180–900 px). Enemies on the path are knocked aside 70 px and chain lightning to the 2 nearest unhit enemies. You finish with a Thunderclap, and the path stays electrified.`,`path: 8 × D, Stun 140 ticks (45 bosses) | chain: 4 × D, Stun 80 (20 bosses) | Thunderclap (300 px, +40 px vs bosses): 7.2 × D, Stun 120 (40 bosses) | electrified path: 210 ticks (3.5 s), every 12 ticks 1.6 × D to anything within 70 px of it, Stun 20 ticks`,`10 s (600 ticks), paused while dashing`),
         ]},
         {emoji:'🐯',name:'Zanther',color:'#ff9900',stats:'Speed: Medium | HP: 250 | Regen: 4/s',abilities:[
-            AB('SPACE — Pounce',`Leap onto the nearest enemy and feast for up to 600 ticks (10 s), biting every 14 ticks. You are no longer immune while feasting: you take 30% less damage (added on top of Armour and not limited by its 60% cap; the top-corner armour readout updates and turns orange), and every bite heals you for 4% of the damage it dealt. All other enemies flee in terror. Hold to keep feasting or press SPACE to release. When the victim dies with time left you leap to another enemy; when nobody is in reach, Frenzy starts: 120 ticks (2 s) of 5× damage and 4× attack rate.`,`per bite: max(max(5, D), max HP × 6%) × Brittle, healing you 4% of the damage dealt (capped by the victim's remaining HP) | bosses: 1.8% | Mega Bosses: 0.6%`,`25 s (1500 ticks), paused while feasting`),
+            AB('SPACE — Pounce',`Leap onto the nearest enemy and feast for up to 600 ticks (10 s), biting every 14 ticks. You are no longer immune while feasting: you take 30% less damage (added on top of Armour and not limited by its 60% cap; the top-corner armour readout updates and turns orange), and every bite heals you for 9% of the damage it dealt. All other enemies flee in terror. Hold to keep feasting or press SPACE to release. When the victim dies with time left you leap to another enemy; when nobody is in reach, Frenzy starts: 120 ticks (2 s) of 5× damage and 4× attack rate.`,`per bite: max(max(5, D), max HP × 6%) × Brittle, healing you 9% of the damage dealt (capped by the victim's remaining HP) | bosses: 1.8% | Mega Bosses: 0.6%`,`25 s (1500 ticks), paused while feasting`),
             AB('R — Fury Swipes',`An AoE flurry: three waves of claw swipes (ticks 0, 8 and 16) hit every enemy within 250 px and leave them <b>Bleeding</b>.`,`per wave: max(4 × D, 5% of max HP) | bosses: 0.6% | Bleed: see Status Effects`,`15 s (900 ticks)`),
         ]},
         {emoji:'🐱',name:'Vitru',color:'#00ff88',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
@@ -9289,7 +9316,7 @@ function initInfoScreen(){
             AB('R — WD Swap',`Switch between Hyperion, Dark Claymore and Terminator. Each weapon auto-casts its ability every 600 ticks (10 s), the first at 420 ticks; each kill shortens that timer by 30 ticks.`,`none`,`1 s (60 ticks)`),
             AB('Hyperion',`Melee (combo damage × 0.6). <b>MP 0+</b> Giant Sword Beam. <b>3+</b> Teleport Slash into an enemy (50 ticks of invulnerability). <b>6+</b> the slash explodes on impact and the next auto-cast comes 100 ticks sooner. <b>9+</b> the slash heals you 30 HP and gives a shield of 50 HP that melts over 240 ticks.`,`Beam (70 px wide): max(6.5 × D, 6% of max HP) (bosses 0.6%) | Slash: target max(10 × D, 7% max HP) (bosses 0.9%), enemies within 140 px of it 5 × D | Explosion (210 px): 5.5 × D + 2.8% max HP (bosses 0.3%)`,`auto-cast every 600 ticks (10 s)`),
             AB('Dark Claymore',`Slow heavy melee (combo damage × 1.6, attack cooldown × 1.5). <b>MP 0–2</b> Heavy Cleave. <b>3+</b> Claymore Combo: 3 hits, then a dropped sword at your cursor 40 ticks later that slams down after 30 more ticks, stunning regular enemies 60 ticks. <b>6+</b> every sword hit splashes 25% damage (115 px, up to 8 enemies). <b>9+</b> 50% splash (170 px) and ×1.6 / ×1.35 area damage and radius on abilities. Below MP 6 the splash is 10% (65 px).`,`Cleave (130 px, delay 22 ticks): target max(13 × D, 8.5% max HP) (bosses 0.9%), others 4 × D | Combo hit (120 px): 3.6 × D + 1.5% max HP (bosses 0.15%) | Slam (220 px): max(6.5 × D, 3.5% max HP) (bosses 0.35%)`,`auto-cast every 600 ticks (10 s)`),
-            AB('Terminator',`Bow: fires 3 arrows per volley (centre arrow 70% of the volley damage, each side arrow 15%), speed 16 × 1.3, pierce 3. <b>MP 3+</b> arrows ignite for 300 ticks. <b>6+</b> the first enemy hit explodes (120 px). <b>9+</b> every 4th volley adds a beam. The auto-cast is an Arrow Storm: 12 arrows over 36 ticks with the same tier effects.`,`volley: 2.1 × D total | explosion: 0.55 × arrow damage | beam: max(7 × D, 1.5% max HP) | Arrow Storm: 3-arrow fan of 1.2 × D total each, 12 times`,`auto-cast every 600 ticks (10 s)`),
+            AB('Terminator',`Bow: fires 3 arrows per volley (centre arrow 70% of the volley damage, each side arrow 15%), speed 16 × 1.3, pierce 3. Arrows no longer burn (removed in v3.1). <b>MP 6+</b> the first enemy hit explodes (120 px). <b>9+</b> every 4th volley adds a beam. The auto-cast is an Arrow Storm: 12 arrows over 36 ticks with the same tier effects.`,`volley: 2.1 × D total | explosion: 0.55 × arrow damage | beam: max(7 × D, 1.5% max HP) | Arrow Storm: 3-arrow fan of 1.2 × D total each, 12 times`,`auto-cast every 600 ticks (10 s)`),
         ]},
         {id:'obsessed',emoji:'🤩',name:'The Obsessed',color:'#ffd84a',stats:'Speed: Medium-Fast | HP: 250 | Regen: 4/s',abilities:[
             AB('SPACE — Kamen Rider Kick',`Stand still for 36 ticks (0.6 s), then dash at your strongest enemy (8–26 ticks of flight). Hits everything within 48 px of the path once, and everything within 170 px of the landing. Switches SPACE to Assault Boost.`,`path: max(3 × D, 3.5% max HP) (bosses 0.4%) | landing: max(4.5 × D, 6% max HP) (bosses 0.6%)`,`none between chain steps; chain resets after 420 ticks idle`),
@@ -9298,7 +9325,7 @@ function initInfoScreen(){
             AB('R — Viral Obsession Dance',`Dance for 170 ticks; every 10 ticks during the first 150 ticks (15 pulses) it hits everything within 330 px. You can keep moving and shooting.`,`per pulse: max(2.6 × D, 3% max HP) (bosses 0.3%)`,`15 s (900 ticks)`),
         ]},
         {emoji:'🐕',name:'Broke Shiba',color:'#ffbbbb',stats:'Speed: Medium | HP: 300 | Regen: 4/s',abilities:[
-            AB('SPACE — 50 Bucks',`Throw a homing coin (300 ticks, 28 px per tick, can never leave the arena). It ricochets enemy, then Shiba, then enemy: each bounce off you drops an XP orb (60), heals you for 4% of your max HP and makes the coin hit 25% harder. When its 300 ticks run out it explodes into 3 XP orbs of 10 (30 XP) and 10 Chaos Coins (x1.25 with Blade of Greed).`,`first hit: 2.5 × D, ×1.25 after every bounce off Shiba | splash: 20% of the hit damage split between enemies within 170 px`,`15 s (900 ticks), paused while the coin is out`),
+            AB('SPACE — 50 Bucks',`Throw a homing coin (300 ticks, 28 px per tick, can never leave the arena). It ricochets enemy, then Shiba, then enemy: each bounce off you drops an XP orb (60), heals you for 2% of your max HP and makes the coin hit 25% harder. The coin can hit at most 4 times per second (one hit every 15 ticks). When its 300 ticks run out it explodes into 3 XP orbs of 10 (30 XP) and 10 Chaos Coins (x1.25 with Blade of Greed).`,`first hit: 1.8 × D, ×1.25 after every bounce off Shiba | splash: 20% of the hit damage split between enemies within 170 px`,`15 s (900 ticks), paused while the coin is out`),
             AB('R — Sad Whimper',`Everything within 420 px flees and drops XP orbs out of guilt (2 orbs of 60 XP each; bosses drop 4 orbs of 200 XP). Works on bosses.`,`none`,`20 s (1200 ticks)`),
         ]},
         {emoji:'☃️',name:'Snowman',color:'#88eeff',stats:'Speed: Slow | HP: 500 | Regen: 4/s',abilities:[
@@ -9310,8 +9337,8 @@ function initInfoScreen(){
             AB('R — 360-No-Scope',`Up to three tracking lines: AIM follows your cursor exactly, STRONG tracks the highest-HP enemy and FAR the furthest one (always two different enemies, re-picked live). Tracking lasts 34 ticks, then the lines lock (press R again to lock early) and 20 ticks later an instant piercing beam fires along each line (12 ticks of flash).`,`AIM: regular enemies 180 × D, bosses 18 × D | STRONG and FAR: regular enemies 120 × D, bosses 12 × D | all × Brittle`,`20 s (1200 ticks), paused while aiming`),
         ]},
         {id:'pickle',emoji:'🥒',name:'Pickle',color:'#44cc00',stats:'Speed: Medium | HP: 300 | Regen: 4/s',abilities:[
-            AB('SPACE — Brine Burst',`Explode in a cloud of brine, <b>Poisoning</b> every enemy within 460 px for 420 ticks (7 s) and Stunning regular enemies for 60 ticks. Re-hits refresh the timer.`,`Poison: see Status Effects`,`15 s (900 ticks)`),
-            AB('R — Pickle Dash',`Become Tiny Pickle Rick and dash through up to 8 enemies in sequence, Poisoning each for 360 ticks, then take one extra dash to the most isolated spot in the arena with a victory burst.`,`3 × D per enemy dashed through`,`20 s (1200 ticks), paused while dashing`),
+            AB('SPACE — Brine Burst',`Explode in a cloud of brine, <b>Poisoning</b> every enemy within 620 px for 420 ticks (7 s) and Stunning regular enemies for 60 ticks. Re-hits refresh the timer.`,`Poison: see Status Effects`,`15 s (900 ticks)`),
+            AB('R — Pickle Dash',`Become Tiny Pickle Rick and dash through 8 hits in sequence, Poisoning each target for 360 ticks. With 2 or more enemies in reach the dash cycles through the 8 nearest again, so an enemy can be hit twice as long as the hits are not back to back, then take one extra dash to the most isolated spot in the arena with a victory burst.`,`3 × D per enemy dashed through`,`20 s (1200 ticks), paused while dashing`),
         ]},
         {emoji:'💬',name:'BlahBlahBlah',color:'#cc44ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
             AB('SPACE — Word Barrage',`Three word-bullets every 3 ticks for 75 ticks (75 words in total), homing at 0.05 rad per tick, 70 ticks of life. Each word Stuns the enemy it hits for 30 ticks.`,`per word: 1.44 × D`,`15 s (900 ticks), paused while firing`),
@@ -9350,7 +9377,7 @@ function initInfoScreen(){
         ['Poison',`A tick every 30 ticks for 0.25 × (5 + DPS + 5% of the victim's max HP (Mega Bosses 1%)). Re-hits refresh the timer, never stack.`],
         ['Stun / Confusion',`A Stunned enemy cannot move or attack. A Confused enemy attacks other enemies. Where an ability gives a duration for bosses it is listed; otherwise bosses and Mega Bosses are not affected.`],
         ['Glob (Noglin)',`A pink brain projectile that sticks to its target for 480 ticks. Globs on a target: slow of min(55%, 7% × globs) (bosses ×0.5, Mega Bosses ×0.3), +4% glob damage per glob (max 10), and strands (420 ticks, at most 3 per enemy, 40 in total) that pull neighbours within 170 px together. When a strand stretches past 2.2 × its length or one end dies, it snaps: the surviving enemies are yanked to its midpoint over 8 ticks, take max(10 × D, 12% max HP) (bosses 1.5%, Mega Bosses 0.6%) and are Stunned for 70 ticks (not bosses, which are not moved).`],
-        ['Prion (Noglin)',`300 ticks, every 30 ticks it deals 0.8 × DPS + 4% max HP (bosses 0.6%, Mega Bosses 0.2%).`],
+        ['Prion (Noglin)',`300 ticks, every 30 ticks it deals 0.8 × DPS + 4% max HP (bosses and Mega Bosses 0.6%: Mega Bosses are no longer resistant).`],
         ['Cooldowns',`The base cooldown is listed. Readiness upgrades shorten it down to a minimum of 360 ticks (6 s). "Paused" means the cooldown only starts once the effect is over.`],
         ['Ultimate Charge',`The ultimate (F) is ready at 100 charge: +0.018 per tick passively, +0.8 per kill (+1.6 for tough enemies), +20 per boss kill.`],
     ];
