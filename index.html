@@ -375,11 +375,13 @@
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shiba, 50 Bucks</b> nerfed: first-hit damage 2.5 × D → 1.8 × D, and each bounce heals 2% of max HP (was 4%). New cap: the coin hits at most 4 times per second (one hit every 15 ticks).</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Pickle Dash</b> can hit the same enemy twice as long as the hits are not back to back: with 2 or more enemies in reach it always makes 8 hits, cycling through the 8 nearest.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Zanther's Pounce</b> heal 4% → 9% of the damage each bite deals. <b>Brine Burst</b> radius 460 → 620 px.</div>
-                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: Brain Overload's explosion doubled (each brain-glob now deals max(5 × D, 3% max HP), bosses 0.6%, mega bosses 0.24%) and brain Globs deal 1.75 × bullet damage (was 1.25 ×). The ABILITIES tab has the updated numbers.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: Brain Overload's explosion doubled (each brain-glob now deals max(5 × D, 3% max HP), bosses and mega bosses 0.6%; each pumped brain hits a Mega Boss for max(80 × D, 5% of its max HP), up from max(40 × D, 1.2%)) and brain Globs deal 1.75 × bullet damage (was 1.25 ×). The ABILITIES tab has the updated numbers.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Damage balance</b>: the invincibility after you take a hit is now 30 ticks (0.5 s, was 65 ticks / about 1.1 s), and to balance it every enemy hit deals half as much damage (enemy damage multiplier x0.5 on top of the existing level scaling and Armour; a hit still deals at least 1 HP). Abilities that grant their own invulnerability are unchanged.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: brain Globs now infect everything they hit with Prion, and critical globs pierce 3 extra enemies. Rip does 10% less damage to bosses (0.9 × (0.5 × max HP + 4 × DPS)) but can now kill them, paying out like a normal boss kill. The Guards are drawn in bright silver so they stand out from the arena.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Mega Boss</b>: new model (😈); no targeting lines or telegraphs while you pilot it with Noglin; Prion hurts it as hard as other bosses (0.6% max HP per tick, was 0.2%); Rip on a Mega Boss deals 5% max HP instead of 50% so the new Rip kill can't melt it. The Chaos Warden description in the Enemy catalogue is rewritten to match.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Lightning Rod</b>: each chain link jumps at most 300 px. The boss bar is hidden while Settings, Info or the Shop are open.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Prion</b> now spreads: on every Prion damage tick (every 30 ticks) it has a 20% chance to infect the 4 nearest un-infected enemies within 250 px, each with a fresh 300-tick Prion.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin vs the Mega Boss</b>: Brain Overload hits harder: each pumped brain deals max(80 × D, 5% of its max HP) to a Mega Boss (was max(40 × D, 1.2%)) and the death burst deals max(10 × D, 0.6%) per glob (was max(5 × D, 0.24%)). While you pilot a Mega Boss, SPACE is renamed <b>Struggle</b>: it deals max(3 × D, 0.4% of its max HP) to the Mega Boss with a 3 second cooldown.</div>
                 <div style="color:#ffd700;font-size:10px;margin:10px 0 6px">v3.0</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Chaos Coins (¢)</b>: a new saved currency. Regular enemy 1¢, heavy enemy (HP multiplier 2 or more) 2¢, Boss 25¢, Mega Boss 60¢, and every level gained pays 4 + the level you reach. Your wallet shows under the level counter and on the main menu, and the game-over screen lists what the run earned.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shop</b> (main menu): buy items once with ¢, keep them forever and equip up to 3 for the next run. Each has its own hand-drawn sprite; items are only shown in the Shop, the Info screen and a small icon row in the HUD, never on your character. Full numbers are in the <b>ITEMS</b> tab.</div>
@@ -1391,7 +1393,7 @@ function deathFx(e){
 //  ULTIMATES (v1.2) — press F when the meter is full
 // ═══════════════════════════════════════════════════
 const ULT_INFO={
-    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). After a 30-tick wind-up, one brain is consumed every 20 ticks (3 per second) and pumped into the host, which swells with every brain while every enemy within 600 px flees in terror. Each brain deals max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP, mega bosses: 1.2%, both with the 40 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies it balloons for 40 ticks and pops, and every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(5 × D, 3% of max HP) (bosses 0.6%, mega bosses 0.24%) and infecting its target with Prion. If the host survives, it deflates over 24 ticks and is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses and mega bosses 0.6%) every 30 ticks. Cooldown: ultimate charge (100%).'},
+    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). After a 30-tick wind-up, one brain is consumed every 20 ticks (3 per second) and pumped into the host, which swells with every brain while every enemy within 600 px flees in terror. Each brain deals max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP with a 40 × D floor; mega bosses: 5% of max HP with an 80 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies it balloons for 40 ticks and pops, and every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(5 × D, 3% of max HP) (bosses 0.6%; mega bosses max(10 × D, 0.6% of max HP)) and infecting its target with Prion. If the host survives, it deflates over 24 ticks and is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses and mega bosses 0.6%) every 30 ticks. Cooldown: ultimate charge (100%).'},
     pikachu:     {name:'ELECTROBALL',       color:'#ffee33',icon:'🔮',dur:480,invul:60,desc:`Launch a slow electroball that drifts after your cursor for 480 ticks (8 s) and zaps every 15 ticks. Each strike hits the nearest enemy within 430 px, then chains to the nearest unhit enemy anywhere, up to 20 enemies per strike, and Stuns regular enemies for 30 ticks. 60 ticks of invulnerability on cast.<div class="ab-f"><b>Damage:</b> link k (starting at 0): max(3.5 × D × 0.95<sup>k</sup> × Brittle, 5% of max HP) | bosses and Mega Bosses: 0.4% instead of 5%</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     tiger:       {name:'APEX FRENZY',       color:'#ff9900',icon:'🐯',dur:420,desc:`420 ticks (7 s) of rage: 2.3× speed, invulnerable, regular attacks paused, and you heal 50 HP every 70 ticks. Triple-claw volleys every 6 ticks hit everything within 210 px.<div class="ab-f"><b>Damage:</b> per volley: max(2 × D, 3.2% max HP) | bosses and Mega Bosses: max(3.5 × D, 0.77% max HP)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     cat:         {name:'GLORP SINGULARITY', color:'#00ff88',icon:'🌀',dur:300,desc:`Tear open a black hole at your cursor for 300 ticks (5 s). Everything within 760 px is dragged in (bosses at 1.4 px per tick, others 4–11 px per tick) and Stunned. It detonates when it closes. Glorp cannot walk into the hole.<div class="ab-f"><b>Damage:</b> every 12 ticks within 115 px: max(2 × D, 6% max HP) | bosses: 0.8% | detonation within 380 px: 100% of max HP (bosses and Mega Bosses: 15%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
@@ -2315,7 +2317,7 @@ ULT_IMPL.noglin={
         const x=h.x,y=h.y,a0=Math.random()*6.2832;
         for(let k=0;k<3;k++){const a=a0+k*2.0944,r=300;fxSpark(x+Math.cos(a)*r,y+Math.sin(a)*r,-Math.cos(a)*r/12,-Math.sin(a)*r/12,12,6,'#ffffff',{ch:'🧠',trail:false,shrink:false,drag:1});}   // brains fly in and are pumped into the host
         fxBurst(x,y,6,'#ff66ff',2,7,16,2.4,{g:0.05});fxShake(4);addRing(x,y,(h.isBoss?70:40)*h._sc,10,'#ff88ff',3);
-        hiveHurt(h,0.25,0.03,0.012,p.damage*40,'🧠','#ff88ff');
+        hiveHurt(h,0.25,0.03,0.05,p.damage*(h.isMega?80:40),'🧠','#ff88ff');   // v3.1: Mega Boss pump 1.2% -> 5% of max HP per brain, floor 80 x D (the 40 x D floor used to dominate at low levels)
         if(h.hp<=0){   // the host balloons one last time, then pops
             d.pop={x:x,y:y,r:(h.isBoss?70:40)*h._sc};h._sc=0;d.fin=1;d.fl=40;
             fxFlash('#ff88dd',0.3,8);popup(x,y-60,'💥 OVERLOADED','#ffaaee',90);return;
@@ -4932,6 +4934,15 @@ function globStick(e,b){
 }
 // ── PRION: the 5 second damage-over-time Brain Overload leaves behind ──
 function prionApply(e){if(!e||e.hp<=0)return;e.prion={t:300,tick:0};state.prionOn=true;}
+const PRION_SPREAD_CHANCE=0.2,PRION_SPREAD_N=4,PRION_SPREAD_R=250;   // v3.1: on every Prion damage tick (every 30 ticks) a 20% chance to infect up to 4 un-infected enemies within 250 px
+function prionSpread(src,list){
+    const pool=[];
+    for(let i=0;i<list.length;i++){const o=list[i];if(o===src||o.hp<=0||o.prion||o.isHost||!inArena(o))continue;const d=(o.x-src.x)**2+(o.y-src.y)**2;if(d<PRION_SPREAD_R*PRION_SPREAD_R)pool.push({o:o,d:d});}
+    if(!pool.length)return;
+    pool.sort((a,b)=>a.d-b.d);
+    const n=Math.min(PRION_SPREAD_N,pool.length);
+    for(let i=0;i<n;i++){const o=pool[i].o;prionApply(o);const a=Math.atan2(o.y-src.y,o.x-src.x),dist=Math.sqrt(pool[i].d);fxSpark(src.x,src.y,Math.cos(a)*14,Math.sin(a)*14,Math.max(6,Math.min(24,dist/14)),5,'#d0509a',{ch:'🧠',trail:false,shrink:false,drag:1});fxBurst(o.x,o.y,4,'#d0509a',1,4,14,2.2,{trail:false});}
+}
 function prionTick(){
     if(!state.prionOn)return;
     const p=state.player;if(!p){state.prionOn=false;return;}
@@ -4941,7 +4952,7 @@ function prionTick(){
         if(e.hp<=0){e.prion=null;continue;}
         pr.t--;pr.tick++;
         if(state.frameCount%7===0)fxSpark(e.x+(Math.random()-.5)*18,e.y+(Math.random()-.5)*12,(Math.random()-.5)*0.8,-0.4-Math.random()*0.8,26,2.8,'#d0509a',{trail:false,g:0.04});
-        if(pr.tick>=30){pr.tick=0;hurtFlat(e,playerDps(p)*0.8+e.maxHp*(e.isBoss?0.006:0.04),'🧠','#d0509a');}
+        if(pr.tick>=30){pr.tick=0;hurtFlat(e,playerDps(p)*0.8+e.maxHp*(e.isBoss?0.006:0.04),'🧠','#d0509a');if(e.hp>0&&Math.random()<PRION_SPREAD_CHANCE)prionSpread(e,list);}
         if(e.hp>0){if(pr.t<=0)e.prion=null;else any=true;}
     }
     state.prionOn=any;
@@ -4958,7 +4969,7 @@ function brainBurst(x,y,n,p){
         const e=pool[i%pool.length],a=Math.atan2(e.y-y,e.x-x),dist=Math.hypot(e.x-x,e.y-y);
         fxSpark(x,y,Math.cos(a)*14,Math.sin(a)*14,Math.max(6,Math.min(30,dist/14)),6,'#fff',{ch:'🧠',trail:false,shrink:false,drag:1});
         globStick(e,{vx:Math.cos(a)*10,vy:Math.sin(a)*10});
-        hiveHurt(e,0.03,0.006,0.0024,p.damage*5,'🧠','#ff88ff');   // v3.1: doubled
+        hiveHurt(e,0.03,0.006,0.006,p.damage*(e.isMega?10:5),'🧠','#ff88ff');   // v3.1: doubled; Mega Boss 0.24% -> 0.6%, floor 10 x D   // v3.1: doubled
     }
     for(const e of pool)prionApply(e);
 }
@@ -6754,6 +6765,17 @@ function triggerMCAbility(key){
 
     if(key==='q'){
         if(cd.q>0)return;
+
+        // ── MEGA BOSS HOST → STRUGGLE (v3.1): a short-cooldown wrench that chips the Mega Boss you are riding ──
+        if(host.isMega){
+            const dmg=Math.max(p.damage*3,host.maxHp*0.004);
+            popup(host.x,host.y-90,'😣 STRUGGLE','#ff88ff',100);
+            state.mcRings.push({cx:host.x,cy:host.y,r:0,maxR:170,timer:14,maxTimer:14,color:'#ff66ff',lw:3});
+            fxBurst(host.x,host.y,12,'#ff88ff',2,8,18,2.4);fxShake(5);
+            hurtFlat(host,dmg,'💢','#ff88ff');
+            cd.q=180;
+            return;
+        }
 
         // ── GRUNT → FRENZY ──
         if(hostType==='grunt'){
@@ -9236,7 +9258,7 @@ function initEnemyCatalogue(){
                 <div style="min-width:0"><div style="font-size:10px;font-weight:bold;color:#ff2a6d">👑 MEGA BOSS — THE CHAOS WARDEN</div>
                 <div style="font-size:6px;color:#8a8aa8;margin-top:3px">After every 5th normal boss you kill</div></div>
             </div>
-            <div style="font-size:7px;color:#bbb;line-height:1.7;margin-bottom:5px">Once you have killed 5 normal bosses (then 10, 15…), ALL spawning stops (regular enemies and the normal boss timer). Kill everything left on the field and the Warden (a 😈) drops in — but ONLY then. The one exception is a mind-controlled regular (non-boss) unit; if the last enemy is the boss you are possessing, Noglin is thrown off it so you must kill it first. HP = (7000 + 1600 × level) × difficulty × √boss multiplier, +25% per previous Mega Boss. It is immune to stun, fear and confusion, but NOT to the rest: Noglin can latch it once it has landed (the latch lasts 10 seconds at most and the Warden stops attacking while you pilot it; Rip hits it for 0.9 × (5% of its max HP + 4 × your DPS)), Zanther can pounce it, and Prion hurts it as hard as any boss (0.6% max HP per tick). Three phases (66% / 33% HP): attacks get faster and new ones unlock. Regular enemies and bosses come back when it dies.</div>
+            <div style="font-size:7px;color:#bbb;line-height:1.7;margin-bottom:5px">Once you have killed 5 normal bosses (then 10, 15…), ALL spawning stops (regular enemies and the normal boss timer). Kill everything left on the field and the Warden (a 😈) drops in — but ONLY then. The one exception is a mind-controlled regular (non-boss) unit; if the last enemy is the boss you are possessing, Noglin is thrown off it so you must kill it first. HP = (7000 + 1600 × level) × difficulty × √boss multiplier, +25% per previous Mega Boss. It is immune to stun, fear and confusion, but NOT to the rest: Noglin can latch it once it has landed (the latch lasts 10 seconds at most and the Warden stops attacking while you pilot it; Rip hits it for 0.9 × (5% of its max HP + 4 × your DPS), and SPACE becomes Struggle, a small 0.4% max HP hit every 3 s), Zanther can pounce it, and Prion hurts it as hard as any boss (0.6% max HP per tick). Three phases (66% / 33% HP): attacks get faster and new ones unlock. Regular enemies and bosses come back when it dies.</div>
             <div class="ability-row"><span class="ability-key" style="color:#ff44cc">Spiral</span><span class="ability-desc">Rotating bullet arms that reverse mid-attack.</span></div>
             <div class="ability-row"><span class="ability-key" style="color:#ffaa00">Aimed Fan</span><span class="ability-desc">Alternating fans of fast bullets aimed at you, with recoil.</span></div>
             <div class="ability-row"><span class="ability-key" style="color:#ffcc00">Jump Slam</span><span class="ability-desc">Leaps up, a landing marker tracks you then LOCKS; crater shockwave plus bullet rings.</span></div>
@@ -9290,7 +9312,7 @@ function initInfoScreen(){
     const CHAR_INFO=[
         {emoji:'👹',name:'Noglin',color:'#ff00ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
             AB('SPACE — Latch',`Fire a latch toward your cursor. Hit an enemy to mind control it, piloting its body with its own speed, health and projectiles. The host dies after 3600 ticks (60 s); against a Mega Boss the latch is released after 600 ticks (10 s). You can carry a host, a boss included, into the Mega Boss fight: once the Mega Boss is out, a Rip or the timer running out (or the host being killed) destroys it instantly with no XP, score, brains, boss kill or boss multiplier. While latched you gain 1 brain every 300 ticks (5 s).`,`none (the host fights with its own attacks)`,`20 s (1200 ticks), paused while you control a host`),
-            AB('[MC] SPACE — Host special',`Changes with the enemy you control; every host type and its special is listed in the ENEMY CATALOGUE (the Summoner's Summon Guards calls 8 stabbing Guards 🤺 to fight beside you). Boss hosts resist control-break with a possession shell of 24% of their max HP plus 2% of their max HP per hit, move faster, and have a unique special per boss pattern.`,`see the ENEMY CATALOGUE`,`set by the host type`),
+            AB('[MC] SPACE — Host special',`Changes with the enemy you control; every host type and its special is listed in the ENEMY CATALOGUE (the Summoner's Summon Guards calls 8 stabbing Guards 🤺 to fight beside you). Boss hosts resist control-break with a possession shell of 24% of their max HP plus 2% of their max HP per hit, move faster, and have a unique special per boss pattern. On a Mega Boss the special is <b>Struggle</b>: it hurts the Mega Boss for max(3 × D, 0.4% of its max HP), every 3 seconds (180 ticks).`,`see the ENEMY CATALOGUE`,`set by the host type`),
             AB('[MC] R — Rip',`Kill the controlled enemy instantly and escape with a heal (overheal becomes a shield). On a boss it deals 90% of (50% of the boss's max HP (5% on a Mega Boss) + 4 × your DPS), which can kill it (a kill pays out like a normal boss kill), then ejects you. There is no delatch: Rip, lose the host, or wait for the timer.`,`regular enemy: its current HP | boss: 0.9 × (0.5 × max HP + 4 × DPS), can kill | Mega Boss: 0.5 becomes 0.05`,`none (ends the possession; the Latch cooldown then resumes)`),
             AB('R — Liquification / Solidification',`A toggle. Liquification (default) fires your normal projectiles. Solidification needs at least 1 brain: every attack consumes 1 brain and every projectile of that attack becomes a pink <b>Glob</b> (Splitter projectiles are globs too and consume nothing). It switches back to Liquification when your brains reach 0. Every kill drops 1 brain (a boss drops 3). Globs travel at 1.5× speed, infect every enemy they hit with Prion, stick to it for 480 ticks and pile up (critical globs pierce 3 extra enemies); enemies with globs near each other are linked by strands.`,`glob = 1.75 × bullet damage × (1 + 0.04 × globs stuck on the target, counting at most 10) × Brittle`,`none (toggle)`),
         ]},
@@ -9377,7 +9399,7 @@ function initInfoScreen(){
         ['Poison',`A tick every 30 ticks for 0.25 × (5 + DPS + 5% of the victim's max HP (Mega Bosses 1%)). Re-hits refresh the timer, never stack.`],
         ['Stun / Confusion',`A Stunned enemy cannot move or attack. A Confused enemy attacks other enemies. Where an ability gives a duration for bosses it is listed; otherwise bosses and Mega Bosses are not affected.`],
         ['Glob (Noglin)',`A pink brain projectile that sticks to its target for 480 ticks. Globs on a target: slow of min(55%, 7% × globs) (bosses ×0.5, Mega Bosses ×0.3), +4% glob damage per glob (max 10), and strands (420 ticks, at most 3 per enemy, 40 in total) that pull neighbours within 170 px together. When a strand stretches past 2.2 × its length or one end dies, it snaps: the surviving enemies are yanked to its midpoint over 8 ticks, take max(10 × D, 12% max HP) (bosses 1.5%, Mega Bosses 0.6%) and are Stunned for 70 ticks (not bosses, which are not moved).`],
-        ['Prion (Noglin)',`300 ticks, every 30 ticks it deals 0.8 × DPS + 4% max HP (bosses and Mega Bosses 0.6%: Mega Bosses are no longer resistant).`],
+        ['Prion (Noglin)',`300 ticks, every 30 ticks it deals 0.8 × DPS + 4% max HP (bosses and Mega Bosses 0.6%: Mega Bosses are no longer resistant). Every one of those ticks has a 20% chance to spread Prion to the 4 nearest un-infected enemies within 250 px (each gets the full 300 ticks).`],
         ['Cooldowns',`The base cooldown is listed. Readiness upgrades shorten it down to a minimum of 360 ticks (6 s). "Paused" means the cooldown only starts once the effect is over.`],
         ['Ultimate Charge',`The ultimate (F) is ready at 100 charge: +0.018 per tick passively, +0.8 per kill (+1.6 for tough enemies), +20 per boss kill.`],
     ];
@@ -9582,7 +9604,7 @@ function updateHUD(){
         if(state.mindControl&&state.mindControl.active&&charId==='noglin'){
             const host=state.mindControl.host;
             const hostType=host&&host.def?host.def.type:(host&&host.pattern)||'unknown';
-            const qLabel={grunt:'FRENZY',shooter:'VOLLEY',warlock:'SOUL VORTEX',tank:'SHOCKWAVE',brute:'HURL',speeder:'PHANTOM RUSH',bomber:'DETONATE',phantom:'HAUNT',healer:'LIFE DRAIN',sniper:'HEADSHOT',boar:'STAMPEDE',spider:'WEB BARRAGE',boss:'SPECIAL',turret:'TURRET OVERLOAD',charger:'CHARGE RAMPAGE',swarm:'SUMMON GUARDS',swirler:'DEATH SPIRAL',bursty:'BURST STORM',ghost:'PHANTOM STRIKES'}[hostType]||(host&&host.isBoss?(host.pattern||'RAMPAGE').toUpperCase():'MIND PULSE');
+            const qLabel=(host&&host.isMega)?'STRUGGLE':{grunt:'FRENZY',shooter:'VOLLEY',warlock:'SOUL VORTEX',tank:'SHOCKWAVE',brute:'HURL',speeder:'PHANTOM RUSH',bomber:'DETONATE',phantom:'HAUNT',healer:'LIFE DRAIN',sniper:'HEADSHOT',boar:'STAMPEDE',spider:'WEB BARRAGE',boss:'SPECIAL',turret:'TURRET OVERLOAD',charger:'CHARGE RAMPAGE',swarm:'SUMMON GUARDS',swirler:'DEATH SPIRAL',bursty:'BURST STORM',ghost:'PHANTOM STRIKES'}[hostType]||(host&&host.isBoss?(host.pattern||'RAMPAGE').toUpperCase():'MIND PULSE');
             const qCd=state.mcAbilityCooldowns?state.mcAbilityCooldowns.q||0:0;
             const qReady=qCd<=0;
             if(rows[0])rows[0].innerHTML=`${qLabel} [SPC]: <span style="color:${qReady?'#cc00ff':'#555'};font-weight:bold">${qReady?'READY':isPaused?'-':Math.ceil(qCd/60)+'s'}</span>`;
