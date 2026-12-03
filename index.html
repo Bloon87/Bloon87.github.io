@@ -370,7 +370,15 @@
             <div id="infoPanel_items" class="info-panel hidden"><div id="itemsInfoBody"></div></div>
             <div id="infoPanel_changelog" class="info-panel hidden">
 <div style="text-align:left;font-size:8px;line-height:2">
-                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v3.1 — Current</div>
+                <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v3.2 — Current</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>NEW: Commander 🪖</b> (a Snowman variant, unlocked with 200 total kills as Snowman). SPACE <b>Tower Deploy</b> cycles three roaming sidekicks with no cooldown: <b>Minigunner</b> (a shot every 0.12 s), <b>Military Base</b> (a Tank every 3 s that explodes on touch, plus missiles every 0.8 s; cannot be stunned or attacked) and <b>Phaser</b> (a purple beam that keeps getting stronger on the strongest enemy). Sidekicks dodge, are stunned for 0.75 s instead of dying (3 s stun cooldown) and scale with your level. R <b>Strength in Numbers</b> (25 s cooldown, 10 s): pistol with +55% damage and bigger bullets, +55% sidekick fire rate (yellow aura) and stun immunity. Ultimate <b>Final Wave</b> (12 s): all three towers at once, unstunnable, +75% (red aura); Strength in Numbers is put on hold until it ends.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Normal attacks</b>: the projectile trail now starts 0.1 s (6 ticks) after the shot spawns, so no more odd streak behind you.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Enemy damage</b> is back to what it was before v3.1 (×1, was ×0.5). The shorter 0.5 s i-frames from v3.1 stay.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Noglin</b>: Brain Overload consumes 10 brains per second (one every 6 ticks, was 3 per second). Brain projectiles are now a constant size (17, the starting size). Struggle cooldown 180 → 90 ticks (1.5 s). Boar Stampede and the Charger boss's Charge Rampage can be steered with your aim (cursor / joystick) during the dash, with an aim guide while ready.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• The 💥 emoji is gone from popups. Explosions (Bomber blasts, Commander's tank and missiles) now show real blast effects, and the rare fast, tough level 10+ enemy keeps its own sprite instead of turning into a 💥 emoji.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Enemy Strength multiplier</b>: the "HP MULT" counter is now <b>ENEMY STRENGTH</b> and multiplies the damage enemies deal to you as well as boss HP (damage × the multiplier, which grows +0.25 per boss kill, +0.4 on hard, cap ×6). The old stepped ×2 / ×3 boss-bullet bonus is replaced by this.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Character families</b>: like Vitru, characters with variants now sit under a family card with two variants each: <b>Bloon</b> (Snowman, Commander), <b>Coolioso</b> (Coolioioio, Skyblock Adict), <b>Ivan</b> (BlahBlahBlah, The Obsessed) and <b>Subaru</b> (Madness, Aura Monster).</div>
+                <div style="color:#ffd700;font-size:10px;margin:10px 0 6px">▶ v3.1</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Terminator</b> nerfed: arrows no longer ignite (the MP 3+ burn is gone, including the Arrow Storm). MP 6+ explosions and MP 9+ beams are unchanged.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Shiba, 50 Bucks</b> nerfed: first-hit damage 2.5 × D → 1.8 × D, and each bounce heals 2% of max HP (was 4%). New cap: the coin hits at most 4 times per second (one hit every 15 ticks).</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Pickle Dash</b> can hit the same enemy twice as long as the hits are not back to back: with 2 or more enemies in reach it always makes 8 hits, cycling through the 8 nearest.</div>
@@ -903,8 +911,8 @@ assets.subaru.src='subaru.png';   // drop subaru.png next to the game — until 
 
 // ── HEALTH (v1.6): HP is now a bar. 1 heart = 50 HP; enemy attacks hit harder the higher your level ──
 const HP_PER_HEART=50;
-const PLAYER_IFRAMES=30,ENEMY_DMG_MULT=0.5;   // v3.1: i-frames after a hit 65 -> 30 ticks (0.5 s), and every enemy hit deals half as much to balance it
-function enemyDmgScale(){return (1+Math.max(0,state.lvl-1)*0.06)*0.8*ENEMY_DMG_MULT;}   // v2.0: all enemy damage -20%; v3.1: x0.5
+const PLAYER_IFRAMES=30,ENEMY_DMG_MULT=1;   // v3.1: i-frames after a hit 65 -> 30 ticks (0.5 s). v3.2: enemy damage is back to its pre-v3.1 value (x1) while the shorter i-frames stay
+function enemyDmgScale(){return (1+Math.max(0,state.lvl-1)*0.06)*0.8*ENEMY_DMG_MULT*(state.bossMultiplier||1);}   // v2.0: all enemy damage -20%; v3.1: x0.5; v3.2: x1 again
 // ── CHARACTERS ──
 const CHARACTERS=[
     {id:'noglin',    name:"Noglin",       emoji:"👹", img:assets.noglin,   speed:9.5, hp:3, abilityColor:'#ff00ff', imgSize:88,
@@ -919,13 +927,15 @@ const CHARACTERS=[
      desc:"Arson Party",    abilityDesc:"SPC: Phirebranded Phoenix | R: Arson Party"},
     {id:'shiba',     name:"Broke Shiba",  emoji:"🐕",  img:assets.shibaHomeless, speed:8, hp:6, abilityColor:'#ffbbbb',
      desc:"50 Bucks",   abilityDesc:"SPC: 50 Bucks | R: Sad Whimper"},
-    {id:'snowman',   name:"Snowman",      emoji:"☃️", speed:6,   hp:10, abilityColor:'#88eeff',
+    {id:'snowman',   name:"Bloon",        variantName:"Snowman", emoji:"☃️", speed:6,   hp:10, abilityColor:'#88eeff',
      desc:"Blizzard",  abilityDesc:"SPC: Blizzard | R: Icicle Barrage"},
-    {id:'coolioioio',name:"Coolioioio",   emoji:"😎", img:assets.coolioso, speed:10.5, hp:5, abilityColor:'#ff44ff',
+    {id:'commander',name:"Commander",emoji:"🪖", variantOf:'snowman', unlockKey:'commanderUnlocked', unlockHint:()=>'Get 200 kills as Snowman ('+Math.min(200,saveData.snowmanKills||0)+'/200)', variantName:"Commander", speed:7.5, hp:7, abilityColor:'#8fbf4a',
+     desc:"Tower Defense", abilityDesc:"SPC: Tower Deploy | R: Strength in Numbers | F: Final Wave"},
+    {id:'coolioioio',name:"Coolioso",     variantName:"Coolioioio", emoji:"😎", img:assets.coolioso, speed:10.5, hp:5, abilityColor:'#ff44ff',
      desc:"Spinbot",       abilityDesc:"SPC: Spinbot 10/s | R: 360-No-Scope"},
     {id:'skyblock',name:"Skyblock Adict", emoji:"⛏️", variantOf:'coolioioio', unlockKey:'skyblockUnlocked', unlockHint:'Reach level 20 with Coolioioio', variantName:"Skyblock Adict", speed:9.5, hp:5, abilityColor:'#55ffff',
      desc:"God Potion", abilityDesc:"SPC: God Potion | R: WD Swap | F: Weapon Ultimate"},
-    {id:'blahblahblah',name:"BlahBlahBlah", emoji:"💬", speed:9, hp:5, abilityColor:'#cc44ff',
+    {id:'blahblahblah',name:"Ivan",       variantName:"BlahBlahBlah", emoji:"💬", speed:9, hp:5, abilityColor:'#cc44ff',
      desc:"Anime Nonsense", abilityDesc:"SPC: Word Barrage | R: Cringe Unskippable Monologue"},
     {id:'obsessed',name:"The Obsessed", emoji:"🤩", variantOf:'blahblahblah', unlockKey:'obsessedUnlocked', unlockHint:'Reach level 20 with BlahBlahBlah', variantName:"The Obsessed", speed:9.5, hp:5, abilityColor:'#ffd84a',
      desc:"Gates of Babylon", abilityDesc:"SPC: Rider Kick → Assault → Ea | R: Viral Dance | F: Gates of Babylon"},
@@ -937,7 +947,7 @@ const CHARACTERS=[
      desc:"Death Note",   abilityDesc:"SPC: Death Note | R: Justice Monologue"},
     {id:'femboy',    name:"Femboy",        emoji:"🎀", speed:11, hp:5, abilityColor:'#ff88cc', secret:true,
      desc:"Girly Pop",    abilityDesc:"SPC: Glitter Bomb | R: Twirl AOE"},
-    {id:'subaru',    name:"Subaru",        emoji:"🔄", img:assets.subaru, speed:10, hp:4, abilityColor:'#4488ff', secret:true,
+    {id:'subaru',    name:"Subaru",       variantName:"Madness", emoji:"🔄", img:assets.subaru, speed:10, hp:4, abilityColor:'#4488ff', secret:true,
      desc:"Return by Death", abilityDesc:"SPC: Return by Death | R: Unseen Hand"},
     {id:'auramonster',name:"Aura Monster",  emoji:"👹", img:assets.auramonster, variantOf:'subaru', unlockKey:'auraMonsterUnlocked',
      unlockHint:()=>'Die as Subaru 5 times ('+Math.min(5,saveData.subaruDeaths||0)+'/5)', variantName:"Aura Monster", speed:9.5, hp:5, abilityColor:'#9a5cff',
@@ -1266,7 +1276,8 @@ function timersTick(){
 const SPEECH_FRAMES=12+18+96+12;
 function speechAlpha(c){const e=c.maxTimer-c.timer;return Math.max(0,Math.min(1,e/12,c.timer/12));}
 function speechReveal(c,i){return Math.max(0,Math.min(1,(c.maxTimer-c.timer-12-i*6)/8));}
-function popup(x,y,text,color,life){if(settings.pText){if(state.textPopups.length>140)state.textPopups.shift();state.textPopups.push(new TextPopup(x,y,text,color||'#fff',life));}}
+function popup(x,y,text,color,life){if(text.indexOf('💥')!==-1){text=text.replace(/💥\s*/g,'');if(!text)return;}   // v3.2: no 💥 emoji in text popups
+    if(settings.pText){if(state.textPopups.length>140)state.textPopups.shift();state.textPopups.push(new TextPopup(x,y,text,color||'#fff',life));}}
 
 var BLOOD_COLS=['#c40d0d','#d61a14','#e02a1c','#a80a0a','#ee3b24'];
 class BloodParticle {
@@ -1393,7 +1404,7 @@ function deathFx(e){
 //  ULTIMATES (v1.2) — press F when the meter is full
 // ═══════════════════════════════════════════════════
 const ULT_INFO={
-    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). After a 30-tick wind-up, one brain is consumed every 20 ticks (3 per second) and pumped into the host, which swells with every brain while every enemy within 600 px flees in terror. Each brain deals max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP with a 40 × D floor; mega bosses: 5% of max HP with an 80 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies it balloons for 40 ticks and pops, and every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(5 × D, 3% of max HP) (bosses 0.6%; mega bosses max(10 × D, 0.6% of max HP)) and infecting its target with Prion. If the host survives, it deflates over 24 ticks and is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses and mega bosses 0.6%) every 30 ticks. Cooldown: ultimate charge (100%).'},
+    noglin:      {name:'BRAIN OVERLOAD',     color:'#ff66ff',icon:'🧠',dur:900,invul:0,desc:'Cast on a latched host (needs at least 1 brain). After a 30-tick wind-up, one brain is consumed every 6 ticks (10 per second) and pumped into the host, which swells with every brain while every enemy within 600 px flees in terror. Each brain deals max(40 × D, 25% of its max HP) damage (bosses: 3% of max HP with a 40 × D floor; mega bosses: 5% of max HP with an 80 × D floor). It ends when the brains run out, the host dies, or after 900 ticks (15 seconds). If the host dies it balloons for 40 ticks and pops, and every brain consumed (at most 30) explodes outward as a glob that sticks to the 8 nearest enemies, each dealing max(5 × D, 3% of max HP) (bosses 0.6%; mega bosses max(10 × D, 0.6% of max HP)) and infecting its target with Prion. If the host survives, it deflates over 24 ticks and is infected with Prion instead. Prion: for 300 ticks (5 seconds) the enemy takes 0.8 × your DPS + 4% of its max HP (bosses and mega bosses 0.6%) every 30 ticks. Cooldown: ultimate charge (100%).'},
     pikachu:     {name:'ELECTROBALL',       color:'#ffee33',icon:'🔮',dur:480,invul:60,desc:`Launch a slow electroball that drifts after your cursor for 480 ticks (8 s) and zaps every 15 ticks. Each strike hits the nearest enemy within 430 px, then chains to the nearest unhit enemy anywhere, up to 20 enemies per strike, and Stuns regular enemies for 30 ticks. 60 ticks of invulnerability on cast.<div class="ab-f"><b>Damage:</b> link k (starting at 0): max(3.5 × D × 0.95<sup>k</sup> × Brittle, 5% of max HP) | bosses and Mega Bosses: 0.4% instead of 5%</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     tiger:       {name:'APEX FRENZY',       color:'#ff9900',icon:'🐯',dur:420,desc:`420 ticks (7 s) of rage: 2.3× speed, invulnerable, regular attacks paused, and you heal 50 HP every 70 ticks. Triple-claw volleys every 6 ticks hit everything within 210 px.<div class="ab-f"><b>Damage:</b> per volley: max(2 × D, 3.2% max HP) | bosses and Mega Bosses: max(3.5 × D, 0.77% max HP)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
     cat:         {name:'GLORP SINGULARITY', color:'#00ff88',icon:'🌀',dur:300,desc:`Tear open a black hole at your cursor for 300 ticks (5 s). Everything within 760 px is dragged in (bosses at 1.4 px per tick, others 4–11 px per tick) and Stunned. It detonates when it closes. Glorp cannot walk into the hole.<div class="ab-f"><b>Damage:</b> every 12 ticks within 115 px: max(2 × D, 6% max HP) | bosses: 0.8% | detonation within 380 px: 100% of max HP (bosses and Mega Bosses: 15%)</div><div class="ab-f"><b>Cooldown:</b> ultimate charge reaches 100 (see Ultimate Charge)</div>`},
@@ -1418,7 +1429,7 @@ function cdFrozenNow(){
     const a=(id==='tiger'&&st.pounce.active)||(id==='coolioioio'&&!!st.spinbot)||(id==='noglin'&&st.mindControl.active)||(id==='snowman'&&st.effects.frozen)
         ||(id==='blahblahblah'&&!!st.blahBarrage)||(id==='pikachu'&&!!st.pikaChaining)||(id==='shiba'&&st.bullets.some(b=>b instanceof CoinProjectile))
         ||(id==='cat'&&!!st.glorpBeam)||(id==='choco'&&!!st.towers&&st.towers.length>0)||(id==='auramonster'&&!!st.voids&&st.voids.length>0)||(id==='skyblock'&&st.godPotion>0)||(id==='obsessed'&&!!st.obs&&(!!st.obs.act||!!st.obs.ea));
-    const s=(id==='coolioioio'&&(!!st.spinbot||!!st.noScope))||(id==='pickle'&&!!st.pickleDash&&!!st.pickleDash.active)||(id==='cat'&&p._warpSpeedBoost>0)
+    const s=(id==='commander'&&!!st.cmd&&st.cmd.str>0)||(id==='coolioioio'&&(!!st.spinbot||!!st.noScope))||(id==='pickle'&&!!st.pickleDash&&!!st.pickleDash.active)||(id==='cat'&&p._warpSpeedBoost>0)
         ||(id==='pikachu'&&!!st.voltTackle)||(id==='auramonster'&&!!st.stairs&&st.stairs.length>0);
     return{a:!!a,s:!!s};
 }
@@ -2311,12 +2322,12 @@ ULT_IMPL.noglin={
         const tgt=1+Math.max(1-h.hp/h.maxHp,Math.min(1,d.n/8))*(h.isBoss?0.35:0.9);   // grows with the damage pumped in
         h._sw+=(tgt-h._sw)*0.15;h._swp*=0.86;
         h._sc=h._sw*(1+0.1*h._swp)*(1+0.025*Math.sin(t*(0.4+0.03*d.n))*Math.min(1,d.n/4));
-        if(t<30||(t-30)%20!==0)return;   // 30-tick wind-up, then one brain every 20 ticks (3 per second)
+        if(t<30||(t-30)%6!==0)return;   // 30-tick wind-up, then one brain every 6 ticks (10 per second) (v3.2: was every 20)
         if(!(p.brains>0)){p.brains=Math.max(0,p.brains||0);d.fin=1;d.fl=24;prionApply(h);return;}
         p.brains--;d.n++;h._swp=1;
         const x=h.x,y=h.y,a0=Math.random()*6.2832;
         for(let k=0;k<3;k++){const a=a0+k*2.0944,r=300;fxSpark(x+Math.cos(a)*r,y+Math.sin(a)*r,-Math.cos(a)*r/12,-Math.sin(a)*r/12,12,6,'#ffffff',{ch:'🧠',trail:false,shrink:false,drag:1});}   // brains fly in and are pumped into the host
-        fxBurst(x,y,6,'#ff66ff',2,7,16,2.4,{g:0.05});fxShake(4);addRing(x,y,(h.isBoss?70:40)*h._sc,10,'#ff88ff',3);
+        fxBurst(x,y,4,'#ff66ff',2,7,16,2.4,{g:0.05});fxShake(3);if(d.n%2===0)addRing(x,y,(h.isBoss?70:40)*h._sc,10,'#ff88ff',3);
         hiveHurt(h,0.25,0.03,0.05,p.damage*(h.isMega?80:40),'🧠','#ff88ff');   // v3.1: Mega Boss pump 1.2% -> 5% of max HP per brain, floor 80 x D (the 40 x D floor used to dominate at low levels)
         if(h.hp<=0){   // the host balloons one last time, then pops
             d.pop={x:x,y:y,r:(h.isBoss?70:40)*h._sc};h._sc=0;d.fin=1;d.fl=40;
@@ -4443,7 +4454,7 @@ ULT_IMPL.femboy={
         addRing(p.x,p.y,1500,44,'#ffffff',10);addRing(p.x,p.y,1300,38,'#33aaff',9);addRing(p.x,p.y,950,32,'#66ccff',7);addRing(p.x,p.y,600,26,'#0077ff',6);addRing(p.x,p.y,300,18,'#ccefff',5);
         const cols=['#33aaff','#66ccff','#0077ff','#aaddff','#ffffff'];
         for(let i=0;i<90;i++){const a=Math.random()*6.2832,s=4+Math.random()*16;fxSpark(p.x,p.y,Math.cos(a)*s,Math.sin(a)*s,60,4+Math.random()*3,cols[i%5],{g:0.1,drag:0.985});}
-        for(let i=0;i<24;i++){const a=i/24*6.2832;fxSpark(p.x,p.y,Math.cos(a)*11,Math.sin(a)*11,60,7,'#aaddff',{ch:i%2?'💙':'💥',trail:false,shrink:false,drag:0.97});}
+        for(let i=0;i<24;i++){const a=i/24*6.2832;fxSpark(p.x,p.y,Math.cos(a)*11,Math.sin(a)*11,60,7,'#aaddff',{ch:i%2?'💙':undefined,trail:false,shrink:false,drag:0.97});}
         fxBurst(p.x,p.y,40,'#33aaff',4,16,40,3.6);
     },
     draw(F,p,d,t,env){
@@ -4511,7 +4522,8 @@ class LightningEffect {
 }
 
 class EnemyBullet {
-    constructor(x,y,angle,dmg,isBoss){this.x=x;this.y=y;const spd=isBoss?5.5:4;this.vx=Math.cos(angle)*spd;this.vy=Math.sin(angle)*spd;const bMult=state.bossMultiplier||1;const projScaling=isBoss?(bMult>=3?3:bMult>=2.5?2:bMult>=2?2:bMult>=1.5?2:1):1;this.damage=(dmg||1)*projScaling;this.life=150;this.isBoss=isBoss||false;this.size=isBoss?10:6;}
+    constructor(x,y,angle,dmg,isBoss){this.x=x;this.y=y;const spd=isBoss?5.5:4;this.vx=Math.cos(angle)*spd;this.vy=Math.sin(angle)*spd;const bMult=state.bossMultiplier||1;const projScaling=1;   // v3.2: the stepped x2/x3 boss-bullet bonus is gone: the Enemy Strength multiplier now scales ALL enemy damage in damagePlayer
+this.damage=(dmg||1)*projScaling;this.life=150;this.isBoss=isBoss||false;this.size=isBoss?10:6;}
     update(){
         if(this.curve){const c=Math.cos(this.curve),s=Math.sin(this.curve),nx=this.vx*c-this.vy*s;this.vy=this.vx*s+this.vy*c;this.vx=nx;}
         if(this.acc){this.vx*=this.acc;this.vy*=this.acc;}
@@ -4805,12 +4817,12 @@ function volleyN(p,key){
     return base+(hit?2:0);
 }
 class Bullet {
-    constructor(x,y,angle,dmg,sz,crit,damageMult){this.x=x;this.y=y;this.vx=Math.cos(angle)*12;this.vy=Math.sin(angle)*12;this.damage=dmg*(damageMult||1);this.size=sz;this.crit=crit;this.life=65;this.pierce=(state.player&&state.player.pierce)|0;this.homing=(state.player&&state.player.homing)||0;}
-    update(){if(this.homing)steerHome(this,this.homing,380);this.px=this.x;this.py=this.y;this.x+=this.vx;this.y+=this.vy;this.life--;}
+    constructor(x,y,angle,dmg,sz,crit,damageMult){this.x=x;this.y=y;this.vx=Math.cos(angle)*12;this.vy=Math.sin(angle)*12;this.damage=dmg*(damageMult||1);this.size=sz;this.crit=crit;this.life=65;this.ta=0;this.pierce=(state.player&&state.player.pierce)|0;this.homing=(state.player&&state.player.homing)||0;}
+    update(){this.ta++;if(this.homing)steerHome(this,this.homing,380);this.px=this.x;this.py=this.y;this.x+=this.vx;this.y+=this.vy;this.life--;}
     draw(){
         const c=this.col||(this.crit?'#ffd700':'#00f2ff');
         ctx.save();ctx.lineCap='round';
-        ctx.globalAlpha=0.3;ctx.strokeStyle=c;ctx.lineWidth=this.size*1.7;ctx.beginPath();ctx.moveTo(this.x-this.vx*2.4,this.y-this.vy*2.4);ctx.lineTo(this.x,this.y);ctx.stroke();
+        if(this.ta>=6){ctx.globalAlpha=0.3;ctx.strokeStyle=c;ctx.lineWidth=this.size*1.7;ctx.beginPath();ctx.moveTo(this.x-this.vx*2.4,this.y-this.vy*2.4);ctx.lineTo(this.x,this.y);ctx.stroke();}   // v3.2: the trail only starts 0.1 s (6 ticks) after the shot spawns
         ctx.globalAlpha=this.crit?0.32:0.22;ctx.fillStyle=c;ctx.beginPath();ctx.arc(this.x,this.y,this.size*(this.crit?2.1:1.7),0,Math.PI*2);ctx.fill();   // v2.1: cheap halo instead of shadowBlur (big win when 100+ bullets are out)
         ctx.globalAlpha=1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(this.x,this.y,this.size*0.45,0,Math.PI*2);ctx.fill();
@@ -4828,6 +4840,7 @@ function bulletsDraw(){
     ctx.globalAlpha=0.3;let key='',open=false;
     for(let i=0;i<n;i++){
         const b=B[i];if(b.word||b.constructor!==Bullet||b.draw!==Bullet.prototype.draw)continue;
+        if(b.ta<6)continue;   // v3.2: no trail for the first 6 ticks
         const c=b.col||(b.crit?'#ffd700':'#00f2ff'),w=b.size*(b.crit?2.8:1.9),k=c+w;
         if(k!==key){if(open)ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();key=k;open=true;}
         ctx.moveTo(b.x-b.vx*2.4,b.y-b.vy*2.4);ctx.lineTo(b.x,b.y);
@@ -4867,11 +4880,14 @@ function noglinToggle(p){
     }else{p.solid=false;popup(p.x,p.y-55,'💧 LIQUIFICATION','#ffb3dd',90);addRing(p.x,p.y,70,14,'#ffb3dd',3);}
     updateHUD();
 }
+// v3.2: Boar Stampede and the Charger boss's Charge Rampage follow your aim (cursor, or the joystick on touch) for the whole dash
+function mcAimAng(h){const j=state.joystick;if(j&&j.active&&(j.x*j.x+j.y*j.y)>0.04)return Math.atan2(j.y,j.x);return Math.atan2(state.mouseY-h.y,state.mouseX-h.x);}
+function mcTurn(a,b,m){let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+Math.max(-m,Math.min(m,d));}
 function noglinShot(p,n0){
     if(!(p.brains>0)){p.solid=false;updateHUD();return;}
     p.brains--;
     const B=state.bullets;
-    for(let i=n0;i<B.length;i++){const b=B[i];b.glob=true;b.col='#ff7ac8';b.size=b.size*2.4+5;b.damage*=1.75;b.vx*=1.5;b.vy*=1.5;b.gi=(Math.random()*8)|0;b.gs=Math.random()<0.5?-1:1;b.age=0;b.draw=globDraw;b.update=globUpdate;if(b.crit)b.pierce+=3;}   // v2.9: 1.5x velocity, bigger, a random brain shape each
+    for(let i=n0;i<B.length;i++){const b=B[i];b.glob=true;b.col='#ff7ac8';b.size=17;b.damage*=1.75;b.vx*=1.5;b.vy*=1.5;b.gi=(Math.random()*8)|0;b.gs=Math.random()<0.5?-1:1;b.age=0;b.draw=globDraw;b.update=globUpdate;if(b.crit)b.pierce+=3;}   // v2.9: 1.5x velocity, bigger, a random brain shape each
     if(p.brains<=0){p.solid=false;popup(p.x,p.y-55,'OUT OF BRAINS → 💧 LIQUIFICATION','#ffb3dd',120);updateHUD();}
 }
 // 8 hand-built brain shapes: different lobe layouts, fissures, gyri and tints, so no two globs look alike
@@ -5223,6 +5239,7 @@ class Player {
     autoAttack(){
         const n0=state.bullets.length;this._autoAttack();
         if(this.solid&&this.config.id==='noglin')noglinShot(this,n0);
+        if(state.cmd&&this.config.id==='commander'&&cmdStrOn()){for(let i=n0;i<state.bullets.length;i++){const b=state.bullets[i];b.damage*=1.55;b.size*=1.6;if(!b.crit)b.col='#ffe066';}}   // v3.2: Strength in Numbers = pistol (+55% damage, bigger bullets)
         if(this.atkCooldown>0&&state.items&&state.items.rod){if(++this._rodN>=ROD_EVERY){this._rodN=0;lightningRod(this);}}   // v3.0: Lightning Rod counts attacks that actually fired
     }
     _autoAttack(){
@@ -5275,7 +5292,10 @@ class Player {
         this.atkCooldown=Math.floor(this.atkSpeed);
     }
     draw(){
-        if(state.mindControl.active){const h=state.mindControl.host;ctx.save();ctx.strokeStyle='#ff00ff';ctx.lineWidth=3;ctx.shadowBlur=15;ctx.shadowColor='#ff00ff';ctx.beginPath();ctx.arc(h.x,h.y,42,0,Math.PI*2);ctx.stroke();ctx.restore();return;}
+        if(state.mindControl.active){const h=state.mindControl.host;ctx.save();ctx.strokeStyle='#ff00ff';ctx.lineWidth=3;ctx.shadowBlur=15;ctx.shadowColor='#ff00ff';ctx.beginPath();ctx.arc(h.x,h.y,42,0,Math.PI*2);ctx.stroke();ctx.restore();
+            const q=state.mcAbilityCooldowns&&state.mcAbilityCooldowns.q,bo=h.def&&h.def.type==='boar',ch=h.isBoss&&h.pattern==='charger';
+            if((bo||ch)&&!(q>0)){const L=bo?544:816,a=mcAimAng(h);ctx.save();ctx.strokeStyle='rgba(255,120,60,0.55)';ctx.lineWidth=3;ctx.setLineDash([14,10]);ctx.beginPath();ctx.moveTo(h.x+Math.cos(a)*50,h.y+Math.sin(a)*50);ctx.lineTo(h.x+Math.cos(a)*L,h.y+Math.sin(a)*L);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,120,60,0.8)';ctx.beginPath();ctx.arc(h.x+Math.cos(a)*L,h.y+Math.sin(a)*L,6,0,6.2832);ctx.fill();ctx.restore();}
+            return;}
         if(state.pounce.active)return;
         if(this.invul>0&&!state.twirl&&state.frameCount%6<3)return;   // no i-frame flicker while twirling (the spin is the tell)
         ctx.save();ctx.translate(this.x,this.y);
@@ -5339,7 +5359,8 @@ function bomberBlast(e){
     if(e._exploded)return;e._exploded=true;
     const R=110;
     addRing(e.x,e.y,R,16,'#ff8800',4);addRing(e.x,e.y,R*0.6,12,'#ffdd00',3);
-    spawnBlood(e.x,e.y,14);popup(e.x,e.y-30,'💥 BOOM','#ff8800',90);
+    spawnBlood(e.x,e.y,14);popup(e.x,e.y-30,'BOOM','#ff8800',90);
+    fxBurst(e.x,e.y,20,'#ff9a2a',2,10,26,3,{g:0.03});fxBurst(e.x,e.y,8,'#ffe066',1,6,22,3,{trail:false});fxShake(4);   // v3.2: a real explosion instead of the 💥 emoji
     const dmg=state.player?state.player.damage*3:20;
     const R2=R*R;
     state.enemies.forEach(o=>{if(o===e||o.hp<=0)return;if((o.x-e.x)**2+(o.y-e.y)**2<R2)o.hp-=dmg*(o.isBoss?0.3:1);});
@@ -5422,6 +5443,7 @@ class Enemy {
     getTarget(){
         if(this.charmed>0){const v=charmFoe(this);if(v)return v;}
         if(state.mindControl.active)return state.mindControl.host;   // read-only callers: hand back the live object instead of allocating {x,y} per enemy per frame
+        if(state.cmd){const k=cmdLure(this);if(k)return k;}   // v3.2: Commander's sidekicks draw enemies too
         return state.player;
     }
     update(){
@@ -5522,7 +5544,7 @@ class Enemy {
                         if(L.t===SN_TRACK+SN_LOCK){fxShake(4);addRing(this.x,this.y,40,10,'#ff3b3b',3);}
                         if(L.t>=SN_TRACK+SN_LOCK&&L.t<SN_TRACK+SN_LOCK+SN_FIRE&&!L.hit){
                             const tg=this.getTarget(),ca=Math.cos(L.ang),sa=Math.sin(L.ang),rx=tg.x-this.x,ry=tg.y-this.y;
-                            if(rx*ca+ry*sa>0&&Math.abs(-rx*sa+ry*ca)<20){L.hit=true;damagePlayer(2.5);}
+                            if(rx*ca+ry*sa>0&&Math.abs(-rx*sa+ry*ca)<20){L.hit=true;if(tg.ct)cmdStun(tg);else damagePlayer(2.5);}
                         }
                         if(L.t>=SN_TRACK+SN_LOCK+SN_FIRE){this.laser=null;this.shootCooldown=this.def.shootInterval;}
                     }
@@ -5622,7 +5644,7 @@ class Boss {
         this.confused=0;this.angle=0;
         this.patternTick=0;this.swirlAngle=0;
     }
-    getTarget(){if(this.charmed>0){const v=charmFoe(this);if(v)return v;}if(state.mindControl.active)return state.mindControl.host;return state.player;}
+    getTarget(){if(this.charmed>0){const v=charmFoe(this);if(v)return v;}if(state.mindControl.active)return state.mindControl.host;if(state.cmd){const k=cmdLure(this);if(k)return k;}return state.player;}
     update(){
         if(this.stunned>0){this.stunned--;return;}
         if(state.mindControl.active&&state.mindControl.host===this){if(this.meleeCooldown>0)this.meleeCooldown--;return;}
@@ -6274,6 +6296,397 @@ function pounceJump(){
     popup(p.x,p.y-60,'JUMP!','#ff9900',60);
     return true;
 }
+// ═══════════════════════════════════════════════════
+//  COMMANDER (v3.2): three sidekick towers that roam the map on their own
+// ═══════════════════════════════════════════════════
+const CMD_ORDER=['mini','base','phaser'];
+const CMD_NAME={mini:'MINIGUNNER',base:'MILITARY BASE',phaser:'PHASER'};
+const CMD={
+    SD_BASE:6,SD_LVL:2,                       // sidekick damage S = (6 + 2 x level) x item multiplier
+    STUN:45,STUN_CD:180,                      // stun 0.75 s; no new stun for 3 s after one starts
+    STR_DUR:600,STR_RATE:1.55,STR_CD:0.45,    // Strength in Numbers: 10 s, fire rate +55%, spawn cooldown -55%
+    WAVE_DUR:720,WAVE_RATE:1.75,WAVE_CD:0.25, // Final Wave: 12 s, fire rate +75%, spawn cooldown -75%
+    MINI_SP:4.6,MINI_RANGE:620,MINI_EVERY:7.2,MINI_DMG:0.35,
+    BASE_EVERY:48,BASE_RANGE:450,BASE_DMG:1.4,BASE_RAD:80,
+    TANK_EVERY:180,TANK_RANGE:650,TANK_DMG:6,TANK_RAD:120,TANK_SP:5,TANK_LIFE:420,
+    PH_SP:8.5,PH_RAMP:0.8
+};
+function cmdMk(id,x,y){return{ct:true,id:id,x:x,y:y,vx:0,vy:0,stun:0,stunCd:0,atk:0,ramp:0,face:0,turret:0,born:state.frameCount,wa:Math.random()*6.28,mz:0,tg:null};}
+function cmdInit(){
+    const p=state.player;
+    state.cmd={tw:[cmdMk('mini',Math.min(canvas.width-60,p.x+90),p.y-40)],cur:0,str:0,wave:false,tankCd:0,tanks:[],miss:[],tr:[],lock:null};
+}
+function cmdSD(){return(CMD.SD_BASE+CMD.SD_LVL*state.lvl)*(state.player._im||1);}
+function cmdStrOn(){const C=state.cmd;return!!C&&C.str>0&&!C.wave;}
+function cmdRate(){const C=state.cmd;return C.wave?CMD.WAVE_RATE:(C.str>0?CMD.STR_RATE:1);}
+function cmdImmune(t){const C=state.cmd;return t.id==='base'||C.wave||C.str>0;}
+// enemies chase whichever of you and your (mobile) sidekicks is closer; the Military Base cannot be attacked
+function cmdLure(e){
+    const C=state.cmd,p=state.player;if(!C||!p)return null;
+    let best=null,bd=(e.x-p.x)*(e.x-p.x)+(e.y-p.y)*(e.y-p.y);
+    for(let i=0;i<C.tw.length;i++){const t=C.tw[i];if(t.id==='base')continue;const d=(e.x-t.x)*(e.x-t.x)+(e.y-t.y)*(e.y-t.y);if(d<bd){bd=d;best=t;}}
+    return best;
+}
+function cmdStun(t){
+    if(!t||t.id==='base'||t.stun>0||t.stunCd>0||cmdImmune(t))return false;
+    t.stun=CMD.STUN;t.stunCd=CMD.STUN_CD;t.ramp=0;t.vx=t.vy=0;
+    addRing(t.x,t.y,46,10,'#ffffff',2);fxBurst(t.x,t.y,8,'#ffee88',1,5,16,2,{trail:false});
+    popup(t.x,t.y-34,'💫 STUNNED','#ffee88',50);
+    return true;
+}
+function cmdHit(e,dmg,tag,col){
+    if(!e||e.hp<=0)return;
+    dmg*=brittleMult(e);
+    e.hp=Math.max(0,e.hp-dmg);
+    if(tag&&(e.isBoss||Math.random()<0.4))popup(e.x,e.y-24,tag+Math.floor(dmg),col||'#ffffff',45);
+    if(e===state.boss)updateBossBar();
+    if(e.hp<=0)killAny(e);
+}
+function cmdBlast(x,y,r,dmg,tag,col){
+    const T=liveTargets();
+    for(let i=0;i<T.length;i++){const e=T[i],rr=r+(e.isBoss?22:10);if((e.x-x)*(e.x-x)+(e.y-y)*(e.y-y)<rr*rr)cmdHit(e,dmg,tag,col);}
+}
+function cmdNearest(x,y,T,maxR){
+    let b=null,bd=maxR?maxR*maxR:1e12;
+    for(let i=0;i<T.length;i++){const e=T[i],d=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y);if(d<bd){bd=d;b=e;}}
+    return b;
+}
+// SPACE: cycle Minigunner -> Military Base -> Phaser. No cooldown. The new tower takes the old one's place.
+function cmdSwap(){
+    const C=state.cmd,p=state.player;if(!C)return;
+    if(C.wave){popup(p.x,p.y-60,'ALL TOWERS ARE OUT','#ff7777',50);return;}
+    const old=C.tw[0];C.cur=(C.cur+1)%3;
+    const t=cmdMk(CMD_ORDER[C.cur],old.x,old.y);C.tw=[t];
+    addRing(t.x,t.y,70,14,'#ffe066',3);addRing(t.x,t.y,38,10,'#ffffff',2);fxBurst(t.x,t.y,12,'#ffe066',2,7,20,2.4,{trail:false});
+    popup(t.x,t.y-52,CMD_NAME[t.id],'#ffe066',70);
+    updateHUD();
+}
+// R: Strength in Numbers
+function cmdStrength(p){
+    const C=state.cmd;
+    if(C.wave){popup(p.x,p.y-60,'FINAL WAVE IS ACTIVE','#ff7777',60);return false;}
+    C.str=CMD.STR_DUR;
+    popup(p.x,p.y-70,'💪 STRENGTH IN NUMBERS','#ffe066',120);
+    addRing(p.x,p.y,150,18,'#ffe066',4);fxBurst(p.x,p.y,16,'#ffe066',2,8,24,2.6,{trail:false});
+    for(const t of C.tw)if(t.id!=='base'){t.stun=0;}
+    return true;
+}
+function cmdMove(t,C,p,T,tg){
+    const sp=t.id==='mini'?CMD.MINI_SP:CMD.PH_SP,W=canvas.width,H=canvas.height;
+    let fx=0,fy=0;
+    // keep away from enemies
+    const R=240;
+    for(let i=0;i<T.length;i++){
+        const e=T[i],dx=t.x-e.x,dy=t.y-e.y,d2=dx*dx+dy*dy;if(d2>=R*R||d2<1)continue;
+        const d=Math.sqrt(d2),w=(1-d/R)*(1-d/R)*(e.isBoss?1.6:1)*3;fx+=dx/d*w;fy+=dy/d*w;
+    }
+    // sidestep incoming enemy bullets
+    const B=state.enemyBullets;
+    for(let i=0;i<B.length;i++){
+        const b=B[i],dx=t.x-b.x,dy=t.y-b.y,d2=dx*dx+dy*dy;if(d2>170*170)continue;
+        const sp2=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp2,uy=b.vy/sp2,dp=dx*ux+dy*uy;if(dp<=0)continue;
+        let px=dx-dp*ux,py=dy-dp*uy;const pm=Math.hypot(px,py);if(pm>46)continue;
+        if(pm<1){px=-uy;py=ux;}
+        const w=(1-Math.sqrt(d2)/170)*2.6/(pm||1);fx+=px*w;fy+=py*w;
+    }
+    // hold a firing distance from the target
+    if(tg){
+        const dx=tg.x-t.x,dy=tg.y-t.y,d=Math.hypot(dx,dy)||1,pref=t.id==='mini'?300:480;
+        if(d>pref*1.15){fx+=dx/d*0.9;fy+=dy/d*0.9;}else if(d<pref*0.8){fx-=dx/d*0.9;fy-=dy/d*0.9;}else{fx+=-dy/d*0.35;fy+=dx/d*0.35;}
+    }
+    // stay roughly near you
+    {const dx=p.x-t.x,dy=p.y-t.y,d=Math.hypot(dx,dy)||1;if(d>520){const k=1+(d-520)/300;fx+=dx/d*k;fy+=dy/d*k;}else if(d<70){fx-=dx/d*0.6;fy-=dy/d*0.6;}}
+    if(!tg){t.wa+=0.012;const ax=p.x+Math.cos(t.wa)*240-t.x,ay=p.y+Math.sin(t.wa)*240-t.y,d=Math.hypot(ax,ay)||1;fx+=ax/d*0.8;fy+=ay/d*0.8;}
+    const M=70;
+    if(t.x<M)fx+=(M-t.x)/M*2;if(t.x>W-M)fx-=(t.x-(W-M))/M*2;if(t.y<M)fy+=(M-t.y)/M*2;if(t.y>H-M)fy-=(t.y-(H-M))/M*2;
+    const m=Math.hypot(fx,fy);if(m>1){fx/=m;fy/=m;}
+    t.vx+=(fx*sp-t.vx)*0.22;t.vy+=(fy*sp-t.vy)*0.22;
+    t.x=Math.max(30,Math.min(W-30,t.x+t.vx));t.y=Math.max(30,Math.min(H-30,t.y+t.vy));
+    if(!tg&&m>0.1)t.face=Math.atan2(t.vy,t.vx);
+}
+function cmdTower(t,C,p,T,rate,SD){
+    if(t.stunCd>0)t.stunCd--;
+    if(t.mz>0)t.mz--;
+    if(t.stun>0){t.stun--;t.tg=null;return;}
+    if(t.id==='base'){
+        const tg=cmdNearest(t.x,t.y,T,Math.max(CMD.BASE_RANGE,CMD.TANK_RANGE));
+        if(tg)t.turret=Math.atan2(tg.y-t.y,tg.x-t.x);
+        // missiles
+        t.atk=Math.min(CMD.BASE_EVERY,t.atk+rate);
+        if(t.atk>=CMD.BASE_EVERY){
+            const mt=cmdNearest(t.x,t.y,T,CMD.BASE_RANGE);
+            if(mt&&C.miss.length<40){
+                t.atk-=CMD.BASE_EVERY;
+                const a=Math.atan2(mt.y-t.y,mt.x-t.x);t.turret=a;
+                C.miss.push({x:t.x+Math.cos(a)*22,y:t.y+Math.sin(a)*22,a:a+(Math.random()-.5)*0.5,sp:4,tg:mt,life:80,age:0});
+                fxBurst(t.x+Math.cos(a)*24,t.y+Math.sin(a)*24,4,'#ffcc66',1,4,10,2,{trail:false});
+            }
+        }
+        // tank
+        if(C.tankCd<=0){
+            const tt=cmdNearest(t.x,t.y,T,CMD.TANK_RANGE);
+            if(tt&&C.tanks.length<12){
+                C.tankCd=CMD.TANK_EVERY;
+                C.tanks.push({x:t.x,y:t.y,a:Math.atan2(tt.y-t.y,tt.x-t.x),tg:tt,life:CMD.TANK_LIFE,age:0});
+                addRing(t.x,t.y,60,12,'#7ddf5a',3);fxBurst(t.x,t.y,8,'#9fe878',1,5,16,2.4,{trail:false});
+                popup(t.x,t.y-46,'🪖 TANK','#9fe878',50);
+            }
+        }
+        return;
+    }
+    let tg=null;
+    if(t.id==='phaser'){
+        let L=C.lock;
+        if(L&&!(L.hp>0&&(L===state.boss||state.enemies.indexOf(L)!==-1)))L=C.lock=null;
+        if(!L){let b=null;for(let i=0;i<T.length;i++)if(!b||T[i].hp>b.hp)b=T[i];L=C.lock=b;}
+        tg=L;
+    }else tg=cmdNearest(t.x,t.y,T,CMD.MINI_RANGE);
+    t.tg=tg;
+    cmdMove(t,C,p,T,tg);
+    if(!tg){if(t.id==='phaser')t.ramp=0;return;}
+    t.face=Math.atan2(tg.y-t.y,tg.x-t.x);
+    if(t.id==='mini'){
+        t.atk+=rate;
+        let n=0;
+        while(t.atk>=CMD.MINI_EVERY&&n<3){
+            t.atk-=CMD.MINI_EVERY;n++;
+            if(tg.hp<=0)break;
+            const ca=Math.cos(t.face),sa=Math.sin(t.face);
+            if(C.tr.length<36)C.tr.push({x1:t.x+ca*40,y1:t.y+sa*40,x2:tg.x+(Math.random()-.5)*14,y2:tg.y+(Math.random()-.5)*14,t:4,col:C.wave?'#ffb0a0':'#fff0b0'});
+            t.mz=3;
+            cmdHit(tg,SD*CMD.MINI_DMG,null);
+            if(Math.random()<0.5)fxSpark(tg.x,tg.y,(Math.random()-.5)*3,(Math.random()-.5)*3,10,2,'#ffdd88',{trail:false});
+        }
+    }else{
+        t.ramp++;
+        const dps=SD*(1+CMD.PH_RAMP*t.ramp/60)*rate;
+        if(state.frameCount%3===0){
+            cmdHit(tg,dps*3/60,null);
+            if(state.frameCount%30===0&&tg.hp>0)popup(tg.x,tg.y-26,'✦'+Math.floor(dps/2),'#cc66ff',40);
+        }
+    }
+}
+function cmdBoom(x,y,r,col1,col2,big){
+    addRing(x,y,r,16,col1,4);addRing(x,y,r*0.6,12,'#ffffff',2);
+    fxBurst(x,y,big?26:12,col1,2,big?12:8,big?30:20,big?3.2:2.6,{g:0.03});fxBurst(x,y,big?12:5,col2,1,6,26,3,{trail:false});
+    if(big){fxShake(6);fxFlash('#ffb040',0.14,6);}
+}
+function cmdProj(C,SD,T){
+    // tanks: roll to the nearest enemy and detonate on touch
+    for(let i=C.tanks.length-1;i>=0;i--){
+        const k=C.tanks[i];k.age++;k.life--;
+        if(!(k.tg&&k.tg.hp>0&&(k.tg===state.boss||state.enemies.indexOf(k.tg)!==-1)))k.tg=cmdNearest(k.x,k.y,T,0);
+        let boom=false;
+        if(k.tg){
+            const want=Math.atan2(k.tg.y-k.y,k.tg.x-k.x);let da=want-k.a;da=Math.atan2(Math.sin(da),Math.cos(da));
+            k.a+=Math.max(-0.16,Math.min(0.16,da));
+            k.x+=Math.cos(k.a)*CMD.TANK_SP;k.y+=Math.sin(k.a)*CMD.TANK_SP;
+            const rr=28+(k.tg.isBoss?18:0);
+            if((k.tg.x-k.x)**2+(k.tg.y-k.y)**2<rr*rr)boom=true;
+        }else if(k.life<=0){C.tanks.splice(i,1);continue;}
+        if(k.age%4===0)fxSpark(k.x-Math.cos(k.a)*16,k.y-Math.sin(k.a)*16,(Math.random()-.5)*0.6,(Math.random()-.5)*0.6,16,2.4,'#9a9a8a',{trail:false});
+        if(boom||k.life<=0){
+            cmdBlast(k.x,k.y,CMD.TANK_RAD,SD*CMD.TANK_DMG,'💥','#ffaa33');
+            cmdBoom(k.x,k.y,CMD.TANK_RAD*1.15,'#ff9a2a','#ffe066',true);
+            C.tanks.splice(i,1);
+        }
+    }
+    // missiles
+    for(let i=C.miss.length-1;i>=0;i--){
+        const m=C.miss[i];m.age++;m.life--;
+        if(!(m.tg&&m.tg.hp>0&&(m.tg===state.boss||state.enemies.indexOf(m.tg)!==-1)))m.tg=cmdNearest(m.x,m.y,T,CMD.BASE_RANGE);
+        m.sp=Math.min(10,m.sp+0.25);
+        let hit=false;
+        if(m.tg){
+            const want=Math.atan2(m.tg.y-m.y,m.tg.x-m.x);let da=want-m.a;da=Math.atan2(Math.sin(da),Math.cos(da));
+            m.a+=Math.max(-0.16,Math.min(0.16,da));
+            if((m.tg.x-m.x)**2+(m.tg.y-m.y)**2<(16+(m.tg.isBoss?14:0))**2)hit=true;
+        }
+        m.x+=Math.cos(m.a)*m.sp;m.y+=Math.sin(m.a)*m.sp;
+        if(m.age%2===0)fxSpark(m.x-Math.cos(m.a)*8,m.y-Math.sin(m.a)*8,0,0,12,2.2,'#ffcc66',{trail:false});
+        if(hit||m.life<=0||!m.tg){
+            if(hit||m.life<=0){cmdBlast(m.x,m.y,CMD.BASE_RAD,SD*CMD.BASE_DMG,'🚀','#ffbb55');cmdBoom(m.x,m.y,CMD.BASE_RAD,'#ffb040','#fff0a0',false);}
+            C.miss.splice(i,1);
+        }
+    }
+}
+function cmdTick(){
+    const C=state.cmd,p=state.player;if(!C||!p)return;
+    if(C.str>0&&!C.wave){C.str--;if(C.str<=0){popup(p.x,p.y-70,'STRENGTH FADED','#ffe066',70);updateHUD();}}
+    if(C.tankCd>0){C.tankCd-=C.wave?1/CMD.WAVE_CD:(C.str>0?1/CMD.STR_CD:1);if(C.tankCd<0)C.tankCd=0;}
+    const rate=cmdRate(),SD=cmdSD(),T=liveTargets();
+    for(let i=0;i<C.tw.length;i++)cmdTower(C.tw[i],C,p,T,rate,SD);
+    cmdProj(C,SD,T);
+    // enemies touching a sidekick, or their bullets hitting one, stun it (the base cannot be hit)
+    for(let i=0;i<C.tw.length;i++){
+        const t=C.tw[i];if(t.id==='base'||t.stun>0||t.stunCd>0||cmdImmune(t))continue;
+        let hurt=false;
+        const en=state.enemies;
+        for(let j=0;j<en.length&&!hurt;j++){
+            const e=en[j];if(e.hp<=0||!(e.meleeDmg>0)||e.meleeCooldown>0||e.charmed||e.isHost||(e.stunned>0))continue;
+            if((e.x-t.x)*(e.x-t.x)+(e.y-t.y)*(e.y-t.y)<1156&&!frozenFoe(e)){e.meleeCooldown=50;hurt=true;}
+        }
+        const b=state.boss;
+        if(!hurt&&b&&b.hp>0&&b.meleeDmg>0&&b.meleeCooldown<=0&&!(b.stunned>0)&&(b.x-t.x)*(b.x-t.x)+(b.y-t.y)*(b.y-t.y)<2500){b.meleeCooldown=55;hurt=true;}
+        if(!hurt){
+            const EB=state.enemyBullets;
+            for(let j=EB.length-1;j>=0;j--){const q=EB[j],r=q.size+22;if((q.x-t.x)*(q.x-t.x)+(q.y-t.y)*(q.y-t.y)<r*r){EB.splice(j,1);hurt=true;break;}}
+        }
+        if(hurt)cmdStun(t);
+    }
+    for(let i=C.tr.length-1;i>=0;i--){if(--C.tr[i].t<=0)C.tr.splice(i,1);}
+}
+// ── sprites: hand-drawn top-down, baked once ──
+function cmdSpr(name){
+    const S=cmdSpr.c||(cmdSpr.c={});if(S[name])return S[name];
+    const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.translate(w/2,h/2);fn(g);return c;};
+    const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+    const poly=(g,n,r,rot)=>{g.beginPath();for(let i=0;i<n;i++){const a=rot+i/n*6.2832;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();};
+    if(name==='mini')S[name]=mk(112,112,g=>{
+        g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(4,6,32,28,0,0,6.2832);g.fill();
+        g.fillStyle='#4a3b22';rr(g,-36,-17,17,34,5);g.fill();g.strokeStyle='#2a2112';g.lineWidth=2;g.stroke();      // backpack
+        g.fillStyle='#5b6e3b';g.beginPath();g.ellipse(-4,0,16,29,0,0,6.2832);g.fill();g.strokeStyle='#2f3a1e';g.lineWidth=3;g.stroke();   // shoulders
+        g.strokeStyle='#5b6e3b';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-2,-21);g.lineTo(22,-9);g.moveTo(-2,21);g.lineTo(22,9);g.stroke();   // arms
+        g.fillStyle='#3a3d40';rr(g,12,-11,24,22,4);g.fill();g.strokeStyle='#17191b';g.lineWidth=2;g.stroke();       // gun housing
+        g.fillStyle='#8d9296';for(const y of[-6,0,6]){rr(g,34,y-2,24,4,2);g.fill();}                                    // barrels
+        g.fillStyle='#202224';g.fillRect(54,-8,4,16);
+        g.fillStyle='#6b5b2e';rr(g,6,13,16,11,2);g.fill();g.strokeStyle='#3b3217';g.lineWidth=1.5;g.stroke();         // ammo box
+        g.fillStyle='#d9b38c';g.beginPath();g.arc(22,-9,4.5,0,6.2832);g.arc(22,9,4.5,0,6.2832);g.fill();              // hands
+        g.fillStyle='#46562c';g.beginPath();g.arc(-4,0,13,0,6.2832);g.fill();g.strokeStyle='#27301a';g.lineWidth=2.5;g.stroke();   // helmet
+        g.fillStyle='#6f8447';g.beginPath();g.ellipse(-6,-3,8,6,-0.4,0,6.2832);g.fill();
+    });
+    else if(name==='base')S[name]=mk(176,176,g=>{
+        g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(4,6,78,74,0,0,6.2832);g.fill();
+        g.fillStyle='#7d8083';poly(g,8,76,0.3927);g.fill();g.strokeStyle='#4e5154';g.lineWidth=4;g.stroke();
+        g.fillStyle='#6a6d70';poly(g,8,62,0.3927);g.fill();
+        for(let i=0;i<16;i++){const a=i/16*6.2832;g.save();g.rotate(a);g.fillStyle='#b39a64';rr(g,64,-7,14,14,5);g.fill();g.strokeStyle='#7d6a3e';g.lineWidth=1.5;g.stroke();g.restore();}   // sandbags
+        g.fillStyle='#3d4a2e';rr(g,18,-19,46,38,4);g.fill();                              // tank pad
+        g.save();g.beginPath();g.rect(18,-19,46,38);g.clip();g.strokeStyle='#d8c23a';g.lineWidth=5;for(let i=-60;i<80;i+=14){g.beginPath();g.moveTo(18+i,19);g.lineTo(18+i+38,-19);g.stroke();}g.restore();
+        g.strokeStyle='#1e2618';g.lineWidth=3;rr(g,18,-19,46,38,4);g.stroke();
+        g.fillStyle='#55633e';rr(g,-40,-40,68,80,10);g.fill();g.strokeStyle='#2e3822';g.lineWidth=3;g.stroke();       // bunker
+        g.fillStyle='#46532f';rr(g,-32,-32,52,64,6);g.fill();
+        g.fillStyle='#2b3320';for(const [x,y] of[[-28,-28],[16,-28],[-28,28],[16,28]]){g.beginPath();g.arc(x,y,3,0,6.2832);g.fill();}
+        g.fillStyle='#2b3320';g.beginPath();g.arc(-6,0,17,0,6.2832);g.fill();
+    });
+    else if(name==='turret')S[name]=mk(112,112,g=>{
+        g.fillStyle='#44502f';g.beginPath();g.arc(0,0,22,0,6.2832);g.fill();g.strokeStyle='#1e2618';g.lineWidth=2.5;g.stroke();
+        g.fillStyle='#5d6e42';rr(g,-16,-15,34,30,6);g.fill();g.stroke();
+        g.fillStyle='#9aa0a4';rr(g,8,-13,38,10,3);g.fill();rr(g,8,3,38,10,3);g.fill();g.strokeStyle='#4a4e50';g.lineWidth=1.5;g.stroke();
+        g.fillStyle='#d33a2a';g.fillRect(43,-12,5,8);g.fillRect(43,4,5,8);
+    });
+    else if(name==='phaser')S[name]=mk(112,112,g=>{
+        g.fillStyle='rgba(0,0,0,0.28)';g.beginPath();g.ellipse(4,6,30,28,0,0,6.2832);g.fill();
+        g.fillStyle='#3a2266';g.strokeStyle='#b04cff';g.lineWidth=2.5;for(const s of[-1,1]){g.beginPath();g.arc(-8,s*27,8,0,6.2832);g.fill();g.stroke();}
+        g.fillStyle='#241540';g.beginPath();g.moveTo(-34,0);g.lineTo(-12,-22);g.lineTo(-12,22);g.closePath();g.fill();g.stroke();
+        g.fillStyle='#5a3a99';rr(g,12,-14,36,7,3);g.fill();rr(g,12,7,36,7,3);g.fill();g.stroke();
+        g.fillStyle='#e0a8ff';g.beginPath();g.arc(48,-10.5,3.5,0,6.2832);g.arc(48,10.5,3.5,0,6.2832);g.fill();
+        g.fillStyle='#241540';poly(g,6,25,0);g.fill();g.strokeStyle='#b04cff';g.lineWidth=3;g.stroke();
+        g.fillStyle='#3b1f6b';poly(g,6,16,0);g.fill();
+        const gr=g.createRadialGradient(0,0,1,0,0,12);gr.addColorStop(0,'#ffffff');gr.addColorStop(0.45,'#e2a0ff');gr.addColorStop(1,'#7a2bd1');
+        g.fillStyle=gr;g.beginPath();g.arc(0,0,12,0,6.2832);g.fill();
+        g.fillStyle='#ffffff';g.beginPath();g.arc(50,0,4,0,6.2832);g.fill();
+    });
+    else if(name==='tank')S[name]=mk(96,72,g=>{
+        g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(3,4,38,28,0,0,6.2832);g.fill();
+        g.fillStyle='#222a1c';rr(g,-36,-28,72,15,5);g.fill();rr(g,-36,13,72,15,5);g.fill();
+        g.strokeStyle='#4a5640';g.lineWidth=2;for(let x=-32;x<34;x+=7){g.beginPath();g.moveTo(x,-27);g.lineTo(x,-14);g.moveTo(x,14);g.lineTo(x,27);g.stroke();}
+        g.fillStyle='#4f8a3a';rr(g,-31,-19,62,38,7);g.fill();g.strokeStyle='#2b4a20';g.lineWidth=2.5;g.stroke();
+        g.fillStyle='rgba(255,255,255,0.16)';rr(g,-26,-15,38,8,3);g.fill();
+        g.fillStyle='#3d6e2c';rr(g,8,-4,34,8,2);g.fill();g.stroke();g.fillStyle='#1e3317';g.fillRect(38,-5,6,10);
+        g.fillStyle='#5da145';g.beginPath();g.arc(-2,0,14,0,6.2832);g.fill();g.stroke();
+        g.fillStyle='#2f5522';g.beginPath();g.arc(-5,0,5,0,6.2832);g.fill();
+    });
+    else if(name==='auraY'||name==='auraR'){
+        const col=name==='auraY'?'255,224,51':'255,50,50';
+        S[name]=mk(128,128,g=>{const gr=g.createRadialGradient(0,0,6,0,0,62);gr.addColorStop(0,'rgba('+col+',0.06)');gr.addColorStop(0.6,'rgba('+col+',0.22)');gr.addColorStop(0.88,'rgba('+col+',0.6)');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,62,0,6.2832);g.fill();});
+    }
+    return S[name];
+}
+function cmdDrawTower(t,C,f){
+    if(C.wave||C.str>0){
+        const a=cmdSpr(C.wave?'auraR':'auraY'),R=(C.wave?60:56)+2*Math.sin(f*0.15);
+        ctx.globalAlpha=0.7+0.2*Math.sin(f*0.15);ctx.drawImage(a,t.x-R,t.y-R,R*2,R*2);ctx.globalAlpha=1;
+    }
+    const age=f-t.born;
+    if(age<16){const k=age/16;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,16+40*k,0,6.2832);ctx.stroke();ctx.restore();}
+    ctx.save();ctx.translate(t.x,t.y);
+    if(t.stun>0)ctx.globalAlpha=0.55;
+    if(t.id==='base'){
+        const b=cmdSpr('base');ctx.drawImage(b,-b.width*0.35,-b.height*0.35,b.width*0.7,b.height*0.7);
+        const u=cmdSpr('turret');ctx.save();ctx.translate(-4,0);ctx.rotate(t.turret);ctx.drawImage(u,-u.width*0.35,-u.height*0.35,u.width*0.7,u.height*0.7);ctx.restore();
+    }else{
+        const s=cmdSpr(t.id==='mini'?'mini':'phaser');ctx.rotate(t.face);ctx.drawImage(s,-s.width*0.35,-s.height*0.35,s.width*0.7,s.height*0.7);
+    }
+    ctx.restore();
+    if(t.mz>0)glowBall(t.x+Math.cos(t.face)*40,t.y+Math.sin(t.face)*40,10,'#ffdd88',0.9);
+    if(t.stun>0){
+        ctx.fillStyle='#ffee66';
+        for(let i=0;i<3;i++){const a=f*0.12+i*2.0944;ctx.beginPath();ctx.arc(t.x+Math.cos(a)*14,t.y-30+Math.sin(a)*4,3,0,6.2832);ctx.fill();}
+    }
+}
+function cmdDraw(){
+    const C=state.cmd;if(!C)return;
+    const f=state.frameCount;
+    if(C.tr.length){ctx.save();ctx.lineCap='round';for(const s of C.tr){ctx.globalAlpha=Math.min(1,s.t/4)*0.9;ctx.strokeStyle=s.col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke();}ctx.restore();}
+    for(const t of C.tw){   // phaser beams under everything
+        if(t.id!=='phaser'||t.stun>0||!t.tg||t.tg.hp<=0)continue;
+        const k=Math.min(1,t.ramp/600),w=3+k*8,tg=t.tg;
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+        ctx.globalAlpha=0.3+0.1*Math.sin(f*0.6);ctx.strokeStyle='#b04cff';ctx.lineWidth=w*3;ctx.beginPath();ctx.moveTo(t.x+Math.cos(t.face)*62,t.y+Math.sin(t.face)*62);ctx.lineTo(tg.x,tg.y);ctx.stroke();
+        ctx.globalAlpha=0.9;ctx.strokeStyle='#e9b8ff';ctx.lineWidth=w;ctx.stroke();
+        ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=w*0.35;ctx.stroke();
+        ctx.restore();
+        glowBall(tg.x,tg.y,10+k*16,'#cc66ff',0.8);
+    }
+    for(const k of C.tanks){const s=cmdSpr('tank');ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.a);ctx.drawImage(s,-s.width*0.32,-s.height*0.32,s.width*0.64,s.height*0.64);ctx.restore();}
+    if(C.miss.length){ctx.save();ctx.lineCap='round';for(const m of C.miss){const ca=Math.cos(m.a),sa=Math.sin(m.a);ctx.strokeStyle='#e8e8e8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(m.x-ca*8,m.y-sa*8);ctx.lineTo(m.x+ca*5,m.y+sa*5);ctx.stroke();ctx.strokeStyle='#e03a2a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(m.x+ca*5,m.y+sa*5);ctx.lineTo(m.x+ca*9,m.y+sa*9);ctx.stroke();}ctx.restore();}
+    for(const t of C.tw)cmdDrawTower(t,C,f);
+}
+// ── ULTIMATE: FINAL WAVE ──
+ULT_INFO.commander={name:'FINAL WAVE',color:'#ff3b3b',icon:'🪖',dur:CMD.WAVE_DUR,invul:0,desc:`All three towers (Minigunner, Military Base and Phaser) are deployed at once for 720 ticks (12 s) and cannot be stunned. All towers get a red aura and a 75% cooldown buff: the Minigunner and Phaser work 1.75× faster, the Military Base's missiles fire 1.75× faster and its tank cooldown is cut by 75% (180 → 45 ticks). Strength in Numbers cannot be activated during Final Wave; if it was already active, its timer is put on hold and resumes when Final Wave ends. When it ends the tower you had selected stays and the others leave.<div class="ab-f"><b>Damage:</b> the towers' normal damage, S = (6 + 2 × level) × item multiplier</div><div class="ab-f"><b>Cooldown:</b> ultimate charge (100%)</div>`};
+ULT_IMPL.commander={
+    start(F,p,d){
+        const C=state.cmd;C.wave=true;
+        const cur=C.tw[0];cur.stun=0;
+        const nt=[];
+        for(let i=0;i<3;i++){
+            if(i===C.cur){nt.push(cur);continue;}
+            const a=-1.57+i*2.0944+0.5,x=Math.max(60,Math.min(canvas.width-60,p.x+Math.cos(a)*140)),y=Math.max(60,Math.min(canvas.height-60,p.y+Math.sin(a)*140));
+            const t=cmdMk(CMD_ORDER[i],x,y);nt.push(t);
+            addRing(x,y,80,14,'#ff5555',3);fxBurst(x,y,12,'#ff6644',2,7,22,2.4,{trail:false});
+        }
+        C.tw=nt;
+        fxFlash('#ff3030',0.35,12);fxShake(8);addRing(p.x,p.y,260,22,'#ff3b3b',5);
+        popup(p.x,p.y-80,'🪖 FINAL WAVE!','#ff6666',140);
+        updateHUD();
+    },
+    run(F,p,d,t){const C=state.cmd;for(let i=0;i<C.tw.length;i++){C.tw[i].stun=0;}},
+    end(F,p,d){
+        const C=state.cmd;if(!C)return;C.wave=false;
+        const id=CMD_ORDER[C.cur],keep=C.tw.find(t=>t.id===id)||C.tw[0];
+        for(const t of C.tw){if(t!==keep){addRing(t.x,t.y,60,12,'#ff5555',3);fxBurst(t.x,t.y,10,'#ff6644',2,6,20,2.4,{trail:false});}}
+        C.tw=[keep];
+        popup(p.x,p.y-70,'FINAL WAVE OVER','#ff8888',90);
+        updateHUD();
+    },
+    draw(F,p,d,t,env){
+        ultVig('#ff2020',0.22*env);
+        const W=canvas.width,k=1-t/F.dur;
+        ctx.save();ctx.globalAlpha=0.75*env;ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(W/2-120,18,240,8);ctx.fillStyle='#ff4040';ctx.fillRect(W/2-120,18,240*k,8);ctx.restore();
+    }
+};
+// ── unlock: 200 kills as Snowman ──
+function cmdUnlockCount(){
+    if(saveData.commanderUnlocked)return;
+    saveData.snowmanKills=(saveData.snowmanKills||0)+1;
+    if(saveData.snowmanKills>=200){
+        saveData.commanderUnlocked=true;saveGame();
+        const p=state.player;
+        showToast('🪖 COMMANDER UNLOCKED — pick it from the Bloon menu!','#8fbf4a');
+        if(p){popup(p.x,p.y-80,'🪖 COMMANDER UNLOCKED!','#8fbf4a',220);fxFlash('#8fbf4a',0.4,12);addRing(p.x,p.y,300,26,'#8fbf4a',5);}
+    }
+}
+
 // ── ABILITIES ──
 function triggerAbility(){
     if(state.pounce.active){endPounce();return;}
@@ -6482,6 +6895,7 @@ function triggerAbility(){
     if(p.config.id==='auramonster'){used=voidTear(p);}
     if(p.config.id==='skyblock'){used=skyPotion(p);}
     if(p.config.id==='obsessed'){used=obsSpace(p);}
+    if(p.config.id==='commander'){cmdSwap();}   // v3.2: Tower Deploy has no cooldown
 
     if(used){state.ability.ready=false;state.ability.cooldown=state.ability.maxCooldown;castFx(p,0);updateHUD();}
 }
@@ -6669,6 +7083,7 @@ function triggerSecondary(){
     if(p.config.id==='arsonist'){used=arsonParty(p);}
     if(p.config.id==='auramonster'){used=stairsThrow(p);}
     if(p.config.id==='obsessed'){used=obsDance(p);}
+    if(p.config.id==='commander'){used=cmdStrength(p);}
 
     if(used){state.secondary.ready=false;state.secondary.cooldown=state.secondary.maxCooldown;castFx(p,1);updateHUD();}
 }
@@ -6773,7 +7188,7 @@ function triggerMCAbility(key){
             state.mcRings.push({cx:host.x,cy:host.y,r:0,maxR:170,timer:14,maxTimer:14,color:'#ff66ff',lw:3});
             fxBurst(host.x,host.y,12,'#ff88ff',2,8,18,2.4);fxShake(5);
             hurtFlat(host,dmg,'💢','#ff88ff');
-            cd.q=180;
+            cd.q=90;   // v3.2: 180 -> 90 ticks (3 s -> 1.5 s)
             return;
         }
 
@@ -7059,10 +7474,11 @@ function triggerMCAbility(key){
         else if(hostType==='boar'){
             popup(host.x,host.y-55,'🐗 STAMPEDE!','#ffaa66',200);
             addRing(host.x,host.y,120,14,'#ffaa66',4);
-            const sang=Math.atan2(state.mouseY-host.y,state.mouseX-host.x);
+            let sang=mcAimAng(host);
             let sf=0;const hitSet=new Set();
             every(()=>{
                 if(state.screen!=='PLAYING'||!state.mindControl.active||sf>=16)return false;
+                sang=mcTurn(sang,mcAimAng(host),0.14);
                 host.x=Math.max(65,Math.min(canvas.width-65,host.x+Math.cos(sang)*34));
                 host.y=Math.max(65,Math.min(canvas.height-65,host.y+Math.sin(sang)*34));
                 const all=[...state.enemies.filter(e=>inArena(e)&&e!==host)];if(state.boss&&state.boss!==host&&inArena(state.boss))all.push(state.boss);
@@ -7124,11 +7540,12 @@ function triggerMCAbility(key){
                 // Charge through all enemies in cursor direction
                 popup(host.x,host.y-60,'🐲 CHARGE RAMPAGE!','#ff4400',220);
                 state.mcRings.push({cx:host.x,cy:host.y,r:0,maxR:350,timer:20,maxTimer:20,color:'#ff4400',lw:5});
-                const cang=Math.atan2(state.mouseY-host.y,state.mouseX-host.x);
+                let cang=mcAimAng(host);
                 const chargeSpd=34,frames=24;
                 let cf=0;
                 every(()=>{
                     if(state.screen!=='PLAYING'||!state.mindControl.active||cf>=frames)return false;
+                    cang=mcTurn(cang,mcAimAng(host),0.1);
                     host.x+=Math.cos(cang)*chargeSpd;host.y+=Math.sin(cang)*chargeSpd;
                     host.x=Math.max(65,Math.min(canvas.width-65,host.x));host.y=Math.max(65,Math.min(canvas.height-65,host.y));
                     const all=[...state.enemies.filter(e=>inArena(e)&&e!==host)];
@@ -7570,7 +7987,7 @@ function killEnemy(e,idx){
         const xpCount=e.isBoss?12:1;
         for(let i=0;i<xpCount;i++)state.xpOrbs.push(new XpOrb(e.x+(Math.random()-.5)*50,e.y+(Math.random()-.5)*50,xpV));
         {const lk=(state.player&&state.player.luck)||0;if(!e.isBoss&&lk>0&&Math.random()<Math.min(0.5,lk*0.012))state.xpOrbs.push(new XpOrb(e.x+(Math.random()-.5)*50,e.y+(Math.random()-.5)*50,xpV));}
-        state.score+=e.isBoss?600:10;saveData.totalKills++;killCoins(e);
+        state.score+=e.isBoss?600:10;saveData.totalKills++;killCoins(e);if(state.player&&state.player.config.id==='snowman')cmdUnlockCount();
         if(state.player&&state.player.config.id==='noglin')noglinBrains(e.isBoss?3:1,e.x,e.y);   // v2.8: kills drop brains (bosses 3)
         if(state.skyAuto>0&&state.player&&state.player.config.id==='skyblock')state.skyAuto=Math.max(0,state.skyAuto-30);   // v2.6: every kill shaves 0.5s off the weapon ability
         // Kira god gauge
@@ -7590,7 +8007,7 @@ function killEnemy(e,idx){
         if(state.pounce.active&&state.pounce.target===e){endPounce();}
         if(e.isMega)megaDefeated(e);
         popup(canvas.width/2,canvas.height/2-40,'BOSS SLAIN! +600','#ffd700',220);
-        popup(canvas.width/2,canvas.height/2-20,`BOSS MULT NOW ${(state.bossMultiplier||1).toFixed(1)}x`,'#ff9900',200);
+        popup(canvas.width/2,canvas.height/2-20,`ENEMY STRENGTH NOW ${(state.bossMultiplier||1).toFixed(1)}x`,'#ff9900',200);
         if(!state.boss)document.getElementById('bossBar').classList.add('hidden');
     }
 }
@@ -7698,7 +8115,7 @@ function gameStep(){
     burnTick();phoenixTick();bleedTick();furyTick();glitterTick();twirlTick();
     chocoTick();
     voltTick();
-    voidTick();stairsTick();noScopeTick();skyTick();obsTick();
+    voidTick();stairsTick();noScopeTick();skyTick();obsTick();cmdTick();
     ultTick();megaTick();
     // Update HUD cooldown display every 60 ticks (once per second) so timers don't freeze
     if(state.frameCount%60===0) updateHUD();
@@ -7748,13 +8165,13 @@ function gameStep(){
     const btEl=document.getElementById('bossTimerDisplay');
     const bmEl=document.getElementById('bossMultDisplay');
     if(btEl){const nb=countBosses();const mh=megaHudText();const t1=mh?mh:nb>=MAX_BOSSES?'BOSSES: '+nb+' (MAX)':'BOSSES: '+nb+' | NEXT: '+Math.ceil(state.bossTimer/60)+'s | 👑 IN '+Math.max(0,(state.megaNext||MEGA_EVERY)-(state.bossKills||0));if(btEl._t!==t1){btEl._t=t1;btEl.innerText=t1;}}
-    if(bmEl){const t2='HP MULT: '+(state.bossMultiplier||1).toFixed(1)+'x';if(bmEl._t!==t2){bmEl._t=t2;bmEl.innerText=t2;}}
+    if(bmEl){const t2='ENEMY STRENGTH: '+(state.bossMultiplier||1).toFixed(1)+'x';if(bmEl._t!==t2){bmEl._t=t2;bmEl.innerText=t2;}}
 
     const maxEnemies=MAX_ENEMIES;
     const spawnRate=Math.max(12,80-state.lvl*2);
     if(state.frameCount%spawnRate===0&&state.enemies.length<maxEnemies&&!megaHold()){
         if(state.lvl>=10&&Math.random()<0.15){
-            const e=new Enemy();e.maxHp*=2.5;e.hp=e.maxHp;e.speedBase*=1.4;e.meleeDmg*=2;e.type='💥';
+            const e=new Enemy();e.maxHp*=2.5;e.hp=e.maxHp;e.speedBase*=1.4;e.meleeDmg*=2;   // v3.2: keeps its own sprite (it used to be turned into a 💥 emoji)
             state.enemies.push(e);
         } else {
             state.enemies.push(new Enemy());
@@ -8948,7 +9365,7 @@ function gameRender(){
         arsonDraw();
         brineDraw();stairsDraw();noScopeDraw();bleedDraw();furyDraw();glitterDraw();revealDraw();
         handDraw();
-        chocoDraw();skyDraw();obsDraw();
+        chocoDraw();skyDraw();obsDraw();cmdDraw();
         voltDraw();
 
         // Lightning
@@ -9350,11 +9767,19 @@ function initInfoScreen(){
             AB('SPACE — 50 Bucks',`Throw a homing coin (300 ticks, 28 px per tick, can never leave the arena). It ricochets enemy, then Shiba, then enemy: each bounce off you drops an XP orb (60), heals you for 2% of your max HP and makes the coin hit 25% harder. The coin can hit at most 4 times per second (one hit every 15 ticks). When its 300 ticks run out it explodes into 3 XP orbs of 10 (30 XP) and 10 Chaos Coins (x1.25 with Blade of Greed).`,`first hit: 1.8 × D, ×1.25 after every bounce off Shiba | splash: 20% of the hit damage split between enemies within 170 px`,`15 s (900 ticks), paused while the coin is out`),
             AB('R — Sad Whimper',`Everything within 420 px flees and drops XP orbs out of guilt (2 orbs of 60 XP each; bosses drop 4 orbs of 200 XP). Works on bosses.`,`none`,`20 s (1200 ticks)`),
         ]},
-        {emoji:'☃️',name:'Snowman',color:'#88eeff',stats:'Speed: Slow | HP: 500 | Regen: 4/s',abilities:[
+        {id:'snowman',emoji:'☃️',name:'Snowman',color:'#88eeff',stats:'Speed: Slow | HP: 500 | Regen: 4/s',abilities:[
             AB('SPACE — Blizzard',`Summon a blizzard for 300 ticks (5 s). Every non-boss enemy in the arena (newcomers included) freezes solid, and every enemy in the arena, bosses included, is <b>Brittle</b> while it lasts. Frostbite hits every enemy in the arena twice a second.`,`Frostbite: every 30 ticks, 0.5 × D × (1 + bosses spawned so far) to each enemy (not multiplied by Brittle)`,`20 s (1200 ticks), paused while active`),
             AB('R — Icicle Barrage',`Launch 13 icicles in a fountain (arc 0.55π, outer icicles diverge faster), then a second wave of 12 pinwheel icicles after 20 ticks and a third wave of 8 seeking icicles after 40 ticks. An icicle hit leaves the enemy <b>Brittle</b> for 420 ticks (7 s) and Stuns regular enemies for 180 ticks.`,`each icicle: 2.2 × D × Brittle`,`15 s (900 ticks)`),
         ]},
-        {emoji:'😎',name:'Coolioioio',color:'#ff44ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
+        {id:'commander',emoji:'🪖',name:'Commander',color:'#8fbf4a',stats:'Speed: Medium | HP: 350 | Regen: 4/s | Unlock: 200 kills as Snowman',abilities:[
+            AB('Sidekick damage (S)',`Every tower's damage scales with your level: S = (6 + 2 × level) × your item damage multiplier. Sidekicks roam the map by themselves, keep their distance from enemies and sidestep incoming shots. By default they shoot the enemy closest to <b>them</b>, not to you. Enemies chase whichever of you and your sidekick is closer (the Military Base cannot be targeted). A sidekick cannot die: a hit (touch, bullet or sniper beam) <b>Stuns</b> it for 45 ticks (0.75 s), and it cannot be stunned again until 180 ticks (3 s) after the previous stun began. Stunned sidekicks do not move or fire.`,`see each tower`,`-`),
+            AB('SPACE — Tower Deploy',`Cycles Minigunner → Military Base → Phaser. Only one sidekick is out at a time; the new one takes the exact position of the one it replaces. No cooldown.`,`none`,`none (swap as often as you like)`),
+            AB('Minigunner',`Default. Moves at 4.6 px per tick, range 620 px, fires every 7.2 ticks (0.12 s) at the nearest enemy.`,`0.35 × S per shot`,`-`),
+            AB('Military Base',`Cannot move, cannot be stunned and cannot be attacked. Sends a green Tank out every 180 ticks (3 s) (it launches one as soon as you select the base, unless the 3 s timer is still running, which keeps counting while the base is away). The Tank (5 px per tick, 650 px range, 420 tick lifetime) hunts the nearest enemy and detonates on touch in a 120 px blast. The base also fires a homing missile every 48 ticks (0.8 s) at enemies within 450 px (80 px blast).`,`Tank: 6 × S | Missile: 1.4 × S`,`Tank 180 ticks, missile 48 ticks`),
+            AB('Phaser',`Moves at 8.5 px per tick with infinite range. Locks onto the strongest (highest current HP) enemy and never switches until that enemy dies, even after being stunned. Its purple beam grows stronger the longer it fires, with no limit. Being stunned resets the built-up damage.`,`S × (1 + 0.8 × seconds of beam) per second`,`-`),
+            AB('R — Strength in Numbers',`Lasts 600 ticks (10 s). Your normal attack becomes a pistol: +55% damage and 1.6× bullet size. Your sidekick fires 55% faster (the Military Base's tank cooldown is cut by 55%: 180 → 81 ticks, and its missiles fire 1.55× faster), glows with a small yellow aura and cannot be stunned. Cannot be activated during Final Wave.`,`pistol: 1.55 × your normal damage`,`25 s (1500 ticks), starts when it ends`),
+        ]},
+        {id:'coolioioio',emoji:'😎',name:'Coolioioio',color:'#ff44ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
             AB('SPACE — Spinbot',`Spin for 240 ticks (4 s), firing 12 bullets every 6 ticks in all directions (480 bullets in total). Bullets home at 0.06 rad per tick and pierce 2 extra enemies. Crits deal 2×. You are immune to damage while spinning.`,`per bullet: 0.125 × D (crit 2×)`,`15 s (900 ticks), paused while spinning`),
             AB('R — 360-No-Scope',`Up to three tracking lines: AIM follows your cursor exactly, STRONG tracks the highest-HP enemy and FAR the furthest one (always two different enemies, re-picked live). Tracking lasts 34 ticks, then the lines lock (press R again to lock early) and 20 ticks later an instant piercing beam fires along each line (12 ticks of flash).`,`AIM: regular enemies 180 × D, bosses 18 × D | STRONG and FAR: regular enemies 120 × D, bosses 12 × D | all × Brittle`,`20 s (1200 ticks), paused while aiming`),
         ]},
@@ -9362,7 +9787,7 @@ function initInfoScreen(){
             AB('SPACE — Brine Burst',`Explode in a cloud of brine, <b>Poisoning</b> every enemy within 620 px for 420 ticks (7 s) and Stunning regular enemies for 60 ticks. Re-hits refresh the timer.`,`Poison: see Status Effects`,`15 s (900 ticks)`),
             AB('R — Pickle Dash',`Become Tiny Pickle Rick and dash through 8 hits in sequence, Poisoning each target for 360 ticks. With 2 or more enemies in reach the dash cycles through the 8 nearest again, so an enemy can be hit twice as long as the hits are not back to back, then take one extra dash to the most isolated spot in the arena with a victory burst.`,`3 × D per enemy dashed through`,`20 s (1200 ticks), paused while dashing`),
         ]},
-        {emoji:'💬',name:'BlahBlahBlah',color:'#cc44ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
+        {id:'blahblahblah',emoji:'💬',name:'BlahBlahBlah',color:'#cc44ff',stats:'Speed: Fast | HP: 250 | Regen: 4/s',abilities:[
             AB('SPACE — Word Barrage',`Three word-bullets every 3 ticks for 75 ticks (75 words in total), homing at 0.05 rad per tick, 70 ticks of life. Each word Stuns the enemy it hits for 30 ticks.`,`per word: 1.44 × D`,`15 s (900 ticks), paused while firing`),
             AB('R — Cringe Unskippable Monologue',`Trigger an anime-style cutscene; you are invulnerable during the speech. 102 ticks (1.7 s) later it nukes everything within 600 px.`,`regular enemies: 15 × D | bosses: 8 × D`,`25 s (1500 ticks)`),
         ]},
@@ -9378,7 +9803,7 @@ function initInfoScreen(){
             AB('SPACE — Glitter Bomb',`Lob a sparkle bomb at your target (or cursor, up to 580 px). It bursts in 190 px, Confusing regular enemies for 240 ticks and Stunning them for 45 ticks, and leaves a glitter field for 170 ticks that every 15 ticks Confuses regular enemies for 40 ticks and stings everything inside.`,`burst: max(9 × D, 24% max HP) (bosses 1.5%) | field sting: max(1.3 × D, 1.1% max HP) (bosses 0.1%)`,`20 s (1200 ticks)`),
             AB('R — Twirl',`Spin for 180 ticks (3 s). A pulse every 8 ticks hits everything in a ring that grows from 170 to 260 px, and pulls non-boss enemies toward you. You are NOT invulnerable and enemy bullets are not destroyed. It ends with a Heartbreak Nova (310 px): knockback 110 px, Stun 70 ticks (not bosses), and heals you 50 HP.`,`pulse: max(2 × D, 1% max HP) (bosses 0.15%) | Nova: max(5 × D, 8% max HP) (bosses 0.6%)`,`15 s (900 ticks)`),
         ]},
-        {id:'subaru',emoji:'🔄',name:'Subaru',color:'#4488ff',stats:'Speed: Fast | HP: 200 | Regen: 4/s',abilities:[
+        {id:'subaru',emoji:'🔄',name:'Subaru (Madness)',color:'#4488ff',stats:'Speed: Fast | HP: 200 | Regen: 4/s',abilities:[
             AB('SPACE — Return by Death',`Arm a 300-tick (5 s) window. If you would die inside it, you respawn instantly where you cast it, at full HP, with enemy bullets wiped. Mistime it and the save is gone.`,`none`,`15 s (900 ticks)`),
             AB('R — Unseen Hand',`Shadowy hands seize every enemy within 400 px, drag them in and fling them.`,`5 × D per enemy | bosses: 2 × D`,`20 s (1200 ticks)`),
         ]},
@@ -9408,7 +9833,7 @@ function initInfoScreen(){
     grid.innerHTML='';
     {const gc=document.createElement('div');gc.className='char-info-card';gc.innerHTML=`<div style="font-size:10px;font-weight:bold;color:#ffd84a;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px">STATUS EFFECTS &amp; DEFINITIONS</div>`+GLOSS.map(g=>`<div class="ability-row"><span class="ability-key" style="color:#ffd84a">${g[0]}</span><span class="ability-desc">${g[1]}</span></div>`).join('');grid.appendChild(gc);}
     const SECRET_IDS=['kira','femboy','subaru','auramonster'];
-    CHAR_INFO.filter(c=>(secretsUnlocked||!SECRET_IDS.includes(c.id))&&(c.id!=='arsonist'||saveData.arsonistUnlocked)&&(c.id!=='auramonster'||saveData.auraMonsterUnlocked)&&(c.id!=='skyblock'||saveData.skyblockUnlocked)&&(c.id!=='obsessed'||saveData.obsessedUnlocked)).forEach(c=>{
+    CHAR_INFO.filter(c=>(secretsUnlocked||!SECRET_IDS.includes(c.id))&&(c.id!=='arsonist'||saveData.arsonistUnlocked)&&(c.id!=='commander'||saveData.commanderUnlocked)&&(c.id!=='auramonster'||saveData.auraMonsterUnlocked)&&(c.id!=='skyblock'||saveData.skyblockUnlocked)&&(c.id!=='obsessed'||saveData.obsessedUnlocked)).forEach(c=>{
         const card=document.createElement('div');
         card.className='char-info-card';
         const cc=CHARACTERS.find(x=>(c.id&&x.id===c.id)||x.name===c.name);
@@ -9497,6 +9922,7 @@ function startGame(c){
         tiger:      {primary:1500, secondary:900},
         coolioioio: {primary:900,  secondary:1200},
         snowman:    {primary:1200, secondary:900},
+        commander:  {primary:60,   secondary:1500},
         noglin:     {primary:1200, secondary:900},
         pikachu:    {primary:840, secondary:600},
         cat:        {primary:1380, secondary:720},
@@ -9542,6 +9968,7 @@ function startGame(c){
         subaru_checkpoint:null,// Subaru: saved checkpoint
     };
     ensureEconomy();applyRunItems(state.player);
+    if(c.id==='commander')cmdInit();
     document.querySelectorAll('.ui-layer').forEach(el=>el.classList.add('hidden'));
     document.getElementById('hud').classList.remove('hidden');
     document.getElementById('bossBar').classList.add('hidden');
@@ -9580,7 +10007,7 @@ function updateHUD(){
     const ABILITY_NAMES={
         noglin:{primary:'LATCH',secondary:'LIQUIFICATION'},pikachu:{primary:'THUNDERBOLT',secondary:'VOLT TACKLE'},
         tiger:{primary:'POUNCE',secondary:'FURY SWIPES'},cat:{primary:'GLORP BEAM',secondary:'WORMHOLE'},arsonist:{primary:'PHIREBRANDED PHOENIX',secondary:'ARSON PARTY'},
-        shiba:{primary:'50 BUCKS',secondary:'WHIMPER'},snowman:{primary:'BLIZZARD',secondary:'ICICLES'},
+        shiba:{primary:'50 BUCKS',secondary:'WHIMPER'},snowman:{primary:'BLIZZARD',secondary:'ICICLES'},commander:{primary:'TOWER DEPLOY',secondary:'STRENGTH IN NUMBERS'},
         coolioioio:{primary:'SPINBOT',secondary:'360-NOSCOPE'},
         kira:{primary:'DEATH NOTE',secondary:'MONOLOGUE'},
         femboy:{primary:'GLITTER BOMB',secondary:'TWIRL'},
@@ -9610,8 +10037,8 @@ function updateHUD(){
             if(rows[0])rows[0].innerHTML=`${qLabel} [SPC]: <span style="color:${qReady?'#cc00ff':'#555'};font-weight:bold">${qReady?'READY':isPaused?'-':Math.ceil(qCd/60)+'s'}</span>`;
             if(rows[1])rows[1].innerHTML=`RIP [R]: <span style="color:#ffdd00;font-weight:bold">READY</span>`;
         } else {
-            const aVal=state.ability.ready?'READY':(isPaused||abilityCdFrozen)?'-':Math.ceil(state.ability.cooldown/60)+'s';
-            const sVal=charId==='skyblock'?SKY_W[state.player.weapon||0].icon+' '+SKY_W[state.player.weapon||0].name:charId==='choco'?(state.player.swordMode?'⚔ SWORD':'🏹 BOW'):charId==='noglin'?'ACTIVE':state.secondary.ready?'READY':(isPaused||secondaryCdFrozen)?'-':Math.ceil(state.secondary.cooldown/60)+'s';
+            const aVal=charId==='commander'&&state.cmd?(state.cmd.wave?'ALL 3 OUT':CMD_NAME[CMD_ORDER[state.cmd.cur]]):state.ability.ready?'READY':(isPaused||abilityCdFrozen)?'-':Math.ceil(state.ability.cooldown/60)+'s';
+            const sVal=charId==='commander'&&state.cmd&&state.cmd.str>0?(state.cmd.wave?'ON HOLD':Math.ceil(state.cmd.str/60)+'s ACTIVE'):charId==='skyblock'?SKY_W[state.player.weapon||0].icon+' '+SKY_W[state.player.weapon||0].name:charId==='choco'?(state.player.swordMode?'⚔ SWORD':'🏹 BOW'):charId==='noglin'?'ACTIVE':state.secondary.ready?'READY':(isPaused||secondaryCdFrozen)?'-':Math.ceil(state.secondary.cooldown/60)+'s';
             if(rows[0])rows[0].innerHTML=`${names.primary} [SPC]: <span id="abilityTimer" style="color:${state.ability.ready?'#00f2ff':(isPaused||abilityCdFrozen)?'#444':'#555'};font-weight:bold">${aVal}</span>`;
             if(rows[1])rows[1].innerHTML=`${names.secondary} [R]: <span id="secondaryTimer" style="color:${state.secondary.ready?'#ffdd00':(isPaused||secondaryCdFrozen)?'#444':'#555'};font-weight:bold">${sVal}</span>`;
         }
@@ -9807,13 +10234,13 @@ function checkLevelUnlocks(){
     const p=state.player;if(!p)return;
     if(p.config.id==='blahblahblah'&&state.lvl>=20&&!saveData.obsessedUnlocked){
         saveData.obsessedUnlocked=true;saveGame();
-        showToast('🤩 THE OBSESSED UNLOCKED — pick it from the BlahBlahBlah menu!','#ffd84a');
+        showToast('🤩 THE OBSESSED UNLOCKED — pick it from the Ivan menu!','#ffd84a');
         popup(p.x,p.y-80,'🤩 THE OBSESSED UNLOCKED!','#ffd84a',220);
         fxFlash('#ffd84a',0.4,12);addRing(p.x,p.y,300,26,'#ffd84a',5);
     }
     if(p.config.id==='coolioioio'&&state.lvl>=20&&!saveData.skyblockUnlocked){
         saveData.skyblockUnlocked=true;saveGame();
-        showToast('⛏️ SKYBLOCK ADICT UNLOCKED — pick it from the Coolioioio menu!','#55ffff');
+        showToast('⛏️ SKYBLOCK ADICT UNLOCKED — pick it from the Coolioso menu!','#55ffff');
         popup(p.x,p.y-80,'⛏️ SKYBLOCK ADICT UNLOCKED!','#55ffff',220);
         fxFlash('#55ffff',0.4,12);addRing(p.x,p.y,300,26,'#55ffff',5);
     }
