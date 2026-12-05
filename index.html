@@ -383,7 +383,11 @@
             <div id="infoPanel_changelog" class="info-panel hidden">
 <div style="text-align:left;font-size:8px;line-height:2">
                 <div style="color:#ffd700;font-size:10px;margin-bottom:6px">▶ v3.3 — Current</div>
-                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>NEW: Hyper upgrades</b>, a new tier above Legendary that shows up 5× less often than a Legendary card (Luck helps it the same way). Hyper cards shimmer in a slowly drifting aqua, silver and dark-blue gradient. <b>High Calibre</b>: +30 damage. <b>Sniper</b>: +40 damage, −80% attacks per second, +400% bullet velocity, +4 pierce (one per run). <b>Passive ability</b>: a unique passive for your character (one per run), listed in the Abilities info.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>NEW: Hyper upgrades</b>, a new tier above Legendary that shows up 10× less often than a Legendary card and only if you have at least 2 Luck (Luck helps it the same way). Hyper cards are listed in the Upgrades info like any other upgrade. Hyper cards shimmer in a slowly drifting aqua, silver and dark-blue gradient. <b>High Calibre</b>: +30 damage. <b>Sniper</b>: +40 damage, −80% attacks per second, +400% bullet velocity, +4 pierce (one per run). <b>Roswaal's Gospel</b>: +300% XP from all sources (one per run). <b>Passive ability</b>: a unique passive for your character (one per run), listed in the Abilities info.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Fix</b>: Haste (at 12 attacks per second), Pierce (12) and Regen (120 HP/s) are no longer offered once you have hit their cap.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Balance</b>: Legendary upgrades are 20% rarer, and Picky is more common (40% as likely as a regular upgrade, up from 20%).</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Info tab</b>: the Abilities section is now organised into one tab per character family (base character first, then its variants), with Status Effects on its own tab.</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>NEW item: Saint's Scale</b> (750¢): the minimum ability cooldown drops from 6 to 4 seconds, but your base attack cooldown is 33% longer and Haste is 33% less effective.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Commander</b>: the Military Base no longer has a cannon or fires missiles. Its Tanks now do the shooting as well as the ramming: while they roll in they fire a homing shell every 0.8 seconds (1.4×Sidekick Damage, 80 px blast), and they still explode on touch.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Aura Monster 👹</b> now unlocks by using Return by Death 3 times as Subaru (each time it saves you from dying counts), instead of dying as Subaru 5 times.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>NEW: Addiction 🍆</b> (a Pickles variant; Pickle is now the <b>Pickles</b> family with <b>Pickle Rick</b> and <b>Addiction</b>). SPACE <b>Hose</b> sprays 30 piercing mayo strings over 1.5 seconds (0.6×Damage each) that Poison and slow (50%) every enemy they hit. R <b>Lube Splash</b> makes regular enemies within 520 px <b>Slick</b> for 6 seconds (they speed up to 2× but barely turn) and makes you <b>Well Oiled</b> for 6 seconds: 2.5× attack speed and 1.5× Damage, both fading out, and the Lube Splash cooldown is paused while it lasts. F <b>Going Dry</b> dashes at the strongest enemy on screen, bosses included, for max(100×Damage, 80% max HP) (bosses 40%, Mega Bosses 3%), with a pixelation veil and heat distortion over the whole screen. Hyper passive <b>Urges and Surges</b>: 2× Ultimate Charge while Well Oiled. Base cooldowns: Hose 12 seconds, Lube Splash 15 seconds. Unlocked by defeating your first Mega Boss.</div>
@@ -677,6 +681,8 @@ const ITEMS=[
      lines:['Every 4th attack also calls a red Thunderbolt: it chains through up to 10 enemies, nearest first.','Link i (from 0) deals 7 x D x 0.1 x 0.95^i, i.e. 10% of Thunderbolt. No stun.','Each link jumps at most 300 px to the next enemy; the chain ends when nobody is that close.']},
     {id:'rancor', name:'Ring of Rancor',     price:700, col:'#ff5a3c',tag:'DAMAGE',
      lines:['Enemies alive for more than 5 s take +2% damage for every further second, up to +100% at 55 s.','Applies to your bullets and the ability hits that already scale with Brittle; not burn, poison or % max HP damage.']},
+    {id:'scale',  name:"Saint's Scale",      price:750, col:'#9fd8ff',tag:'COOLDOWN',
+     lines:['The minimum ability cooldown drops from 6 to 4 seconds: Readiness keeps working until both ability cooldowns reach 4 seconds.','Your base attack cooldown is 33% longer.','Haste is 33% less effective.']},
     {id:'eye',    name:'Eye of Conviction',  price:800, col:'#b36bff',tag:'DAMAGE',
      lines:['You deal x1.5 damage.','Splitter can never be offered as a level-up option.']},
     {id:'aries',  name:"Aries' Helmet",      price:1000,col:'#d8a24a',tag:'TANK',
@@ -722,6 +728,7 @@ function applyRunItems(p){
         const base=UPGRADES_POOL.find(u=>u.id==='speed'),L=state.upgLog||(state.upgLog={}),u=L.speed||(L.speed={base:base,n:0,t:{}});u.n++;u.t.Legendary=(u.t.Legendary||0)+1;
     }
     if(itm('aries'))p.speed=Math.min(p.speed,p.config.speed*0.6);
+    if(itm('scale'))p.atkSpeed*=1.33;   // Saint's Scale: +33% base attack cooldown
     coinHud();renderItemHud();
 }
 function lightningRod(p){   // a red Thunderbolt: nearest enemy first, then the nearest unhit one each link; every link is instant, 10% damage, no stun
@@ -840,6 +847,24 @@ const ITEM_DRAW={
         g.restore();
         g.strokeStyle='#2a0f55';g.lineWidth=3;g.lineJoin='round';g.beginPath();g.moveTo(6,48);g.quadraticCurveTo(48,2,90,48);g.quadraticCurveTo(48,94,6,48);g.closePath();g.stroke();
         g.strokeStyle='#ffd23a';g.lineWidth=1.6;g.beginPath();g.moveTo(10,46);g.quadraticCurveTo(48,8,86,46);g.stroke();
+    },
+    scale(g){
+        _glow(g,'#9fd8ff',46);
+        g.save();g.strokeStyle='rgba(255,236,150,.95)';g.lineWidth=3;g.beginPath();g.ellipse(48,12,13,4.5,0,0,6.2832);g.stroke();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.stroke();g.restore();
+        let q=g.createLinearGradient(42,0,54,0);q.addColorStop(0,'#a87408');q.addColorStop(.5,'#fff0a0');q.addColorStop(1,'#a87408');
+        g.fillStyle=q;g.strokeStyle='#5c3a00';g.lineWidth=1.6;g.lineJoin='round';
+        _rr(g,45,22,6,56,2);g.fill();g.stroke();
+        g.beginPath();g.moveTo(26,86);g.lineTo(34,75);g.lineTo(62,75);g.lineTo(70,86);g.closePath();g.fill();g.stroke();
+        g.save();g.translate(48,26);g.rotate(-0.12);_rr(g,-35,-3.5,70,7,3.5);g.fill();g.stroke();g.restore();
+        const pan=(ex,ey,px,py)=>{
+            g.strokeStyle='#d6a21a';g.lineWidth=1.4;g.beginPath();g.moveTo(ex,ey);g.lineTo(px-14,py);g.moveTo(ex,ey);g.lineTo(px+14,py);g.stroke();
+            let b=g.createLinearGradient(0,py,0,py+14);b.addColorStop(0,'#fff6b0');b.addColorStop(1,'#a87408');
+            g.fillStyle=b;g.strokeStyle='#5c3a00';g.lineWidth=1.6;g.beginPath();g.moveTo(px-15,py);g.quadraticCurveTo(px,py+16,px+15,py);g.closePath();g.fill();g.stroke();
+        };
+        pan(14,30,14,58);pan(82,22,82,46);
+        _gem(g,14,53,5.5,'#8fe8ff','#1a6a9a');_gem(g,82,41,4,'#ffd0d0','#9a2a2a');
+        _gem(g,48,26,4.5,'#ffffff','#9fd8ff');
+        g.fillStyle='rgba(255,255,255,.85)';g.fillRect(47,32,1.6,36);
     },
     rancor(g){
         _glow(g,'#ff4a2a',46);
@@ -1063,11 +1088,13 @@ const UPGRADES_POOL=[
 ];
 const FAV_UPGRADES=['atk_speed','damage','max_hp'];   // Haste, Caliber, Vitality: rolled more often, and every level-up offers at least one
 const LETHALITY_CAP=80,HOMING_CAP=0.0334,VELOCITY_CAP=4,SPLIT_CAP=80,BSIZE_CAP=20;
+const LEGENDARY_F=0.8;   // v3.3: Legendary tiers are 20% rarer than before
+function abilityFloor(){return itm('scale')?240:360;}   // Readiness floor: 6 s, or 4 s with Saint's Scale
 function pickUpgrade(only){
     if(!only&&state.player&&Math.random()<hyperChance()){const h=hyperPick();if(h)return h;}   // v3.3: Hyper cards (5x rarer than Legendary)
     // Hidden once useless: Readiness at the cooldown cap, Lethality / Homing / Velocity at their caps, Armour at 60%, Picky at 3 stacks
-    const pl0=state.player||{},capped=state.ability.maxCooldown<=360&&state.secondary.maxCooldown<=360;
-    let pool=UPGRADES_POOL.filter(u=>!(u.id==='ability_cd'&&capped)&&!(u.id==='armor'&&(pl0.armor||0)>=armorCap())&&!(u.id==='speed'&&itm('aries'))&&!(u.id==='projectiles'&&itm('eye'))&&!(u.id==='picky'&&(pl0.picky||0)>=3)
+    const pl0=state.player||{},capped=state.ability.maxCooldown<=abilityFloor()&&state.secondary.maxCooldown<=abilityFloor();
+    let pool=UPGRADES_POOL.filter(u=>!(u.id==='ability_cd'&&capped)&&!(u.id==='armor'&&(pl0.armor||0)>=armorCap())&&!(u.id==='speed'&&itm('aries'))&&!(u.id==='projectiles'&&itm('eye'))&&!(u.id==='picky'&&(pl0.picky||0)>=3)&&!(u.id==='atk_speed'&&pl0.atkSpeed<=5)&&!(u.id==='pierce'&&(pl0.pierce||0)>=12)&&!(u.id==='regen'&&(pl0.regen||0)>=120)
         &&!(u.id==='crit'&&(pl0.crit||0)>=LETHALITY_CAP)&&!(u.id==='projectiles'&&(pl0.splitChance||0)>=SPLIT_CAP)&&!(u.id==='bullet_size'&&(pl0.bSize||5)>=BSIZE_CAP)&&!(u.id==='homing'&&(pl0.homing||0)>=HOMING_CAP)&&!(u.id==='bullet_spd'&&(pl0.bulletSpeedMult||1)>=VELOCITY_CAP));
     if(only){const f=pool.filter(u=>only.indexOf(u.id)!==-1);if(f.length)pool=f;}
     const L=(state.player&&state.player.luck)||0;
@@ -1078,9 +1105,9 @@ function pickUpgrade(only){
         let tw=0;for(const u of pool)tw+=bw(u);
         let r=Math.random()*tw;base=pool[pool.length-1];
         for(const u of pool){r-=bw(u);if(r<=0){base=u;break;}}
-    }while(base.legendaryOnly&&Math.random()>0.2*(1+Math.min(2,L*0.02))&&++guard<200);   // legendary-exclusive upgrades are rare
+    }while(base.legendaryOnly&&Math.random()>0.4*(1+Math.min(2,L*0.02))&&++guard<200);   // legendary-exclusive upgrades (Picky) are uncommon: 40% as likely as a regular upgrade
     // Luck tilts the roll toward Rare / Legendary tiers
-    const wf=t=>(t.w||50)*(t.l==='Rare'?1+Math.min(4,L*0.04):t.l==='Legendary'?1+Math.min(5,L*0.08):1);
+    const wf=t=>(t.w||50)*(t.l==='Rare'?1+Math.min(4,L*0.04):t.l==='Legendary'?LEGENDARY_F*(1+Math.min(5,L*0.08)):1);
     const total=base.tiers.reduce((s,t)=>s+wf(t),0);
     let r=Math.random()*total;
     for(const t of base.tiers){r-=wf(t);if(r<=0)return{base,tier:t};}
@@ -9993,12 +10020,13 @@ function initEnemyCatalogue(){
     }
 }
 const UPGRADE_NOTES={
-    ability_cd:'Hidden once both cooldowns hit the 6s floor.',
+    ability_cd:'Hidden once both cooldowns hit the 6s floor (4s with Saint\'s Scale).',
+    atk_speed:'Capped at 12 attacks per second (0.08 seconds between attacks) — hidden once reached. Haste is 33% less effective with Saint\'s Scale equipped.',
     crit:'Capped at 80% crit chance — hidden once reached.',
     armor:'Capped at 60% damage reduction (70% with Aries\' Helmet).',
-    picky:'Legendary-only and rare. Stacks up to 3 times.',
-    pierce:'Max 12 pierce.',
-    regen:'Max 120 HP/s.',
+    picky:'Legendary-only: 40% as likely to be offered as a regular upgrade. Stacks up to 3 times.',
+    pierce:'Max 12 pierce — hidden once reached.',
+    regen:'Max 120 HP/s — hidden once reached.',
     homing:'Very slight steering, and a rarer roll than most. Capped — hidden once maxed.',
     bullet_size:'Bullet size is capped at 20px — hidden once reached.',
     bullet_spd:'Total bullet speed capped at +300% (×4) — hidden once reached. Fast bullets are swept, so they never skip over enemies.',
@@ -10011,8 +10039,8 @@ function initUpgradeCatalogue(){
     const grid=document.getElementById('upgradeGrid');if(!grid)return;
     grid.innerHTML='';
     UPGRADES_POOL.forEach(u=>{
-        const fav=FAV_UPGRADES.indexOf(u.id)!==-1,tw=u.tiers.reduce((s,t)=>s+(t.w||50),0);
-        const rows=u.tiers.map(t=>`<div style="display:flex;gap:6px;align-items:baseline;margin-top:3px"><span style="flex:0 0 58px;font-size:7px;font-weight:bold;color:${t.c}">${t.l.toUpperCase()}</span><span style="flex:1;font-size:7px;color:#ccc;line-height:1.5">${t.desc}</span><span style="flex:0 0 28px;text-align:right;font-size:6px;color:#8a8aa8">${Math.round(t.w/tw*100)}%</span></div>`).join('');
+        const fav=FAV_UPGRADES.indexOf(u.id)!==-1,ew=t=>(t.w||50)*(t.l==='Legendary'?LEGENDARY_F:1),tw=u.tiers.reduce((s,t)=>s+ew(t),0);
+        const rows=u.tiers.map(t=>`<div style="display:flex;gap:6px;align-items:baseline;margin-top:3px"><span style="flex:0 0 58px;font-size:7px;font-weight:bold;color:${t.c}">${t.l.toUpperCase()}</span><span style="flex:1;font-size:7px;color:#ccc;line-height:1.5">${t.desc}</span><span style="flex:0 0 28px;text-align:right;font-size:6px;color:#8a8aa8">${Math.round(ew(t)/tw*100)}%</span></div>`).join('');
         const note=UPGRADE_NOTES[u.id]?`<div style="font-size:6px;color:#8a8aa8;margin-top:5px;line-height:1.6">${UPGRADE_NOTES[u.id]}</div>`:'';
         const card=document.createElement('div');card.className='char-info-card';
         card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:5px">
@@ -10020,15 +10048,20 @@ function initUpgradeCatalogue(){
             <div style="font-size:10px;font-weight:bold;color:${fav?'#ffd700':'#00f2ff'}">${fav?'★ ':''}${u.name}</div></div>${rows}${note}`;
         grid.appendChild(card);
     });
-    // v3.3: the Hyper tier
-    {
-        const rows=[['High Calibre','💎','+30 damage.'],['Sniper','🎯','+40 damage, −80% attacks per second, +400% bullet velocity, +4 pierce. You can only take it once.'],['Passive ability','✨','A unique passive for your character, shown on the card (every character has one, listed in the Abilities tab). You can only take one per run.']];
-        const card=document.createElement('div');card.className='char-info-card';card.style.gridColumn='1 / -1';
-        card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:5px"><span style="font-size:1.1rem">💠</span><div style="font-size:10px;font-weight:bold;color:${HYPER_C}">HYPER UPGRADES</div></div>
-            <div style="font-size:7px;color:#8a8aa8;line-height:1.6;margin-bottom:4px">A tier above Legendary. A Hyper card is 5× less likely to appear than a Legendary one, and Luck improves it the same way it improves Legendary.</div>`
-            +rows.map(r=>abBlock({icon:r[1],name:r[0],color:HYPER_C,desc:r[2]})).join('');
+    // v3.3: the Hyper tier, listed like any other upgrade
+    [['💎','High Calibre','+30 damage.',''],
+     ['🎯','Sniper','+40 damage, −80% attacks per second, +400% bullet velocity, +4 pierce.','You can only take it once.'],
+     ['📖',"Roswaal's Gospel",'+300% XP from all sources.','You can only take it once.'],
+     ['✨','Passive ability','A unique passive for your character, named and described on the card (every character has one, listed in the Abilities tab).','You can only take one per run.']
+    ].forEach(r=>{
+        const card=document.createElement('div');card.className='char-info-card';
+        card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:5px">
+            <span style="flex-shrink:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:rgba(0,0,0,0.35);border:2px solid ${HYPER_C};border-radius:8px">${r[0]}</span>
+            <div style="font-size:10px;font-weight:bold;color:${HYPER_C}">${r[1]}</div></div>
+            <div style="display:flex;gap:6px;align-items:baseline;margin-top:3px"><span style="flex:0 0 58px;font-size:7px;font-weight:bold;color:${HYPER_C}">HYPER</span><span style="flex:1;font-size:7px;color:#ccc;line-height:1.5">${r[2]}</span></div>
+            <div style="font-size:6px;color:#8a8aa8;margin-top:5px;line-height:1.6">Hyper tier: only offered with at least 2 Luck, and 10× less likely than a Legendary card (Luck improves it the same way). ${r[3]}</div>`;
         grid.appendChild(card);
-    }
+    });
 }
 function initInfoScreen(){
     // v3.2: compact ability entries. AB(tag, name, description, damage, base cooldown): damage and cooldown lines are left out when empty. All times are in seconds.
@@ -10166,8 +10199,10 @@ function initInfoScreen(){
     const grid=document.getElementById('infoGrid');
     if(!grid)return;
     grid.innerHTML='';
-    {const gc=document.createElement('div');gc.className='char-info-card';gc.innerHTML=`<div style="font-size:10px;font-weight:bold;color:#ffd84a;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px">STATUS EFFECTS</div>`+GLOSS.map(g=>abBlock({icon:g[0],name:g[1],color:'#ffd84a',desc:g[2]})).join('');grid.appendChild(gc);}
+    let GC=null;
+    {const gc=document.createElement('div');gc.className='char-info-card';gc.innerHTML=`<div style="font-size:10px;font-weight:bold;color:#ffd84a;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px">STATUS EFFECTS</div>`+GLOSS.map(g=>abBlock({icon:g[0],name:g[1],color:'#ffd84a',desc:g[2]})).join('');GC=gc;}
     const SECRET_IDS=['kira','femboy','subaru','auramonster'];
+    const FAMS={},FAM_ORDER=[];
     CHAR_INFO.filter(c=>(secretsUnlocked||!SECRET_IDS.includes(c.id))&&(c.id!=='arsonist'||saveData.arsonistUnlocked)&&(c.id!=='commander'||saveData.commanderUnlocked)&&(c.id!=='auramonster'||saveData.auraMonsterUnlocked)&&(c.id!=='skyblock'||saveData.skyblockUnlocked)&&(c.id!=='obsessed'||saveData.obsessedUnlocked)&&(c.id!=='addiction'||saveData.addictionUnlocked)).forEach(c=>{
         const card=document.createElement('div');
         card.className='char-info-card';
@@ -10179,14 +10214,39 @@ function initInfoScreen(){
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px">
                 <span style="display:inline-flex;align-items:center;justify-content:center;width:38px;flex-shrink:0">${cc?charIconHtml(cc,34):c.emoji}</span>
                 <div>
-                    <div style="font-size:10px;font-weight:bold;color:${c.color}">${c.name}</div>
+                    <div style="font-size:10px;font-weight:bold;color:${c.color}">${c.name}${(cc&&cc.variantOf)?' <span style="font-size:6px;color:#8a8aa8;border:1px solid #555;border-radius:4px;padding:1px 4px;vertical-align:middle">VARIANT</span>':''}</div>
                     <div style="font-size:7px;color:#777">${c.stats}</div>
                 </div>
             </div>
             ${abRows}`;
-        grid.appendChild(card);
+        const fk=cc?(cc.variantOf||cc.id):c.name,fb=cc?CHARACTERS.find(x=>x.id===fk):null;
+        if(!FAMS[fk]){FAM_ORDER.push(fk);FAMS[fk]={key:fk,name:fb?fb.name:c.name,icon:fb?charIconHtml(fb,18):c.emoji,cards:[]};}
+        FAMS[fk].cards.push(card);
     });
+    // v3.3: one tab per character family (the base character first, then its variants); Status Effects gets its own tab
+    const tabs=FAM_ORDER.map(k=>FAMS[k]);
+    if(GC)tabs.push({key:'_status',name:'Status Effects',icon:'🌀',cards:[GC]});
+    if(!tabs.length)return;
+    const bar=document.createElement('div');bar.className='info-tabs';bar.style.margin='0 0 8px';
+    const holder=document.createElement('div');holder.style.cssText='display:grid;grid-template-columns:1fr;gap:8px';
+    const btns=[];
+    const showFam=k=>{
+        _infoFam=k;
+        const t=tabs.find(x=>x.key===k)||tabs[0];
+        holder.replaceChildren(...t.cards);
+        btns.forEach((b,i)=>b.classList.toggle('active',tabs[i]===t));
+    };
+    tabs.forEach(t=>{
+        const b=document.createElement('button');b.className='toggle-btn';
+        b.style.cssText='display:inline-flex;align-items:center;gap:5px;font-size:7px';
+        b.innerHTML=`${t.icon}<span>${t.name}</span>`;
+        b.onclick=()=>showFam(t.key);
+        btns.push(b);bar.appendChild(b);
+    });
+    grid.appendChild(bar);grid.appendChild(holder);
+    showFam(_infoFam);
 }
+let _infoFam=null;
 
 function charIconHtml(c,px){
     px=px||40;
@@ -10413,22 +10473,25 @@ const PASSIVES={
 const HYPER_POOL=[
     {id:'hy_calibre',name:'High Calibre',tiers:[{l:'Hyper',v:30,c:HYPER_C,w:1,desc:'+30 damage'}]},
     {id:'hy_sniper',name:'Sniper',tiers:[{l:'Hyper',v:40,c:HYPER_C,w:1,desc:'+40 damage, −80% attacks per second, +400% bullet velocity, +4 pierce (one per run)'}]},
+    {id:'hy_gospel',name:"Roswaal's Gospel",tiers:[{l:'Hyper',v:3,c:HYPER_C,w:1,desc:'+300% XP from all sources (one per run)'}]},
 ];
-UPGRADE_ICONS.hy_calibre='💎';UPGRADE_ICONS.hy_sniper='🎯';UPGRADE_ICONS.hy_passive='✨';
-// chance that one offered card is Hyper = (average chance of a Legendary card) / 5, so luck helps it exactly like it helps Legendary
+UPGRADE_ICONS.hy_gospel='📖';UPGRADE_ICONS.hy_calibre='💎';UPGRADE_ICONS.hy_sniper='🎯';UPGRADE_ICONS.hy_passive='✨';
+// chance that one offered card is Hyper = (average chance of a Legendary card) / 10, and only with at least 2 Luck; Luck helps it exactly like it helps Legendary
 function hyperChance(){
     const L=(state.player&&state.player.luck)||0;let sw=0,sl=0;
-    const wf=t=>(t.w||50)*(t.l==='Rare'?1+Math.min(4,L*0.04):t.l==='Legendary'?1+Math.min(5,L*0.08):1);   // same weights pickUpgrade uses
+    if(L<2)return 0;
+    const wf=t=>(t.w||50)*(t.l==='Rare'?1+Math.min(4,L*0.04):t.l==='Legendary'?LEGENDARY_F*(1+Math.min(5,L*0.08)):1);   // same weights pickUpgrade uses
     for(const u of UPGRADES_POOL){
         let tw=0,lw=0;
         for(const t of u.tiers){const w=wf(t);tw+=w;if(t.l==='Legendary')lw+=w;}
-        const w=(u.poolW||1)*(FAV_UPGRADES.indexOf(u.id)!==-1?1.6:1)*(u.legendaryOnly?0.2:1);sw+=w;sl+=w*(tw>0?lw/tw:0);
+        const w=(u.poolW||1)*(FAV_UPGRADES.indexOf(u.id)!==-1?1.6:1)*(u.legendaryOnly?0.4:1);sw+=w;sl+=w*(tw>0?lw/tw:0);
     }
-    return sw>0?sl/sw/5:0;
+    return sw>0?sl/sw/10:0;
 }
 function hyperPick(){
     const p=state.player,S=state.psv,list=[HYPER_POOL[0]];
     if(!p.sniper)list.push(HYPER_POOL[1]);
+    if(!p.gospel)list.push(HYPER_POOL[2]);
     const ps=PASSIVES[p.config.id];
     if(ps&&!(S&&S.id))list.push({id:'hy_passive',name:ps.name,tiers:[{l:'Hyper',c:HYPER_C,w:1,desc:'PASSIVE: '+ps.desc}]});
     const base=list[Math.floor(Math.random()*list.length)];
@@ -10439,6 +10502,7 @@ function hyperApply(base,tier){
     const p=state.player;
     if(base.id==='hy_calibre')p.baseDmg+=tier.v;
     else if(base.id==='hy_sniper'){p.baseDmg+=tier.v;p.atkSpeed=p.atkSpeed*5;p.bulletSpeedMult=(p.bulletSpeedMult||1)+4;p.pierce=(p.pierce||0)+4;p.sniper=true;}
+    else if(base.id==='hy_gospel'){p.xpMult+=tier.v;p.gospel=true;popup(p.x,p.y-80,'📖 ROSWAAL\'S GOSPEL +300% XP',HYPER_C,150);addRing(p.x,p.y,260,22,HYPER_C,5);fxBurst(p.x,p.y,24,HYPER_C,2,10,26,3);}
     else if(base.id==='hy_passive'){
         const S=psv(),ps=PASSIVES[p.config.id];S.id=p.config.id;
         popup(p.x,p.y-80,ps.icon+' '+ps.name.toUpperCase(),HYPER_C,170);addRing(p.x,p.y,300,24,HYPER_C,5);addRing(p.x,p.y,180,18,'#ffffff',3);
@@ -10665,7 +10729,7 @@ function showLevelUp(){
         b.onclick=()=>{
             const p=state.player;state.upgradesTaken=(state.upgradesTaken||0)+1;
             {const L=state.upgLog||(state.upgLog={}),u=L[base.id]||(L[base.id]={base:base,n:0,t:{}});u.n++;u.t[tier.l]=(u.t[tier.l]||0)+1;}
-            if(base.id==='atk_speed') p.atkSpeed=Math.max(5,p.atkSpeed-tier.v);
+            if(base.id==='atk_speed') p.atkSpeed=Math.max(5,p.atkSpeed-tier.v*(itm('scale')?0.67:1));   // Saint's Scale: Haste is 33% less effective
             if(base.id==='damage')    p.baseDmg+=tier.v;
             if(base.id==='speed')     p.speed+=tier.v;
             if(base.id==='projectiles'){p.splitChance=Math.min(SPLIT_CAP,(p.splitChance||0)+tier.v);if(tier.l==='Legendary')p.splitGuar=true;}
@@ -10675,7 +10739,7 @@ function showLevelUp(){
             if(base.id==='homing')    p.homing=Math.min(HOMING_CAP,(p.homing||0)+tier.v);
             if(base.id==='regen')     p.regen=Math.min(120,p.regen+tier.v);
             if(base.id==='max_hp')    {p.maxHp+=tier.v;p.hp=Math.min(p.hp+tier.v,p.maxHp);}
-            if(base.id==='ability_cd'){state.ability.maxCooldown=Math.max(360,state.ability.maxCooldown-tier.v);state.secondary.maxCooldown=Math.max(360,state.secondary.maxCooldown-Math.floor(tier.v*0.7));}
+            if(base.id==='ability_cd'){state.ability.maxCooldown=Math.max(abilityFloor(),state.ability.maxCooldown-tier.v);state.secondary.maxCooldown=Math.max(abilityFloor(),state.secondary.maxCooldown-Math.floor(tier.v*0.7));}
             if(base.id==='bullet_spd') p.bulletSpeedMult=Math.min(VELOCITY_CAP,(p.bulletSpeedMult||1)+tier.v*0.1);
             if(base.id==='magnet')    p.magnet=(p.magnet||0)+tier.v;
             if(base.id==='pierce')    p.pierce=Math.max(p.pierce||0,Math.min(12,(p.pierce||0)+tier.v));
