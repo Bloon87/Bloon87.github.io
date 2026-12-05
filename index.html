@@ -4,9 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Chaos Rush: Evolution</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        /* ── v3.3: self-contained base styles (replaces the Tailwind CDN) so every device renders the same ── */
+        *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+        html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4}
+        body{margin:0;line-height:inherit}
+        h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit;margin:0}
+        p,blockquote,dl,dd,hr,figure,pre{margin:0}
+        a{color:inherit;text-decoration:inherit}
+        b,strong{font-weight:bolder}
+        button,input,select,textarea{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0}
+        button{text-transform:none;-webkit-appearance:button;background-color:transparent;background-image:none;cursor:pointer}
+        :disabled{cursor:default}
+        ol,ul,menu{list-style:none;margin:0;padding:0}
+        img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}
+        img,video{max-width:100%;height:auto}
+        [hidden]{display:none}
         body { background:#050112; color:#fff; font-family:'Press Start 2P',cursive; overflow:hidden; touch-action:none; user-select:none; }
         #game-container { position:relative; width:100vw; height:100vh; overflow:hidden; background:#050112; }
         canvas { display:block; image-rendering:crisp-edges; }
@@ -14,7 +28,7 @@
         /* Overlay layers that need to cover the logical canvas area only - set by JS */
         .canvas-overlay { position:absolute;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:50; }
         .interactive { pointer-events:auto; }
-        .menu-card { background:rgba(10,5,25,0.97);border:4px solid #00f2ff;padding:1.5rem;border-radius:12px;text-align:center;max-width:95%;max-height:92vh;overflow-y:auto;box-shadow:0 0 50px rgba(0,242,255,0.2); }
+        .menu-card { background:rgba(10,5,25,0.97);border:4px solid #00f2ff;padding:1.5rem;border-radius:12px;text-align:center;max-width:95%;max-height:calc(var(--vh)*92);overflow-y:auto;box-shadow:0 0 50px rgba(0,242,255,0.2); }
         .char-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0; }
         @media(min-width:600px){.char-grid{grid-template-columns:repeat(3,1fr);}}
         @media(min-width:900px){.char-grid{grid-template-columns:repeat(4,1fr);}}
@@ -140,6 +154,24 @@
         body.ovl-open #bossBar { display:none !important; }   /* v3.1: no boss bar over Settings / Info / Shop */
         #coinHud { position:absolute;top:84px;left:16px;font-size:9px;color:#ffd23a;text-shadow:1px 1px 0 #000;z-index:60;pointer-events:none; }
         #itemHud { position:absolute;top:100px;left:16px;display:flex;gap:4px;z-index:60;pointer-events:none; }
+        /* utility classes used by the markup */
+        .absolute{position:absolute}.top-4{top:1rem}.left-4{left:1rem}.right-4{right:1rem}
+        .flex{display:flex}.flex-wrap{flex-wrap:wrap}.justify-between{justify-content:space-between}.justify-center{justify-content:center}
+        .gap-2{gap:.5rem}.gap-4{gap:1rem}
+        .mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mt-3{margin-top:.75rem}
+        .px-6{padding-left:1.5rem;padding-right:1.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.rounded{border-radius:.25rem}
+        .text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-lg{font-size:1.125rem;line-height:1.75rem}
+        .text-xl{font-size:1.25rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}
+        .text-\[9px\]{font-size:9px}.text-\[10px\]{font-size:10px}
+        .text-center{text-align:center}.font-bold{font-weight:700}.italic{font-style:italic}
+        .text-white{color:#fff}.text-black{color:#000}.text-orange-400{color:#fb923c}.text-yellow-400{color:#facc15}.text-red-400{color:#f87171}.text-red-500{color:#ef4444}
+        .text-gray-300{color:#d1d5db}.text-gray-400{color:#9ca3af}.text-\[\#00f2ff\]{color:#00f2ff}.bg-\[\#00f2ff\]{background-color:#00f2ff}
+        @media(min-width:640px){.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}}
+        /* ── v3.3: fixed-size UI stage. On desktop every screen is laid out at 1280x720 and scaled to fit the game area, so the UI looks identical on every monitor ── */
+        #uiStage{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;--vw:1vw;--vh:1vh}
+        #uiStage.desk{width:1280px;height:720px;transform-origin:0 0;overflow:hidden;--vw:12.8px;--vh:7.2px}
+        #uiStage.desk .ui-layer{left:0!important;top:0!important;width:100%!important;height:100%!important}
+        #uiStage.desk .char-grid{grid-template-columns:repeat(4,1fr)}
 </style>
 </head>
 <body>
@@ -153,6 +185,7 @@
         <p>Please rotate to landscape mode<br>to play Chaos Rush: Evolution</p>
     </div>
 
+    <div id="uiStage">
     <!-- Eye icon - bottom left, only visible when paused -->
     <div id="eyeToggle" style="position:fixed;bottom:14px;left:14px;font-size:24px;cursor:pointer;pointer-events:auto;z-index:400;user-select:none;opacity:0.75;display:none" onclick="toggleHudVisibility()" title="Toggle UI">👁</div>
 
@@ -204,7 +237,7 @@
 
     <!-- Shop (v3.0) -->
     <div id="shopScreen" class="ui-layer hidden">
-        <div class="menu-card interactive" style="width:min(980px,95vw);max-height:92vh;overflow-y:auto">
+        <div class="menu-card interactive" style="width:min(980px,calc(var(--vw)*95));max-height:calc(var(--vh)*92);overflow-y:auto">
             <button class="close-x" onclick="closeOverlay()" aria-label="Close">✕</button>
             <h2 class="text-lg mb-1" style="color:#ffd23a">🛒 SHOP</h2>
             <div style="font-size:9px;margin-bottom:4px">CHAOS COINS: <span id="shopCoins" style="color:#ffd23a">0</span>¢ &nbsp;·&nbsp; EQUIPPED: <span id="shopSlots" style="color:#59ff9a">0 / 3</span></div>
@@ -223,13 +256,13 @@
             <button onclick="openInfo()" class="pause-btn">📖 INFO</button>
             <button onclick="resetGame()" class="pause-btn danger">✖ QUIT TO MENU</button>
         </div>
-        <div id="pauseStats" class="interactive" style="position:fixed;right:12px;top:150px;width:min(250px,calc(50vw - 196px));min-width:150px;max-height:calc(100vh - 420px);overflow-y:auto;background:rgba(8,6,22,0.88);border:2px solid #ff9900;border-radius:6px;padding:8px 10px;text-align:left;font-size:8px;line-height:1.9;z-index:5"></div>
-        <div id="pauseUpgrades" class="interactive" style="position:fixed;left:12px;bottom:56px;width:min(330px,calc(50vw - 196px));min-width:150px;max-height:40vh;overflow-y:auto;background:rgba(8,6,22,0.88);border:2px solid #00f2ff;border-radius:6px;padding:8px 10px;text-align:left;font-size:8px;line-height:1.7;z-index:5"></div>
+        <div id="pauseStats" class="interactive" style="position:fixed;right:12px;top:150px;width:min(250px,calc(calc(var(--vw)*50) - 196px));min-width:150px;max-height:calc(calc(var(--vh)*100) - 420px);overflow-y:auto;background:rgba(8,6,22,0.88);border:2px solid #ff9900;border-radius:6px;padding:8px 10px;text-align:left;font-size:8px;line-height:1.9;z-index:5"></div>
+        <div id="pauseUpgrades" class="interactive" style="position:fixed;left:12px;bottom:56px;width:min(330px,calc(calc(var(--vw)*50) - 196px));min-width:150px;max-height:calc(var(--vh)*40);overflow-y:auto;background:rgba(8,6,22,0.88);border:2px solid #00f2ff;border-radius:6px;padding:8px 10px;text-align:left;font-size:8px;line-height:1.7;z-index:5"></div>
     </div>
 
     <!-- Settings (gameplay, display, keybinds) -->
     <div id="settingsScreen" class="ui-layer hidden">
-        <div class="menu-card interactive" style="width:min(580px,94vw);max-height:90vh;overflow-y:auto">
+        <div class="menu-card interactive" style="width:min(580px,calc(var(--vw)*94));max-height:calc(var(--vh)*90);overflow-y:auto">
             <button class="close-x" onclick="closeOverlay()" aria-label="Close">✕</button>
             <h2 class="text-lg text-[#00f2ff] mb-2">⚙ SETTINGS</h2>
             <div class="set-sec">GAMEPLAY</div>
@@ -358,7 +391,7 @@
 
     <!-- Info hub: upgrades / enemies / abilities / changelog -->
     <div id="infoScreen" class="ui-layer hidden">
-        <div class="menu-card interactive" style="width:min(840px,94vw);max-height:92vh;overflow-y:auto">
+        <div class="menu-card interactive" style="width:min(840px,calc(var(--vw)*94));max-height:calc(var(--vh)*92);overflow-y:auto">
             <button class="close-x" onclick="closeOverlay()" aria-label="Close">✕</button>
             <h2 class="text-lg text-[#00f2ff] mb-2">📖 INFO</h2>
             <div class="info-tabs">
@@ -386,6 +419,7 @@
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>NEW: Hyper upgrades</b>, a new tier above Legendary that shows up 10× less often than a Legendary card and only if you have at least 2 Luck (Luck helps it the same way). Hyper cards are listed in the Upgrades info like any other upgrade. Hyper cards shimmer in a slowly drifting aqua, silver and dark-blue gradient. <b>High Calibre</b>: +30 damage. <b>Sniper</b>: +40 damage, −80% attacks per second, +400% bullet velocity, +4 pierce (one per run). <b>Roswaal's Gospel</b>: +300% XP from all sources (one per run). <b>Passive ability</b>: a unique passive for your character (one per run), listed in the Abilities info.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Fix</b>: Haste (at 12 attacks per second), Pierce (12) and Regen (120 HP/s) are no longer offered once you have hit their cap.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Balance</b>: Legendary upgrades are 20% rarer, and Picky is more common (40% as likely as a regular upgrade, up from 20%).</div>
+                <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Fix</b>: every menu, HUD and overlay is now laid out at a fixed 1280×720 laptop size and scaled to fit the game area, so the UI looks the same on every desktop screen (phones keep their own layout); Info card names no longer overlap the stats line; the UI no longer depends on the Tailwind web download</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Info tab</b>: the Abilities section is now organised into one tab per character family (base character first, then its variants), with Status Effects on its own tab.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>NEW item: Saint's Scale</b> (750¢): the minimum ability cooldown drops from 6 to 4 seconds, but your base attack cooldown is 33% longer and Haste is 33% less effective.</div>
                 <div style="color:#ccc;padding-left:8px;margin-bottom:2px">• <b>Commander</b>: the Military Base no longer has a cannon or fires missiles. Its Tanks now do the shooting as well as the ramming: while they roll in they fire a homing shell every 0.8 seconds (1.4×Sidekick Damage, 80 px blast), and they still explode on touch.</div>
@@ -622,6 +656,7 @@
         <div class="mc-btn" id="mc-spc-btn" style="background:rgba(204,0,255,0.25);border-color:#cc00ff" ontouchstart="triggerMCAbility('q')">SPC</div>
         <div class="mc-btn" id="mc-r-btn" style="background:rgba(255,0,0,0.25);border-color:#ff4400" ontouchstart="killMindControlHost()">RIP</div>
     </div>
+    </div><!-- /uiStage -->
 </div>
 
 <script>
@@ -1239,6 +1274,7 @@ const WORLD_H = 1080;
 
 // ZOOM is used for mouse/touch coordinate mapping
 let ZOOM = 1;
+const UI_SCALED = !/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);   // phones keep the old layout; everything else gets the fixed 1280x720 UI
 
 function resize(){
     canvas.width  = WORLD_W;
@@ -1259,13 +1295,22 @@ function resize(){
     canvas.style.left = offX + 'px';
     canvas.style.top  = offY + 'px';
 
-    // Reposition all UI overlays to sit exactly over the canvas
-    document.querySelectorAll('.ui-layer').forEach(el => {
-        el.style.left   = offX + 'px';
-        el.style.top    = offY + 'px';
-        el.style.width  = displayW + 'px';
-        el.style.height = displayH + 'px';
-    });
+    const stage = document.getElementById('uiStage');
+    if(UI_SCALED && stage){
+        // Desktop: the whole UI is laid out at 1280x720 and scaled to the game area, so it looks the same on every monitor
+        stage.classList.add('desk');
+        stage.style.left = offX + 'px';
+        stage.style.top  = offY + 'px';
+        stage.style.transform = 'scale(' + (displayW / 1280) + ')';
+    } else {
+        // Phones / tablets: overlays sit exactly over the canvas
+        document.querySelectorAll('.ui-layer').forEach(el => {
+            el.style.left   = offX + 'px';
+            el.style.top    = offY + 'px';
+            el.style.width  = displayW + 'px';
+            el.style.height = displayH + 'px';
+        });
+    }
 }
 window.addEventListener('resize',()=>{ resize(); checkOrientation(); });
 resize();
@@ -10214,8 +10259,8 @@ function initInfoScreen(){
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px">
                 <span style="display:inline-flex;align-items:center;justify-content:center;width:38px;flex-shrink:0">${cc?charIconHtml(cc,34):c.emoji}</span>
                 <div>
-                    <div style="font-size:10px;font-weight:bold;color:${c.color}">${c.name}${(cc&&cc.variantOf)?' <span style="font-size:6px;color:#8a8aa8;border:1px solid #555;border-radius:4px;padding:1px 4px;vertical-align:middle">VARIANT</span>':''}</div>
-                    <div style="font-size:7px;color:#777">${c.stats}</div>
+                    <div style="font-size:10px;font-weight:bold;line-height:1.5;color:${c.color}">${c.name}${(cc&&cc.variantOf)?' <span style="font-size:6px;color:#8a8aa8;border:1px solid #555;border-radius:4px;padding:1px 4px;vertical-align:middle">VARIANT</span>':''}</div>
+                    <div style="font-size:7px;color:#777;margin-top:4px;line-height:1.6">${c.stats}</div>
                 </div>
             </div>
             ${abRows}`;
@@ -10263,7 +10308,7 @@ function openVariantMenu(baseId){
     const list=[base,...CHARACTERS.filter(c=>c.variantOf===baseId&&(!c.secret||secretsUnlocked))];
     loadSave();
     const ov=document.createElement('div');ov.id='variantMenu';
-    ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;overflow:auto';
+    ov.style.cssText='pointer-events:auto;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;overflow:auto';
     ov.onclick=e=>{if(e.target===ov)closeVariantMenu();};
     const title=document.createElement('div');
     title.style.cssText='color:'+base.abilityColor+';font-size:14px;text-align:center;text-shadow:0 0 12px '+base.abilityColor;
@@ -10289,7 +10334,7 @@ function openVariantMenu(baseId){
     });
     const back=document.createElement('div');back.className='char-btn';
     back.style.cssText='padding:8px 18px;font-size:8px;color:#aaa;min-height:0';back.textContent='← BACK';back.onclick=closeVariantMenu;
-    ov.appendChild(title);ov.appendChild(row);ov.appendChild(back);document.body.appendChild(ov);
+    ov.appendChild(title);ov.appendChild(row);ov.appendChild(back);(document.getElementById('uiStage')||document.body).appendChild(ov);
 }
 window.addEventListener('keydown',e=>{if(e.key==='Escape')closeVariantMenu();});
 
@@ -10710,8 +10755,8 @@ function showLevelUp(){
     const nOpt=3+2*((state.player&&state.player.picky)||0);   // Picky: +2 options per stack
     const pend=state.pendingLevels||1;
     const lt=document.getElementById('levelUpTitle');if(lt)lt.innerText='⬆ LEVEL UP!'+(pend>1?'  ('+(pend-1)+' more)':'');
-    container.style.cssText=nOpt>3?'max-height:calc(92vh - 120px);overflow-y:auto;padding-right:4px':'';   // always one vertical stack (up to 9 with Picky); scrolls only on very short screens
-    if(container.parentElement){const cs=container.parentElement.style;cs.minWidth='min(420px,94vw)';cs.maxWidth='94vw';cs.width='min(460px,94vw)';}
+    container.style.cssText=nOpt>3?'max-height:calc(calc(var(--vh)*92) - 120px);overflow-y:auto;padding-right:4px':'';   // always one vertical stack (up to 9 with Picky); scrolls only on very short screens
+    if(container.parentElement){const cs=container.parentElement.style;cs.minWidth='min(420px,calc(var(--vw)*94))';cs.maxWidth='calc(var(--vw)*94)';cs.width='min(460px,calc(var(--vw)*94))';}
     const dense=nOpt>3;
     const picks=[];
     for(let i=0;i<nOpt;i++){
@@ -10911,7 +10956,7 @@ function checkLevelUnlocks(){
 function showToast(msg,color){
     const d=document.createElement('div');
     d.style.cssText='position:fixed;top:24px;left:50%;transform:translateX(-50%);padding:12px 20px;background:rgba(0,0,0,0.92);border:2px solid '+color+';color:'+color+';font-family:"Press Start 2P",monospace;font-size:11px;z-index:9999;border-radius:6px;box-shadow:0 0 22px '+color+';transition:opacity .6s;pointer-events:none;text-align:center';
-    d.textContent=msg;document.body.appendChild(d);
+    d.textContent=msg;(document.getElementById('uiStage')||document.body).appendChild(d);
     setTimeout(()=>{d.style.opacity='0';},2400);setTimeout(()=>{if(d.remove)d.remove();},3100);
 }
 function unlockSecrets(){
